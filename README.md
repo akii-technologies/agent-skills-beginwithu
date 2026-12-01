@@ -9,7 +9,7 @@ Compatible with **Antigravity**, **Claude Code**, **OpenAI Codex**, **Cursor**, 
 Clone this repository and install all skills or only the categories you need:
 
 ```bash
-git clone https://github.com/beginwithu/agent-skill.git
+git clone https://github.com/beginwithu/agent-skills.git
 cd agent-skill
 
 # Install all skills into Antigravity (~/.gemini/config/skills)
