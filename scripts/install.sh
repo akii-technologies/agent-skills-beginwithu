@@ -27,8 +27,9 @@ Target (choose one):
 Selection (choose one or more):
   --all                   Install all skills that contain SKILL.md
   --category <id>         Install skills in category (repeatable).
-                          Categories: senior-swe, programming, linux-devops,
-                                      video, image-design, security-meta
+                          Categories: senior-swe, programming, ai-ml-agents,
+                                      linux-devops, cloud-sre, video,
+                                      image-design, security-meta
   --list-categories       Print available categories and exit
 
 Options:

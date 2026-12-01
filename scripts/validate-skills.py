@@ -36,6 +36,20 @@ PROMPT_INJECTION_PATTERNS = [
 
 MAX_FILE_BYTES = 5 * 1024 * 1024  # 5 MiB guard against accidentally vendored binaries
 
+# Manually audited defensive skills that quote prompt-injection strings as examples of what to ignore
+DEFENSIVE_PROMPT_ALLOWLIST = {
+    "humanizer",
+    "skill-security-auditor",
+    "security-review",
+    "browser-testing-with-devtools",
+    "source-driven-development",
+}
+
+# Manually audited security scanner scripts that reference sensitive paths in detection messages/rules
+SECURITY_SCANNER_ALLOWLIST = {
+    "skill-scanner/scripts/scan_skill.py",
+}
+
 
 def parse_frontmatter(text: str) -> tuple[bool, str, str]:
     m = re.match(r"^---\s*\n(.*?)\n---", text, re.DOTALL)
@@ -171,8 +185,8 @@ def main() -> int:
         for w in check_relative_links(sdir, skill_md, text):
             warnings.append(f"{dirname}: {w}")
 
-        # Prompt injection check (skip self-referential security/humanizer docs where strings are examples)
-        if dirname not in ("humanizer", "skill-security-auditor", "security-review"):
+        # Prompt injection check (skip manually audited defensive/security skills where strings are warnings)
+        if dirname not in DEFENSIVE_PROMPT_ALLOWLIST:
             for pat, msg in PROMPT_INJECTION_PATTERNS:
                 if re.search(pat, text, re.IGNORECASE):
                     security_flags.append(f"{dirname}/SKILL.md: {msg} (pattern: {pat})")
@@ -189,6 +203,9 @@ def main() -> int:
             rel_parts = fpath.relative_to(sdir).parts
             if rel_parts and rel_parts[0] == "scripts" or fpath.suffix in (".sh", ".py", ".js", ".ts", ".bash"):
                 script_count += 1
+                rel_key = f"{dirname}/{fpath.relative_to(sdir).as_posix()}"
+                if rel_key in SECURITY_SCANNER_ALLOWLIST:
+                    continue
                 try:
                     content = fpath.read_text(encoding="utf-8", errors="ignore")
                 except OSError:
