@@ -379,12 +379,22 @@ def generate_docs(manifest: dict) -> None:
         "./scripts/install.sh --dir /path/to/project/.agents/skills --copy --category video --category image-design",
         "```",
         "",
-        "### Option 2: Universal Skills CLI (`npx skills`)",
+        "### Option 2: Universal Skills CLI (`npx skills` — Grouped by Category)",
+        "",
+        "Run the interactive picker (all 9 categories appear as selectable groups — press **Space** on a category header to toggle the whole category, or expand to pick individual skills):",
         "",
         "```bash",
         "npx skills add beginwithu/agent-skills",
         "# Or install a single skill directly:",
         "npx skills add beginwithu/agent-skills --skill senior-architect",
+        "```",
+        "",
+        "### Option 3: Claude Code Plugin Marketplace",
+        "",
+        "```bash",
+        "/plugin marketplace add beginwithu/agent-skills",
+        "/plugin install senior-software-engineering@beginwithu-agent-skills",
+        "/plugin install server-maintenance@beginwithu-agent-skills",
         "```",
         "",
         "Available categories: "
@@ -445,7 +455,54 @@ def generate_docs(manifest: dict) -> None:
     ]
 
     (ROOT / "README.md").write_text("\n".join(readme_lines) + "\n", encoding="utf-8")
-    print(f"[docs] Generated README.md and SOURCES.md ({total_skills} skills).")
+
+    # --- Write .claude-plugin/marketplace.json for npx skills category grouping & Claude Code plugins ---
+    plugin_slug_map = {
+        "senior-swe": "senior-software-engineering",
+        "programming": "programming-languages",
+        "ai-ml-agents": "ai-and-machine-learning",
+        "server-maintenance": "server-maintenance",
+        "linux-devops": "linux-and-devops",
+        "cloud-sre": "cloud-and-sre",
+        "video": "video-and-animation",
+        "image-design": "image-and-ui-design",
+        "security-meta": "security-and-testing",
+    }
+    plugins = []
+    for cat_id, cat_title in categories.items():
+        skill_paths = sorted(
+            f"./skills/{r['name']}"
+            for r in by_cat[cat_id]
+            if (SKILLS_DIR / r["name"] / "SKILL.md").is_file()
+        )
+        if not skill_paths:
+            continue
+        plugins.append(
+            {
+                "name": plugin_slug_map.get(cat_id, cat_id),
+                "description": cat_title,
+                "source": "./",
+                "skills": skill_paths,
+            }
+        )
+
+    marketplace = {
+        "name": "beginwithu-agent-skills",
+        "owner": {"name": "beginwithu"},
+        "metadata": {
+            "description": f"{total_skills} audited open-source Agent Skills (MIT/Apache-2.0) grouped into {len(plugins)} categories.",
+            "pluginRoot": "./",
+        },
+        "plugins": plugins,
+    }
+    mp_dir = ROOT / ".claude-plugin"
+    mp_dir.mkdir(parents=True, exist_ok=True)
+    (mp_dir / "marketplace.json").write_text(
+        json.dumps(marketplace, indent=2) + "\n", encoding="utf-8"
+    )
+    print(
+        f"[docs] Generated README.md, SOURCES.md, and .claude-plugin/marketplace.json ({total_skills} skills, {len(plugins)} category groups)."
+    )
 
 
 def main() -> int:

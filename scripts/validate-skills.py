@@ -244,6 +244,35 @@ def main() -> int:
                         )
 
     print(f"Validated {len(actual_dirs)} skill directories ({script_count} scripts scanned).")
+
+    # Validate .claude-plugin/marketplace.json category groupings for npx skills
+    mp_path = ROOT / ".claude-plugin" / "marketplace.json"
+    if not mp_path.is_file():
+        errors.append("Missing .claude-plugin/marketplace.json for npx skills category grouping")
+    else:
+        try:
+            mp = json.loads(mp_path.read_text(encoding="utf-8"))
+            grouped_skills: set[str] = set()
+            for plugin in mp.get("plugins", []):
+                pname = plugin.get("name", "")
+                if not pname:
+                    errors.append("marketplace.json: plugin entry missing 'name'")
+                for sp in plugin.get("skills", []):
+                    if not sp.startswith("./"):
+                        errors.append(f"marketplace.json ({pname}): skill path must start with './': {sp}")
+                        continue
+                    target = (ROOT / sp).resolve()
+                    if not (target / "SKILL.md").is_file():
+                        errors.append(f"marketplace.json ({pname}): missing SKILL.md at {sp}")
+                    else:
+                        grouped_skills.add(target.name)
+            expected_grouped = set(seen_fm_names.keys())
+            ungrouped = sorted(expected_grouped - grouped_skills)
+            for u in ungrouped:
+                errors.append(f"marketplace.json: skill '{u}' is not assigned to any category group")
+        except Exception as exc:
+            errors.append(f"marketplace.json: failed to parse JSON ({exc})")
+
     print(f"  Errors:         {len(errors)}")
     print(f"  Security flags: {len(security_flags)}")
     print(f"  Warnings:       {len(warnings)}")

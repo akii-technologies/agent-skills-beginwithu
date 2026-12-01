@@ -34,12 +34,22 @@ cd agent-skills
 ./scripts/install.sh --dir /path/to/project/.agents/skills --copy --category video --category image-design
 ```
 
-### Option 2: Universal Skills CLI (`npx skills`)
+### Option 2: Universal Skills CLI (`npx skills` — Grouped by Category)
+
+Run the interactive picker (all 9 categories appear as selectable groups — press **Space** on a category header to toggle the whole category, or expand to pick individual skills):
 
 ```bash
 npx skills add beginwithu/agent-skills
 # Or install a single skill directly:
 npx skills add beginwithu/agent-skills --skill senior-architect
+```
+
+### Option 3: Claude Code Plugin Marketplace
+
+```bash
+/plugin marketplace add beginwithu/agent-skills
+/plugin install senior-software-engineering@beginwithu-agent-skills
+/plugin install server-maintenance@beginwithu-agent-skills
 ```
 
 Available categories: `senior-swe` (67), `programming` (56), `ai-ml-agents` (43), `linux-devops` (37), `server-maintenance` (41), `cloud-sre` (28), `video` (19), `image-design` (29), `security-meta` (27).
