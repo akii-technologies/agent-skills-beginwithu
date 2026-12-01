@@ -134,7 +134,7 @@ All third-party skills in this repository are vendored strictly from permissive 
 | [`domain-modeling`](./skills/domain-modeling/SKILL.md) | `senior-swe` | [`mattpocock/skills`](https://github.com/mattpocock/skills) | `skills/engineering/domain-modeling` | `fe3b143d81` | `MIT` |
 | [`dotnet-patterns`](./skills/dotnet-patterns/SKILL.md) | `programming` | [`affaan-m/everything-claude-code`](https://github.com/affaan-m/everything-claude-code) | `skills/dotnet-patterns` | `4adeee6732` | `MIT` |
 | [`doubt-driven-development`](./skills/doubt-driven-development/SKILL.md) | `senior-swe` | [`addyosmani/agent-skills`](https://github.com/addyosmani/agent-skills) | `skills/doubt-driven-development` | `e997ac5b9a` | `MIT` |
-| [`dwl`](./skills/dwl/) | `linux-devops` | Local (`beginwithu/agent-skill`) | `skills/dwl` | `-` | `MIT` |
+| [`dwl`](./skills/dwl/) | `linux-devops` | Local (`beginwithu/agent-skills`) | `skills/dwl` | `-` | `MIT` |
 | [`e2e-testing`](./skills/e2e-testing/SKILL.md) | `security-meta` | [`affaan-m/everything-claude-code`](https://github.com/affaan-m/everything-claude-code) | `skills/e2e-testing` | `4adeee6732` | `MIT` |
 | [`ebpf-observability`](./skills/ebpf-observability/SKILL.md) | `server-maintenance` | [`BagelHole/DevOps-Security-Agent-Skills`](https://github.com/BagelHole/DevOps-Security-Agent-Skills) | `devops/observability/ebpf-observability` | `0365f57a07` | `MIT` |
 | [`embedded-iot-mentor`](./skills/embedded-iot-mentor/SKILL.md) | `programming` | [`alirezarezvani/claude-skills`](https://github.com/alirezarezvani/claude-skills) | `engineering-team/skills/embedded-iot-mentor` | `b0f2dfc1c2` | `MIT` |
@@ -181,7 +181,7 @@ All third-party skills in this repository are vendored strictly from permissive 
 | [`huggingface-papers`](./skills/huggingface-papers/SKILL.md) | `ai-ml-agents` | [`huggingface/skills`](https://github.com/huggingface/skills) | `skills/huggingface-papers` | `aafb3adfb8` | `Apache-2.0` |
 | [`huggingface-spaces`](./skills/huggingface-spaces/SKILL.md) | `ai-ml-agents` | [`huggingface/skills`](https://github.com/huggingface/skills) | `skills/huggingface-spaces` | `aafb3adfb8` | `Apache-2.0` |
 | [`huggingface-vision-trainer`](./skills/huggingface-vision-trainer/SKILL.md) | `ai-ml-agents` | [`huggingface/skills`](https://github.com/huggingface/skills) | `skills/huggingface-vision-trainer` | `aafb3adfb8` | `Apache-2.0` |
-| [`humanizer`](./skills/humanizer/SKILL.md) | `security-meta` | Local (`beginwithu/agent-skill`) | `skills/humanizer` | `-` | `MIT` |
+| [`humanizer`](./skills/humanizer/SKILL.md) | `security-meta` | Local (`beginwithu/agent-skills`) | `skills/humanizer` | `-` | `MIT` |
 | [`idea-refine`](./skills/idea-refine/SKILL.md) | `senior-swe` | [`addyosmani/agent-skills`](https://github.com/addyosmani/agent-skills) | `skills/idea-refine` | `e997ac5b9a` | `MIT` |
 | [`implement-spec`](./skills/implement-spec/SKILL.md) | `senior-swe` | [`mattpocock/skills`](https://github.com/mattpocock/skills) | `skills/engineering/implement-spec` | `fe3b143d81` | `MIT` |
 | [`improve-codebase-architecture`](./skills/improve-codebase-architecture/SKILL.md) | `senior-swe` | [`mattpocock/skills`](https://github.com/mattpocock/skills) | `skills/engineering/improve-codebase-architecture` | `fe3b143d81` | `MIT` |
@@ -210,7 +210,7 @@ All third-party skills in this repository are vendored strictly from permissive 
 | [`linux-benchmark-scanning`](./skills/linux-benchmark-scanning/SKILL.md) | `server-maintenance` | [`peterbamuhigire/linux-skills`](https://github.com/peterbamuhigire/linux-skills) | `15-compliance-and-auditing/linux-benchmark-scanning` | `550b0fe347` | `MIT` |
 | [`linux-cloud-init`](./skills/linux-cloud-init/SKILL.md) | `server-maintenance` | [`peterbamuhigire/linux-skills`](https://github.com/peterbamuhigire/linux-skills) | `01-provisioning-and-bootstrap/linux-cloud-init` | `550b0fe347` | `MIT` |
 | [`linux-config-management`](./skills/linux-config-management/SKILL.md) | `server-maintenance` | [`peterbamuhigire/linux-skills`](https://github.com/peterbamuhigire/linux-skills) | `01-provisioning-and-bootstrap/linux-config-management` | `550b0fe347` | `MIT` |
-| [`linux-desktop-max-perf`](./skills/linux-desktop-max-perf/SKILL.md) | `linux-devops` | Local (`beginwithu/agent-skill`) | `skills/linux-desktop-max-perf` | `-` | `MIT` |
+| [`linux-desktop-max-perf`](./skills/linux-desktop-max-perf/SKILL.md) | `linux-devops` | Local (`beginwithu/agent-skills`) | `skills/linux-desktop-max-perf` | `-` | `MIT` |
 | [`linux-disaster-recovery`](./skills/linux-disaster-recovery/SKILL.md) | `server-maintenance` | [`peterbamuhigire/linux-skills`](https://github.com/peterbamuhigire/linux-skills) | `09-troubleshooting-and-recovery/linux-disaster-recovery` | `550b0fe347` | `MIT` |
 | [`linux-disk-storage`](./skills/linux-disk-storage/SKILL.md) | `server-maintenance` | [`peterbamuhigire/linux-skills`](https://github.com/peterbamuhigire/linux-skills) | `06-storage-and-filesystems/linux-disk-storage` | `550b0fe347` | `MIT` |
 | [`linux-dns-server`](./skills/linux-dns-server/SKILL.md) | `server-maintenance` | [`peterbamuhigire/linux-skills`](https://github.com/peterbamuhigire/linux-skills) | `03-networking-and-dns/linux-dns-server` | `550b0fe347` | `MIT` |

@@ -309,7 +309,7 @@ def generate_docs(manifest: dict) -> None:
     ]
     for row in sorted(all_rows, key=lambda r: r["name"]):
         if row["repo"] == "local":
-            repo_cell = "Local (`beginwithu/agent-skill`)"
+            repo_cell = "Local (`beginwithu/agent-skills`)"
             path_cell = f"`{row['src']}`"
         else:
             repo_cell = f"[`{row['repo']}`](https://github.com/{row['repo']})"
@@ -322,29 +322,52 @@ def generate_docs(manifest: dict) -> None:
 
     # --- Write README.md ---
     readme_lines = [
-        "# Agent Skill Collection",
+        "# Agent Skills Collection",
         "",
-        f"A curated, audited, multi-domain collection of **{total_skills} AI Agent Skills** (`SKILL.md`) spanning Senior Software Engineering, Programming Languages, Linux & DevOps, Video Generation, Image & Visual Design, and Security — aggregated from **{total_sources} verified open-source repositories** (100% MIT / Apache-2.0) plus local custom skills.",
+        f"[![Skills](https://img.shields.io/badge/skills-{total_skills}-blue?style=flat-square)](#catalog-overview) "
+        f"[![Categories](https://img.shields.io/badge/categories-{len(categories)}-blueviolet?style=flat-square)](#catalog-overview) "
+        f"[![Sources](https://img.shields.io/badge/upstream%20repos-{total_sources}-informational?style=flat-square)](./SOURCES.md) "
+        "[![License](https://img.shields.io/badge/license-MIT%20%2F%20Apache--2.0-green?style=flat-square)](./LICENSE) "
+        "[![Stars](https://img.shields.io/github/stars/beginwithu/agent-skills?style=flat-square)](https://github.com/beginwithu/agent-skills/stargazers)",
+        "",
+        f"A curated, security-audited, multi-domain collection of **{total_skills} AI Agent Skills** (`SKILL.md`) spanning Senior Software Engineering, Programming Languages, AI/LLM & ML, Linux & Server Maintenance, Cloud & SRE, Video Generation, Image & UI/UX Design, and Security — aggregated from **{total_sources} verified open-source repositories** (100% MIT / Apache-2.0) plus local custom skills.",
         "",
         "Compatible with **Antigravity**, **Claude Code**, **OpenAI Codex**, **Cursor**, **Gemini CLI**, and any harness supporting the open [Agent Skills](https://agentskills.io) `SKILL.md` standard.",
         "",
+        "## Why This Repository?",
+        "",
+        "- **High-signal & deduplicated:** Curated best-in-class skills instead of noisy 1,000+ skill dumps that bloat agent context.",
+        "- **100% permissive open-source licenses:** Every skill is verified **MIT** or **Apache-2.0**, preserves its upstream `LICENSE` file, and is pinned to an exact commit SHA in [manifest.json](./manifest.json) and [SOURCES.md](./SOURCES.md).",
+        "- **Statically audited:** Validated via `scripts/validate-skills.py` for valid YAML frontmatter, broken relative links, binary bloat, and risky shell/prompt-injection patterns across all bundled scripts.",
+        "- **Install only what you need:** Pick individual categories (e.g. `senior-swe`, `server-maintenance`, `video`) with `./scripts/install.sh` so your agent stays fast and focused.",
+        "",
         "## Quick Install",
+        "",
+        "### Option 1: Category Installer (Recommended)",
         "",
         "Clone this repository and install all skills or only the categories you need:",
         "",
         "```bash",
-        "git clone https://github.com/beginwithu/agent-skill.git",
-        "cd agent-skill",
+        "git clone https://github.com/beginwithu/agent-skills.git",
+        "cd agent-skills",
         "",
         "# Install all skills into Antigravity (~/.gemini/config/skills)",
         "./scripts/install.sh --target antigravity --all",
         "",
         "# Install specific categories into Claude Code (~/.claude/skills)",
-        "./scripts/install.sh --target claude --category senior-swe --category linux-devops",
+        "./scripts/install.sh --target claude --category senior-swe --category server-maintenance",
         "",
         "# Install into Codex (~/.codex/skills) or a custom project directory",
-        "./scripts/install.sh --target codex --category programming",
+        "./scripts/install.sh --target codex --category programming --category ai-ml-agents",
         "./scripts/install.sh --dir /path/to/project/.agents/skills --copy --category video --category image-design",
+        "```",
+        "",
+        "### Option 2: Universal Skills CLI (`npx skills`)",
+        "",
+        "```bash",
+        "npx skills add beginwithu/agent-skills",
+        "# Or install a single skill directly:",
+        "npx skills add beginwithu/agent-skills --skill senior-architect",
         "```",
         "",
         "Available categories: "
@@ -393,6 +416,13 @@ def generate_docs(manifest: dict) -> None:
         "  ```bash",
         "  python3 scripts/validate-skills.py",
         "  ```",
+        "",
+        "## Contributing",
+        "",
+        "Want to add a useful MIT or Apache-2.0 skill?",
+        "1. Add the upstream repository and skill mapping to [manifest.json](./manifest.json).",
+        "2. Run `python3 scripts/sync-skills.py` and `python3 scripts/validate-skills.py` (must pass with `0` errors and `0` security flags).",
+        "3. Open a pull request!",
         "",
         "See [SOURCES.md](./SOURCES.md) for pinned commit SHAs and full per-skill license attribution.",
     ]
