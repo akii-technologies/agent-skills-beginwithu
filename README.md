@@ -1,4 +1,4 @@
-# Agent Skills
+# Agent Skills Collection
 
 [![Skills](https://img.shields.io/badge/skills-1197-blue?style=flat-square)](#catalog-overview) [![Categories](https://img.shields.io/badge/categories-12-blueviolet?style=flat-square)](#catalog-overview) [![Sources](https://img.shields.io/badge/upstream%20repos-35-informational?style=flat-square)](./SOURCES.md) [![License](https://img.shields.io/badge/license-MIT%20%2F%20Apache--2.0-green?style=flat-square)](./LICENSE) [![Stars](https://img.shields.io/github/stars/beginwithu/agent-skills?style=flat-square)](https://github.com/beginwithu/agent-skills/stargazers)
 
