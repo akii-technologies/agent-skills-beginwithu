@@ -23,6 +23,7 @@ SKILLS_DIR = ROOT / "skills"
 
 IGNORE_PATTERNS = shutil.ignore_patterns(
     ".git",
+    ".gitignore",
     ".DS_Store",
     "__pycache__",
     "*.pyc",
