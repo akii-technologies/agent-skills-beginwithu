@@ -10,7 +10,7 @@ Clone this repository and install all skills or only the categories you need:
 
 ```bash
 git clone https://github.com/beginwithu/agent-skills.git
-cd agent-skill
+cd agent-skills
 
 # Install all skills into Antigravity (~/.gemini/config/skills)
 ./scripts/install.sh --target antigravity --all
