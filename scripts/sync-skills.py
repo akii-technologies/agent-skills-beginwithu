@@ -342,11 +342,11 @@ def generate_docs(manifest: dict) -> None:
     readme_lines = [
         "# Agent Skills Collection",
         "",
-        f"[![Skills](https://img.shields.io/badge/skills-{total_skills}-blue?style=flat-square)](#catalog-overview) "
-        f"[![Categories](https://img.shields.io/badge/categories-{len(categories)}-blueviolet?style=flat-square)](#catalog-overview) "
-        f"[![Sources](https://img.shields.io/badge/upstream%20repos-{total_sources}-informational?style=flat-square)](./SOURCES.md) "
-        "[![License](https://img.shields.io/badge/license-MIT%20%2F%20Apache--2.0-green?style=flat-square)](./LICENSE) "
-        "[![Stars](https://img.shields.io/github/stars/beginwithu/agent-skills?style=flat-square)](https://github.com/beginwithu/agent-skills/stargazers)",
+        f"[![Skills](https://img.shields.io/badge/Skills-{total_skills}-4f46e5?style=for-the-badge&labelColor=21262d&logo=markdown&logoColor=white)](#catalog-overview) "
+        f"[![Categories](https://img.shields.io/badge/Categories-{len(categories)}-30363d?style=for-the-badge&labelColor=21262d&logo=bookstack&logoColor=a5b4fc)](#catalog-overview) "
+        f"[![Sources](https://img.shields.io/badge/Sources-{total_sources}-30363d?style=for-the-badge&labelColor=21262d&logo=git&logoColor=38bdf8)](./SOURCES.md) "
+        "[![License](https://img.shields.io/badge/License-MIT_%2F_Apache--2.0-30363d?style=for-the-badge&labelColor=21262d&logo=opensourceinitiative&logoColor=34d399)](./LICENSE) "
+        "[![Stars](https://img.shields.io/github/stars/beginwithu/agent-skills?style=for-the-badge&label=Stars&labelColor=21262d&color=30363d&logo=github&logoColor=fbbf24)](https://github.com/beginwithu/agent-skills/stargazers)",
         "",
         f"{total_skills} open-source `SKILL.md` skills collected from {total_sources} MIT and Apache-2.0 repositories, plus a few local ones. They cover software engineering, programming languages, databases, AI and data science, Linux and server maintenance, cloud, security, video, image generation, and marketing.",
         "",
