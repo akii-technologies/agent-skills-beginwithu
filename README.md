@@ -1,4 +1,4 @@
-# Agent Skill Collection
+# Agent Skills Collection
 
 A curated, audited, multi-domain collection of **104 AI Agent Skills** (`SKILL.md`) spanning Senior Software Engineering, Programming Languages, Linux & DevOps, Video Generation, Image & Visual Design, and Security — aggregated from **13 verified open-source repositories** (100% MIT / Apache-2.0) plus local custom skills.
 
