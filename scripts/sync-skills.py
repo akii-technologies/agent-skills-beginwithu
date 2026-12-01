@@ -339,7 +339,7 @@ def generate_docs(manifest: dict) -> None:
 
     # --- Write README.md ---
     readme_lines = [
-        "# Agent Skills",
+        "# Agent Skills Collection",
         "",
         f"[![Skills](https://img.shields.io/badge/skills-{total_skills}-blue?style=flat-square)](#catalog-overview) "
         f"[![Categories](https://img.shields.io/badge/categories-{len(categories)}-blueviolet?style=flat-square)](#catalog-overview) "
@@ -394,7 +394,7 @@ def generate_docs(manifest: dict) -> None:
         "",
         "```bash",
         "/plugin marketplace add beginwithu/agent-skills",
-        "/plugin install senior-software-engineering@beginwithu-agent-skills",
+        "/plugin install senior-swe@beginwithu-agent-skills",
         "/plugin install server-maintenance@beginwithu-agent-skills",
         "```",
         "",
@@ -458,20 +458,6 @@ def generate_docs(manifest: dict) -> None:
     (ROOT / "README.md").write_text("\n".join(readme_lines) + "\n", encoding="utf-8")
 
     # --- Write .claude-plugin/marketplace.json for npx skills category grouping & Claude Code plugins ---
-    plugin_slug_map = {
-        "senior-swe": "senior-software-engineering",
-        "programming": "programming-languages",
-        "databases-data": "databases-and-data-engineering",
-        "ai-ml-agents": "ai-and-machine-learning",
-        "data-science": "data-science-and-research",
-        "server-maintenance": "server-maintenance",
-        "linux-devops": "linux-and-devops",
-        "cloud-sre": "cloud-and-sre",
-        "video": "video-and-animation",
-        "image-design": "image-and-ui-design",
-        "security-meta": "security-and-testing",
-        "product-marketing": "product-and-marketing",
-    }
     plugins = []
     for cat_id, cat_title in categories.items():
         skill_paths = sorted(
@@ -483,7 +469,7 @@ def generate_docs(manifest: dict) -> None:
             continue
         plugins.append(
             {
-                "name": plugin_slug_map.get(cat_id, cat_id),
+                "name": cat_id,
                 "description": cat_title,
                 "source": "./",
                 "skills": skill_paths,

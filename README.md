@@ -49,7 +49,7 @@ npx skills add beginwithu/agent-skills --skill senior-architect
 
 ```bash
 /plugin marketplace add beginwithu/agent-skills
-/plugin install senior-software-engineering@beginwithu-agent-skills
+/plugin install senior-swe@beginwithu-agent-skills
 /plugin install server-maintenance@beginwithu-agent-skills
 ```
 

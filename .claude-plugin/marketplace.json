@@ -9,7 +9,7 @@
   },
   "plugins": [
     {
-      "name": "senior-software-engineering",
+      "name": "senior-swe",
       "description": "Senior Software Engineering & Architecture",
       "source": "./",
       "skills": [
@@ -137,7 +137,7 @@
       ]
     },
     {
-      "name": "programming-languages",
+      "name": "programming",
       "description": "Programming Languages, Web & Mobile Frameworks",
       "source": "./",
       "skills": [
@@ -253,7 +253,7 @@
       ]
     },
     {
-      "name": "databases-and-data-engineering",
+      "name": "databases-data",
       "description": "Databases, Analytics & Data Engineering",
       "source": "./",
       "skills": [
@@ -340,7 +340,7 @@
       ]
     },
     {
-      "name": "ai-and-machine-learning",
+      "name": "ai-ml-agents",
       "description": "AI, LLM Engineering, ML & Agent Intelligence",
       "source": "./",
       "skills": [
@@ -423,7 +423,7 @@
       ]
     },
     {
-      "name": "data-science-and-research",
+      "name": "data-science",
       "description": "Data Science, Scientific Computing & Research",
       "source": "./",
       "skills": [
@@ -487,7 +487,7 @@
       ]
     },
     {
-      "name": "linux-and-devops",
+      "name": "linux-devops",
       "description": "Linux World, Terminal, Containers & DevOps",
       "source": "./",
       "skills": [
@@ -679,7 +679,7 @@
       ]
     },
     {
-      "name": "cloud-and-sre",
+      "name": "cloud-sre",
       "description": "Cloud, Platform Engineering, Networking & SRE",
       "source": "./",
       "skills": [
@@ -880,7 +880,7 @@
       ]
     },
     {
-      "name": "video-and-animation",
+      "name": "video",
       "description": "Video Generation, Animation, Audio & 3D",
       "source": "./",
       "skills": [
@@ -909,7 +909,7 @@
       ]
     },
     {
-      "name": "image-and-ui-design",
+      "name": "image-design",
       "description": "Image Generation, Visual Design, UI/UX & Docs",
       "source": "./",
       "skills": [
@@ -982,7 +982,7 @@
       ]
     },
     {
-      "name": "security-and-testing",
+      "name": "security-meta",
       "description": "Security, Compliance, Testing & Meta-Skills",
       "source": "./",
       "skills": [
@@ -1093,7 +1093,7 @@
       ]
     },
     {
-      "name": "product-and-marketing",
+      "name": "product-marketing",
       "description": "Product, Marketing, SEO, Growth & Business",
       "source": "./",
       "skills": [
