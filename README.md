@@ -8,48 +8,57 @@ Works with Antigravity, Claude Code, OpenAI Codex, Cursor, Gemini CLI, and other
 
 ## What makes this repo different
 
-Most skill repos either live scattered across dozens of links or dump everything into one flat list. Here, every skill is checked and grouped so you can install only the categories you want:
+Treat this repo as a vetted catalog to cherry-pick from rather than something to dump whole into your skills folder:
 
 - Every third-party skill is MIT or Apache-2.0, keeps its original `LICENSE` file, and is pinned to an upstream commit SHA in [manifest.json](./manifest.json) and [SOURCES.md](./SOURCES.md).
 - `scripts/validate-skills.py` checks every `SKILL.md` with a strict YAML parser, verifies local links, blocks files over 5 MiB, and scans bundled scripts for risky shell or prompt-injection patterns.
-- You can install individual categories with `./scripts/install.sh` or pick category groups directly in `npx skills add beginwithu/agent-skills`.
+- You can install individual skills with `./scripts/install.sh --skill <name>` or browse interactively with `npx skills add beginwithu/agent-skills`.
 
 ## Quick Install
 
-### Option 1: Category Installer
+> **Keep your skills folder lean.** Loading dozens of overlapping skills into `~/.claude/skills` (or another agent's folder) adds context overhead and makes descriptions compete for trigger priority. Pick only the specific skills you actually use.
 
-Clone the repo and install all skills or only the categories you need:
+### Option 1: Universal Skills CLI (`npx skills`)
+
+Install individual skills directly, or open the interactive picker to browse all 12 category groups (use arrow keys to expand a category and pick single skills):
+
+```bash
+# Install a single skill (recommended)
+npx skills add beginwithu/agent-skills --skill senior-architect
+
+# Or browse interactively
+npx skills add beginwithu/agent-skills
+```
+
+### Option 2: Local Installer (`install.sh`)
+
+Clone the repo and symlink (default) or copy only the skills you want. Symlinked skills stay updated when you `git pull`:
 
 ```bash
 git clone https://github.com/beginwithu/agent-skills.git
 cd agent-skills
 
-# Install all skills into Antigravity (~/.gemini/config/skills)
-./scripts/install.sh --target antigravity --all
+# List available skills (optionally filter by category)
+./scripts/install.sh --list-skills --category senior-swe
 
-# Install specific categories into Claude Code (~/.claude/skills)
-./scripts/install.sh --target claude --category senior-swe --category server-maintenance
+# Install specific skills into Claude Code (~/.claude/skills)
+./scripts/install.sh --target claude --skill senior-architect --skill debugging-and-error-recovery
 
-# Install into Codex (~/.codex/skills) or a custom project directory
-./scripts/install.sh --target codex --category programming --category ai-ml-agents
-./scripts/install.sh --dir /path/to/project/.agents/skills --copy --category video --category image-design
-```
+# Install specific skills into Antigravity (~/.gemini/config/skills) or Codex (~/.codex/skills)
+./scripts/install.sh --target antigravity --skill linux-desktop-max-perf --skill humanizer
+./scripts/install.sh --target codex --skill senior-backend --skill postgres-patterns
 
-### Option 2: Universal Skills CLI (`npx skills`)
+# Copy into a project-local skills directory instead of symlinking
+./scripts/install.sh --dir /path/to/project/.agents/skills --copy --skill senior-frontend
 
-Run the interactive picker to browse all 12 category groups. Press Space on a category heading to toggle the whole group, or use the arrow keys to expand and pick single skills:
-
-```bash
-npx skills add beginwithu/agent-skills
-# Or install a single skill directly:
-npx skills add beginwithu/agent-skills --skill senior-architect
+# Bulk install by category (or --all) if you intentionally want a full group
+./scripts/install.sh --target claude --category server-maintenance
 ```
 
 ### Option 3: Claude Code Plugin Marketplace
 
 ```bash
 /plugin marketplace add beginwithu/agent-skills
-/plugin install senior-swe@beginwithu-agent-skills
 /plugin install server-maintenance@beginwithu-agent-skills
 ```
 
@@ -1329,16 +1338,21 @@ Available categories: `senior-swe` (121), `programming` (109), `databases-data` 
 | [`x-twitter-growth`](./skills/x-twitter-growth/SKILL.md) | Use for growing on X/Twitter: tweets, threads, profile audit, competitors or posting plan. Audits the profile with profile_auditor.py, draf… | [`alirezarezvani/claude-skills`](https://github.com/alirezarezvani/claude-skills) | `MIT` |
 | [`youtube-full`](./skills/youtube-full/SKILL.md) | Use for any YouTube URL, video ID or @handle, or a request for transcripts, video search, channel, playlist or new-upload monitoring. Fetch… | [`alirezarezvani/claude-skills`](https://github.com/alirezarezvani/claude-skills) | `MIT` |
 
-## Maintenance & Validation
+## Upstream Updates & Validation
 
-- **Sync / update skills from upstream:**
+Every third-party skill is tracked in [manifest.json](./manifest.json) with its upstream repo, path, and pinned commit SHA:
+
+- **Sync upstream skills** (uses git sparse-checkout, preserves `LICENSE` files, normalizes frontmatter names, updates pinned SHAs, and fails fast if an upstream path is moved or deleted):
   ```bash
   python3 scripts/sync-skills.py
+  # Or sync a single upstream repository:
+  python3 scripts/sync-skills.py --repo obra/superpowers
   ```
 - **Validate frontmatter, links, licenses, and run security checks:**
   ```bash
   python3 scripts/validate-skills.py
   ```
+- **Automated weekly sync PRs:** [`.github/workflows/sync-upstream.yml`](./.github/workflows/sync-upstream.yml) runs `sync-skills.py` and `validate-skills.py` on a weekly schedule (or manual dispatch) and opens a pull request with upstream commit diffs for review instead of auto-merging.
 
 ## Contributing
 

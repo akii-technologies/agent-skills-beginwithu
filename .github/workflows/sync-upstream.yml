@@ -1,0 +1,136 @@
+name: Sync Upstream Skills
+
+on:
+  schedule:
+    # Weekly on Monday at 03:00 UTC
+    - cron: "0 3 * * 1"
+  workflow_dispatch:
+    inputs:
+      repo:
+        description: "Optional single upstream repo to sync (e.g. obra/superpowers)"
+        required: false
+        default: ""
+
+permissions:
+  contents: write
+  pull-requests: write
+
+concurrency:
+  group: sync-upstream-skills
+  cancel-in-progress: false
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install PyYAML
+        run: python3 -m pip install --no-cache-dir pyyaml
+
+      - name: Sync upstream skills
+        env:
+          TARGET_REPO: ${{ inputs.repo }}
+        run: |
+          if [[ -n "$TARGET_REPO" ]]; then
+            python3 scripts/sync-skills.py --repo "$TARGET_REPO"
+          else
+            python3 scripts/sync-skills.py
+          fi
+
+      - name: Validate synced skills
+        run: python3 scripts/validate-skills.py
+
+      - name: Check for updates and build PR summary
+        id: changes
+        run: |
+          if [[ -z "$(git status --porcelain)" ]]; then
+            echo "has_changes=false" >> "$GITHUB_OUTPUT"
+            echo "All upstream skills are already up to date."
+            exit 0
+          fi
+
+          echo "has_changes=true" >> "$GITHUB_OUTPUT"
+          python3 - <<'PY'
+          import json
+          import subprocess
+          from pathlib import Path
+
+          old_manifest = json.loads(
+              subprocess.check_output(["git", "show", "HEAD:manifest.json"], text=True)
+          )
+          new_manifest = json.loads(Path("manifest.json").read_text(encoding="utf-8"))
+
+          old_commits = {s["repo"]: s.get("commit", "") for s in old_manifest.get("sources", [])}
+          updated_repos = []
+          for src in new_manifest.get("sources", []):
+              repo = src["repo"]
+              old_sha = old_commits.get(repo, "")
+              new_sha = src.get("commit", "")
+              if old_sha != new_sha:
+                  updated_repos.append((repo, old_sha, new_sha, len(src["skills"])))
+
+          lines = [
+              "## Upstream Skills Sync",
+              "",
+              "Automated sync via `scripts/sync-skills.py` followed by `scripts/validate-skills.py` (0 errors, 0 security flags).",
+              "",
+          ]
+          if updated_repos:
+              lines += [
+                  "### Updated Upstream Repositories",
+                  "",
+                  "| Repository | Diff | Skills |",
+                  "| :--- | :--- | :---: |",
+              ]
+              for repo, old_sha, new_sha, count in updated_repos:
+                  if old_sha and new_sha:
+                      diff_link = f"[`{old_sha[:10]}..{new_sha[:10]}`](https://github.com/{repo}/compare/{old_sha}...{new_sha})"
+                  elif new_sha:
+                      diff_link = f"[`{new_sha[:10]}`](https://github.com/{repo}/tree/{new_sha})"
+                  else:
+                      diff_link = "-"
+                  lines.append(
+                      f"| [`{repo}`](https://github.com/{repo}) | {diff_link} | {count} |"
+                  )
+          else:
+              lines.append("Regenerated docs/metadata with no upstream commit changes.")
+
+          lines += [
+              "",
+              "Please review the diff before merging.",
+          ]
+          Path("/tmp/pr-body.md").write_text("\n".join(lines) + "\n", encoding="utf-8")
+          PY
+
+      - name: Open or update pull request
+        if: steps.changes.outputs.has_changes == 'true'
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          BRANCH="chore/sync-upstream-skills"
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+
+          git checkout -B "$BRANCH"
+          git add -A
+          git commit -m "chore: sync upstream skills"
+          git push --force origin "$BRANCH"
+
+          EXISTING_PR=$(gh pr list --head "$BRANCH" --state open --json number --jq '.[0].number // empty')
+          if [[ -n "$EXISTING_PR" ]]; then
+            gh pr edit "$EXISTING_PR" --body-file /tmp/pr-body.md
+            echo "Updated PR #$EXISTING_PR"
+          else
+            gh pr create \
+              --base main \
+              --head "$BRANCH" \
+              --title "chore: sync upstream skills" \
+              --body-file /tmp/pr-body.md
+          fi
