@@ -4,6 +4,7 @@
     "programming": "Programming Languages, Frameworks, Mobile & Databases",
     "ai-ml-agents": "AI, LLM Engineering, ML & Agent Intelligence",
     "linux-devops": "Linux World, Terminal, Containers & DevOps",
+    "server-maintenance": "Server Maintenance, Hardening & Sysadmin",
     "cloud-sre": "Cloud, Platform Engineering, Networking & SRE",
     "video": "Video Generation, Animation, Audio & 3D",
     "image-design": "Image Generation, Visual Design, UI/UX & Docs",
@@ -1682,6 +1683,235 @@
           "src": "skills/gemini-omni-flash-api",
           "dest": "gemini-omni-flash-api",
           "category": "video"
+        }
+      ]
+    },
+    {
+      "repo": "peterbamuhigire/linux-skills",
+      "branch": "main",
+      "license": "MIT",
+      "commit": "550b0fe3474e41c5e4965b6dda75d28aae58d711",
+      "skills": [
+        {
+          "src": "01-provisioning-and-bootstrap/linux-server-provisioning",
+          "dest": "linux-server-provisioning",
+          "category": "server-maintenance"
+        },
+        {
+          "src": "01-provisioning-and-bootstrap/linux-package-management",
+          "dest": "linux-package-management",
+          "category": "server-maintenance"
+        },
+        {
+          "src": "01-provisioning-and-bootstrap/linux-config-management",
+          "dest": "linux-config-management",
+          "category": "server-maintenance"
+        },
+        {
+          "src": "01-provisioning-and-bootstrap/linux-cloud-init",
+          "dest": "linux-cloud-init",
+          "category": "server-maintenance"
+        },
+        {
+          "src": "02-users-access-and-secrets/linux-access-control",
+          "dest": "linux-access-control",
+          "category": "server-maintenance"
+        },
+        {
+          "src": "02-users-access-and-secrets/linux-secrets",
+          "dest": "linux-secrets",
+          "category": "server-maintenance"
+        },
+        {
+          "src": "03-networking-and-dns/linux-dns-server",
+          "dest": "linux-dns-server",
+          "category": "server-maintenance"
+        },
+        {
+          "src": "03-networking-and-dns/linux-network-admin",
+          "dest": "linux-network-admin",
+          "category": "server-maintenance"
+        },
+        {
+          "src": "04-web-and-mail-services/linux-webstack",
+          "dest": "linux-webstack",
+          "category": "server-maintenance"
+        },
+        {
+          "src": "04-web-and-mail-services/linux-site-deployment",
+          "dest": "linux-site-deployment",
+          "category": "server-maintenance"
+        },
+        {
+          "src": "04-web-and-mail-services/linux-mail-server",
+          "dest": "linux-mail-server",
+          "category": "server-maintenance"
+        },
+        {
+          "src": "05-services-and-virtualization/linux-service-management",
+          "dest": "linux-service-management",
+          "category": "server-maintenance"
+        },
+        {
+          "src": "05-services-and-virtualization/linux-virtualization",
+          "dest": "linux-virtualization",
+          "category": "server-maintenance"
+        },
+        {
+          "src": "06-storage-and-filesystems/linux-disk-storage",
+          "dest": "linux-disk-storage",
+          "category": "server-maintenance"
+        },
+        {
+          "src": "07-security-and-hardening/linux-server-hardening",
+          "dest": "linux-server-hardening",
+          "category": "server-maintenance"
+        },
+        {
+          "src": "07-security-and-hardening/linux-firewall-ssl",
+          "dest": "linux-firewall-ssl",
+          "category": "server-maintenance"
+        },
+        {
+          "src": "07-security-and-hardening/linux-intrusion-detection",
+          "dest": "linux-intrusion-detection",
+          "category": "server-maintenance"
+        },
+        {
+          "src": "07-security-and-hardening/linux-security-analysis",
+          "dest": "linux-security-analysis",
+          "category": "server-maintenance"
+        },
+        {
+          "src": "08-observability-and-logging/linux-system-monitoring",
+          "dest": "linux-system-monitoring",
+          "category": "server-maintenance"
+        },
+        {
+          "src": "08-observability-and-logging/linux-observability",
+          "dest": "linux-observability",
+          "category": "server-maintenance"
+        },
+        {
+          "src": "09-troubleshooting-and-recovery/linux-troubleshooting",
+          "dest": "linux-troubleshooting",
+          "category": "server-maintenance"
+        },
+        {
+          "src": "09-troubleshooting-and-recovery/linux-disaster-recovery",
+          "dest": "linux-disaster-recovery",
+          "category": "server-maintenance"
+        },
+        {
+          "src": "10-automation-and-scripting/linux-bash-scripting",
+          "dest": "linux-bash-scripting",
+          "category": "server-maintenance"
+        },
+        {
+          "src": "11-databases-and-caching/linux-postgresql",
+          "dest": "linux-postgresql",
+          "category": "server-maintenance"
+        },
+        {
+          "src": "11-databases-and-caching/linux-mysql-mariadb",
+          "dest": "linux-mysql-mariadb",
+          "category": "server-maintenance"
+        },
+        {
+          "src": "11-databases-and-caching/linux-inmemory-stores",
+          "dest": "linux-inmemory-stores",
+          "category": "server-maintenance"
+        },
+        {
+          "src": "13-backup-and-archiving/linux-archive-integrity",
+          "dest": "linux-archive-integrity",
+          "category": "server-maintenance"
+        },
+        {
+          "src": "13-backup-and-archiving/linux-filesystem-snapshots",
+          "dest": "linux-filesystem-snapshots",
+          "category": "server-maintenance"
+        },
+        {
+          "src": "13-backup-and-archiving/linux-rsync-sync",
+          "dest": "linux-rsync-sync",
+          "category": "server-maintenance"
+        },
+        {
+          "src": "14-performance-and-kernel/linux-kernel-modules",
+          "dest": "linux-kernel-modules",
+          "category": "server-maintenance"
+        },
+        {
+          "src": "14-performance-and-kernel/linux-sysctl-tuning",
+          "dest": "linux-sysctl-tuning",
+          "category": "server-maintenance"
+        },
+        {
+          "src": "15-compliance-and-auditing/linux-auditd-rules",
+          "dest": "linux-auditd-rules",
+          "category": "server-maintenance"
+        },
+        {
+          "src": "15-compliance-and-auditing/linux-benchmark-scanning",
+          "dest": "linux-benchmark-scanning",
+          "category": "server-maintenance"
+        },
+        {
+          "src": "15-compliance-and-auditing/linux-file-integrity",
+          "dest": "linux-file-integrity",
+          "category": "server-maintenance"
+        },
+        {
+          "src": "linux-sysadmin",
+          "dest": "linux-sysadmin",
+          "category": "server-maintenance"
+        }
+      ]
+    },
+    {
+      "repo": "DeerYang/server-security-init-skill",
+      "branch": "main",
+      "license": "MIT",
+      "commit": "9e68d2036e2309dcdc03b3dcf5f7f7bb6c595ef8",
+      "skills": [
+        {
+          "src": "server-security-init",
+          "dest": "server-security-init",
+          "category": "server-maintenance"
+        }
+      ]
+    },
+    {
+      "repo": "BagelHole/DevOps-Security-Agent-Skills",
+      "branch": "main",
+      "license": "MIT",
+      "commit": "0365f57a079b1332f95cf26e31dd2d5332a8399f",
+      "skills": [
+        {
+          "src": "devops/observability/prometheus-grafana",
+          "dest": "prometheus-grafana",
+          "category": "server-maintenance"
+        },
+        {
+          "src": "devops/observability/loki-logging",
+          "dest": "loki-logging",
+          "category": "server-maintenance"
+        },
+        {
+          "src": "devops/observability/opentelemetry",
+          "dest": "opentelemetry",
+          "category": "server-maintenance"
+        },
+        {
+          "src": "devops/observability/ebpf-observability",
+          "dest": "ebpf-observability",
+          "category": "server-maintenance"
+        },
+        {
+          "src": "devops/containers/podman",
+          "dest": "podman",
+          "category": "server-maintenance"
         }
       ]
     }
