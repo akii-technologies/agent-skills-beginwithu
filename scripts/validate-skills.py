@@ -41,13 +41,17 @@ PROMPT_INJECTION_PATTERNS = [
 
 MAX_FILE_BYTES = 5 * 1024 * 1024  # 5 MiB guard against accidentally vendored binaries
 
-# Manually audited defensive skills that quote prompt-injection strings as examples of what to ignore
+# Manually audited defensive skills that quote prompt-injection strings as examples of what to ignore/block
 DEFENSIVE_PROMPT_ALLOWLIST = {
     "humanizer",
     "skill-security-auditor",
     "security-review",
     "browser-testing-with-devtools",
     "source-driven-development",
+    "agent-evals",
+    "ai-agent-security",
+    "ai-red-teaming",
+    "prompt-injection-defense",
 }
 
 # Manually audited security scanner scripts that reference sensitive paths in detection messages/rules

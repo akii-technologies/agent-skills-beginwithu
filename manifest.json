@@ -1,14 +1,17 @@
 {
   "categories": {
     "senior-swe": "Senior Software Engineering & Architecture",
-    "programming": "Programming Languages, Frameworks, Mobile & Databases",
+    "programming": "Programming Languages, Web & Mobile Frameworks",
+    "databases-data": "Databases, Analytics & Data Engineering",
     "ai-ml-agents": "AI, LLM Engineering, ML & Agent Intelligence",
+    "data-science": "Data Science, Scientific Computing & Research",
     "linux-devops": "Linux World, Terminal, Containers & DevOps",
     "server-maintenance": "Server Maintenance, Hardening & Sysadmin",
     "cloud-sre": "Cloud, Platform Engineering, Networking & SRE",
     "video": "Video Generation, Animation, Audio & 3D",
     "image-design": "Image Generation, Visual Design, UI/UX & Docs",
-    "security-meta": "Security, Testing, Meta-Skills & Writing"
+    "security-meta": "Security, Compliance, Testing & Meta-Skills",
+    "product-marketing": "Product, Marketing, SEO, Growth & Business"
   },
   "local_skills": [
     {
@@ -84,7 +87,7 @@
         {
           "src": "engineering-team/skills/senior-data-engineer",
           "dest": "senior-data-engineer",
-          "category": "senior-swe"
+          "category": "databases-data"
         },
         {
           "src": "engineering-team/skills/senior-data-scientist",
@@ -199,7 +202,7 @@
         {
           "src": "engineering/skills/database-schema-designer",
           "dest": "database-schema-designer",
-          "category": "programming"
+          "category": "databases-data"
         },
         {
           "src": "engineering/skills/migration-architect",
@@ -290,6 +293,896 @@
           "src": "engineering/skills/skill-security-auditor",
           "dest": "skill-security-auditor",
           "category": "security-meta"
+        },
+        {
+          "src": "c-level-advisor/arquiteto-de-empresa/skills/arquiteto-de-empresa",
+          "dest": "arquiteto-de-empresa",
+          "category": "product-marketing"
+        },
+        {
+          "src": "c-level-advisor/chief-ai-officer-advisor/skills/chief-ai-officer-advisor",
+          "dest": "chief-ai-officer-advisor",
+          "category": "product-marketing"
+        },
+        {
+          "src": "c-level-advisor/chief-customer-officer-advisor/skills/chief-customer-officer-advisor",
+          "dest": "chief-customer-officer-advisor",
+          "category": "product-marketing"
+        },
+        {
+          "src": "c-level-advisor/chief-data-officer-advisor/skills/chief-data-officer-advisor",
+          "dest": "chief-data-officer-advisor",
+          "category": "product-marketing"
+        },
+        {
+          "src": "c-level-advisor/executive-mentor/skills/board-prep",
+          "dest": "board-prep",
+          "category": "product-marketing"
+        },
+        {
+          "src": "c-level-advisor/executive-mentor/skills/challenge",
+          "dest": "challenge",
+          "category": "product-marketing"
+        },
+        {
+          "src": "c-level-advisor/executive-mentor/skills/executive-mentor",
+          "dest": "executive-mentor",
+          "category": "product-marketing"
+        },
+        {
+          "src": "c-level-advisor/executive-mentor/skills/hard-call",
+          "dest": "hard-call",
+          "category": "product-marketing"
+        },
+        {
+          "src": "c-level-advisor/executive-mentor/skills/postmortem",
+          "dest": "postmortem",
+          "category": "product-marketing"
+        },
+        {
+          "src": "c-level-advisor/executive-mentor/skills/stress-test",
+          "dest": "stress-test",
+          "category": "product-marketing"
+        },
+        {
+          "src": "c-level-advisor/general-counsel-advisor/skills/general-counsel-advisor",
+          "dest": "general-counsel-advisor",
+          "category": "product-marketing"
+        },
+        {
+          "src": "c-level-advisor/skills/agent-protocol",
+          "dest": "agent-protocol",
+          "category": "product-marketing"
+        },
+        {
+          "src": "c-level-advisor/skills/board-deck-builder",
+          "dest": "board-deck-builder",
+          "category": "product-marketing"
+        },
+        {
+          "src": "c-level-advisor/skills/board-meeting",
+          "dest": "board-meeting",
+          "category": "product-marketing"
+        },
+        {
+          "src": "c-level-advisor/skills/c-level-skills",
+          "dest": "c-level-skills",
+          "category": "product-marketing"
+        },
+        {
+          "src": "c-level-advisor/skills/ceo-advisor",
+          "dest": "ceo-advisor",
+          "category": "product-marketing"
+        },
+        {
+          "src": "c-level-advisor/skills/cfo-advisor",
+          "dest": "cfo-advisor",
+          "category": "product-marketing"
+        },
+        {
+          "src": "c-level-advisor/skills/chief-of-staff",
+          "dest": "chief-of-staff",
+          "category": "product-marketing"
+        },
+        {
+          "src": "c-level-advisor/skills/chro-advisor",
+          "dest": "chro-advisor",
+          "category": "product-marketing"
+        },
+        {
+          "src": "c-level-advisor/skills/ciso-advisor",
+          "dest": "ciso-advisor",
+          "category": "product-marketing"
+        },
+        {
+          "src": "c-level-advisor/skills/cmo-advisor",
+          "dest": "cmo-advisor",
+          "category": "product-marketing"
+        },
+        {
+          "src": "c-level-advisor/skills/company-os",
+          "dest": "company-os",
+          "category": "product-marketing"
+        },
+        {
+          "src": "c-level-advisor/skills/competitive-intel",
+          "dest": "competitive-intel",
+          "category": "product-marketing"
+        },
+        {
+          "src": "c-level-advisor/skills/context-engine",
+          "dest": "context-engine",
+          "category": "product-marketing"
+        },
+        {
+          "src": "c-level-advisor/skills/coo-advisor",
+          "dest": "coo-advisor",
+          "category": "product-marketing"
+        },
+        {
+          "src": "c-level-advisor/skills/cpo-advisor",
+          "dest": "cpo-advisor",
+          "category": "product-marketing"
+        },
+        {
+          "src": "c-level-advisor/skills/cro-advisor",
+          "dest": "cro-advisor",
+          "category": "product-marketing"
+        },
+        {
+          "src": "c-level-advisor/skills/cs-onboard",
+          "dest": "cs-onboard",
+          "category": "product-marketing"
+        },
+        {
+          "src": "c-level-advisor/skills/cto-advisor",
+          "dest": "cto-advisor",
+          "category": "product-marketing"
+        },
+        {
+          "src": "c-level-advisor/skills/culture-architect",
+          "dest": "culture-architect",
+          "category": "product-marketing"
+        },
+        {
+          "src": "c-level-advisor/skills/decision-logger",
+          "dest": "decision-logger",
+          "category": "product-marketing"
+        },
+        {
+          "src": "c-level-advisor/skills/founder-coach",
+          "dest": "founder-coach",
+          "category": "product-marketing"
+        },
+        {
+          "src": "c-level-advisor/skills/internal-narrative",
+          "dest": "internal-narrative",
+          "category": "product-marketing"
+        },
+        {
+          "src": "c-level-advisor/skills/intl-expansion",
+          "dest": "intl-expansion",
+          "category": "product-marketing"
+        },
+        {
+          "src": "c-level-advisor/skills/ma-playbook",
+          "dest": "ma-playbook",
+          "category": "product-marketing"
+        },
+        {
+          "src": "c-level-advisor/skills/org-health-diagnostic",
+          "dest": "org-health-diagnostic",
+          "category": "product-marketing"
+        },
+        {
+          "src": "c-level-advisor/skills/scenario-war-room",
+          "dest": "scenario-war-room",
+          "category": "product-marketing"
+        },
+        {
+          "src": "c-level-advisor/skills/strategic-alignment",
+          "dest": "strategic-alignment",
+          "category": "product-marketing"
+        },
+        {
+          "src": "c-level-advisor/skills/vpe-advisor",
+          "dest": "vpe-advisor",
+          "category": "product-marketing"
+        },
+        {
+          "src": "engineering-team/playwright-pro/skills/browserstack",
+          "dest": "playwright-browserstack",
+          "category": "security-meta"
+        },
+        {
+          "src": "engineering-team/playwright-pro/skills/coverage",
+          "dest": "playwright-coverage",
+          "category": "security-meta"
+        },
+        {
+          "src": "engineering-team/playwright-pro/skills/fix",
+          "dest": "playwright-fix",
+          "category": "security-meta"
+        },
+        {
+          "src": "engineering-team/playwright-pro/skills/generate",
+          "dest": "playwright-generate",
+          "category": "security-meta"
+        },
+        {
+          "src": "engineering-team/playwright-pro/skills/migrate",
+          "dest": "playwright-migrate",
+          "category": "security-meta"
+        },
+        {
+          "src": "engineering-team/playwright-pro/skills/pw-init",
+          "dest": "playwright-pw-init",
+          "category": "security-meta"
+        },
+        {
+          "src": "engineering-team/playwright-pro/skills/pw-review",
+          "dest": "playwright-pw-review",
+          "category": "security-meta"
+        },
+        {
+          "src": "engineering-team/playwright-pro/skills/report",
+          "dest": "playwright-report",
+          "category": "security-meta"
+        },
+        {
+          "src": "engineering-team/playwright-pro/skills/testrail",
+          "dest": "playwright-testrail",
+          "category": "security-meta"
+        },
+        {
+          "src": "engineering-team/skills/code-reviewer",
+          "dest": "code-reviewer",
+          "category": "senior-swe"
+        },
+        {
+          "src": "engineering-team/skills/email-template-builder",
+          "dest": "email-template-builder",
+          "category": "ai-ml-agents"
+        },
+        {
+          "src": "engineering-team/skills/engineering-skills",
+          "dest": "engineering-skills",
+          "category": "senior-swe"
+        },
+        {
+          "src": "engineering-team/skills/epic-design",
+          "dest": "epic-design",
+          "category": "senior-swe"
+        },
+        {
+          "src": "engineering-team/skills/incident-commander",
+          "dest": "incident-commander",
+          "category": "senior-swe"
+        },
+        {
+          "src": "engineering-team/skills/ms365-tenant-manager",
+          "dest": "ms365-tenant-manager",
+          "category": "senior-swe"
+        },
+        {
+          "src": "engineering-team/skills/named-persona-adversarial-review",
+          "dest": "named-persona-adversarial-review",
+          "category": "senior-swe"
+        },
+        {
+          "src": "engineering-team/skills/red-green-proof",
+          "dest": "red-green-proof",
+          "category": "senior-swe"
+        },
+        {
+          "src": "engineering-team/skills/stripe-integration-expert",
+          "dest": "stripe-integration-expert",
+          "category": "senior-swe"
+        },
+        {
+          "src": "engineering-team/skills/tdd-guide",
+          "dest": "tdd-guide",
+          "category": "senior-swe"
+        },
+        {
+          "src": "engineering-team/skills/tech-stack-evaluator",
+          "dest": "tech-stack-evaluator",
+          "category": "senior-swe"
+        },
+        {
+          "src": "engineering-team/skills/threat-detection",
+          "dest": "threat-detection",
+          "category": "security-meta"
+        },
+        {
+          "src": "engineering/skills/agent-designer",
+          "dest": "agent-designer",
+          "category": "ai-ml-agents"
+        },
+        {
+          "src": "engineering/skills/api-design-reviewer",
+          "dest": "api-design-reviewer",
+          "category": "senior-swe"
+        },
+        {
+          "src": "engineering/skills/ci-cd-pipeline-builder",
+          "dest": "ci-cd-pipeline-builder",
+          "category": "senior-swe"
+        },
+        {
+          "src": "engineering/skills/cloud-finops",
+          "dest": "cloud-finops",
+          "category": "senior-swe"
+        },
+        {
+          "src": "engineering/skills/coding-agent-rollout",
+          "dest": "coding-agent-rollout",
+          "category": "ai-ml-agents"
+        },
+        {
+          "src": "engineering/skills/database-designer",
+          "dest": "database-designer",
+          "category": "databases-data"
+        },
+        {
+          "src": "engineering/skills/engineering-advanced-skills",
+          "dest": "engineering-advanced-skills",
+          "category": "senior-swe"
+        },
+        {
+          "src": "engineering/skills/env-secrets-manager",
+          "dest": "env-secrets-manager",
+          "category": "security-meta"
+        },
+        {
+          "src": "engineering/skills/feature-flags-architect",
+          "dest": "feature-flags-architect",
+          "category": "senior-swe"
+        },
+        {
+          "src": "engineering/skills/focused-fix",
+          "dest": "focused-fix",
+          "category": "senior-swe"
+        },
+        {
+          "src": "engineering/skills/full-page-screenshot",
+          "dest": "full-page-screenshot",
+          "category": "senior-swe"
+        },
+        {
+          "src": "engineering/skills/game-universe-studio",
+          "dest": "game-universe-studio",
+          "category": "senior-swe"
+        },
+        {
+          "src": "engineering/skills/git-worktree-manager",
+          "dest": "git-worktree-manager",
+          "category": "senior-swe"
+        },
+        {
+          "src": "engineering/skills/i18n-localization",
+          "dest": "i18n-localization",
+          "category": "senior-swe"
+        },
+        {
+          "src": "engineering/skills/kubernetes-operator",
+          "dest": "kubernetes-operator",
+          "category": "senior-swe"
+        },
+        {
+          "src": "engineering/skills/mcp-oauth-triage",
+          "dest": "mcp-oauth-triage",
+          "category": "senior-swe"
+        },
+        {
+          "src": "engineering/skills/mcp-server-builder",
+          "dest": "mcp-server-builder",
+          "category": "senior-swe"
+        },
+        {
+          "src": "engineering/skills/mobile-release",
+          "dest": "mobile-release",
+          "category": "senior-swe"
+        },
+        {
+          "src": "engineering/skills/observability-designer",
+          "dest": "observability-designer",
+          "category": "senior-swe"
+        },
+        {
+          "src": "engineering/skills/secrets-vault-manager",
+          "dest": "secrets-vault-manager",
+          "category": "security-meta"
+        },
+        {
+          "src": "engineering/skills/self-eval",
+          "dest": "self-eval",
+          "category": "senior-swe"
+        },
+        {
+          "src": "engineering/skills/ship-gate",
+          "dest": "ship-gate",
+          "category": "senior-swe"
+        },
+        {
+          "src": "engineering/skills/skill-tester",
+          "dest": "skill-tester",
+          "category": "security-meta"
+        },
+        {
+          "src": "engineering/skills/spec-driven-workflow",
+          "dest": "spec-driven-workflow",
+          "category": "senior-swe"
+        },
+        {
+          "src": "engineering/skills/sql-database-assistant",
+          "dest": "sql-database-assistant",
+          "category": "databases-data"
+        },
+        {
+          "src": "engineering/skills/tc-tracker",
+          "dest": "tc-tracker",
+          "category": "senior-swe"
+        },
+        {
+          "src": "finance/business-investment-advisor/skills/business-investment-advisor",
+          "dest": "business-investment-advisor",
+          "category": "product-marketing"
+        },
+        {
+          "src": "finance/month-end-close/skills/month-end-close",
+          "dest": "month-end-close",
+          "category": "product-marketing"
+        },
+        {
+          "src": "finance/skills/finance-skills",
+          "dest": "finance-skills",
+          "category": "product-marketing"
+        },
+        {
+          "src": "finance/skills/financial-analyst",
+          "dest": "financial-analyst",
+          "category": "product-marketing"
+        },
+        {
+          "src": "finance/skills/passive-deal-screener",
+          "dest": "passive-deal-screener",
+          "category": "product-marketing"
+        },
+        {
+          "src": "finance/skills/saas-metrics-coach",
+          "dest": "saas-metrics-coach",
+          "category": "product-marketing"
+        },
+        {
+          "src": "finance/skills/stock-analysis",
+          "dest": "stock-analysis",
+          "category": "product-marketing"
+        },
+        {
+          "src": "marketing-skill/skills/ab-test-setup",
+          "dest": "ab-test-setup",
+          "category": "product-marketing"
+        },
+        {
+          "src": "marketing-skill/skills/ad-creative",
+          "dest": "ad-creative",
+          "category": "product-marketing"
+        },
+        {
+          "src": "marketing-skill/skills/aeo",
+          "dest": "aeo",
+          "category": "product-marketing"
+        },
+        {
+          "src": "marketing-skill/skills/ai-decision-authority",
+          "dest": "ai-decision-authority",
+          "category": "product-marketing"
+        },
+        {
+          "src": "marketing-skill/skills/analytics-tracking",
+          "dest": "analytics-tracking",
+          "category": "product-marketing"
+        },
+        {
+          "src": "marketing-skill/skills/app-store-optimization",
+          "dest": "app-store-optimization",
+          "category": "product-marketing"
+        },
+        {
+          "src": "marketing-skill/skills/business-name-fit",
+          "dest": "business-name-fit",
+          "category": "product-marketing"
+        },
+        {
+          "src": "marketing-skill/skills/campaign-analytics",
+          "dest": "campaign-analytics",
+          "category": "product-marketing"
+        },
+        {
+          "src": "marketing-skill/skills/churn-prevention",
+          "dest": "churn-prevention",
+          "category": "product-marketing"
+        },
+        {
+          "src": "marketing-skill/skills/cinematic-shot-prompting",
+          "dest": "cinematic-shot-prompting",
+          "category": "product-marketing"
+        },
+        {
+          "src": "marketing-skill/skills/cold-email",
+          "dest": "cold-email",
+          "category": "product-marketing"
+        },
+        {
+          "src": "marketing-skill/skills/competitor-alternatives",
+          "dest": "competitor-alternatives",
+          "category": "product-marketing"
+        },
+        {
+          "src": "marketing-skill/skills/content-creator",
+          "dest": "content-creator",
+          "category": "product-marketing"
+        },
+        {
+          "src": "marketing-skill/skills/content-humanizer",
+          "dest": "content-humanizer",
+          "category": "product-marketing"
+        },
+        {
+          "src": "marketing-skill/skills/content-production",
+          "dest": "content-production",
+          "category": "product-marketing"
+        },
+        {
+          "src": "marketing-skill/skills/content-strategy",
+          "dest": "content-strategy",
+          "category": "product-marketing"
+        },
+        {
+          "src": "marketing-skill/skills/copy-editing",
+          "dest": "copy-editing",
+          "category": "product-marketing"
+        },
+        {
+          "src": "marketing-skill/skills/copywriting",
+          "dest": "copywriting",
+          "category": "product-marketing"
+        },
+        {
+          "src": "marketing-skill/skills/email-sequence",
+          "dest": "email-sequence",
+          "category": "product-marketing"
+        },
+        {
+          "src": "marketing-skill/skills/form-cro",
+          "dest": "form-cro",
+          "category": "product-marketing"
+        },
+        {
+          "src": "marketing-skill/skills/free-tool-strategy",
+          "dest": "free-tool-strategy",
+          "category": "product-marketing"
+        },
+        {
+          "src": "marketing-skill/skills/launch-strategy",
+          "dest": "launch-strategy",
+          "category": "product-marketing"
+        },
+        {
+          "src": "marketing-skill/skills/local-seo-manager",
+          "dest": "local-seo-manager",
+          "category": "product-marketing"
+        },
+        {
+          "src": "marketing-skill/skills/marketing-context",
+          "dest": "marketing-context",
+          "category": "product-marketing"
+        },
+        {
+          "src": "marketing-skill/skills/marketing-demand-acquisition",
+          "dest": "marketing-demand-acquisition",
+          "category": "product-marketing"
+        },
+        {
+          "src": "marketing-skill/skills/marketing-ideas",
+          "dest": "marketing-ideas",
+          "category": "product-marketing"
+        },
+        {
+          "src": "marketing-skill/skills/marketing-ops",
+          "dest": "marketing-ops",
+          "category": "product-marketing"
+        },
+        {
+          "src": "marketing-skill/skills/marketing-psychology",
+          "dest": "marketing-psychology",
+          "category": "product-marketing"
+        },
+        {
+          "src": "marketing-skill/skills/marketing-skills",
+          "dest": "marketing-skills",
+          "category": "product-marketing"
+        },
+        {
+          "src": "marketing-skill/skills/marketing-strategy-pmm",
+          "dest": "marketing-strategy-pmm",
+          "category": "product-marketing"
+        },
+        {
+          "src": "marketing-skill/skills/onboarding-cro",
+          "dest": "onboarding-cro",
+          "category": "product-marketing"
+        },
+        {
+          "src": "marketing-skill/skills/page-cro",
+          "dest": "page-cro",
+          "category": "product-marketing"
+        },
+        {
+          "src": "marketing-skill/skills/paid-ads",
+          "dest": "paid-ads",
+          "category": "product-marketing"
+        },
+        {
+          "src": "marketing-skill/skills/paywall-upgrade-cro",
+          "dest": "paywall-upgrade-cro",
+          "category": "product-marketing"
+        },
+        {
+          "src": "marketing-skill/skills/popup-cro",
+          "dest": "popup-cro",
+          "category": "product-marketing"
+        },
+        {
+          "src": "marketing-skill/skills/pricing-strategy",
+          "dest": "pricing-strategy",
+          "category": "product-marketing"
+        },
+        {
+          "src": "marketing-skill/skills/programmatic-seo",
+          "dest": "programmatic-seo",
+          "category": "product-marketing"
+        },
+        {
+          "src": "marketing-skill/skills/prompt-engineer-toolkit",
+          "dest": "prompt-engineer-toolkit",
+          "category": "product-marketing"
+        },
+        {
+          "src": "marketing-skill/skills/referral-program",
+          "dest": "referral-program",
+          "category": "product-marketing"
+        },
+        {
+          "src": "marketing-skill/skills/schema-markup",
+          "dest": "schema-markup",
+          "category": "product-marketing"
+        },
+        {
+          "src": "marketing-skill/skills/seo-audit",
+          "dest": "seo-audit",
+          "category": "product-marketing"
+        },
+        {
+          "src": "marketing-skill/skills/signup-flow-cro",
+          "dest": "signup-flow-cro",
+          "category": "product-marketing"
+        },
+        {
+          "src": "marketing-skill/skills/site-architecture",
+          "dest": "site-architecture",
+          "category": "product-marketing"
+        },
+        {
+          "src": "marketing-skill/skills/social-content",
+          "dest": "social-content",
+          "category": "product-marketing"
+        },
+        {
+          "src": "marketing-skill/skills/social-media-analyzer",
+          "dest": "social-media-analyzer",
+          "category": "product-marketing"
+        },
+        {
+          "src": "marketing-skill/skills/social-media-manager",
+          "dest": "social-media-manager",
+          "category": "product-marketing"
+        },
+        {
+          "src": "marketing-skill/skills/source-audit",
+          "dest": "source-audit",
+          "category": "product-marketing"
+        },
+        {
+          "src": "marketing-skill/skills/webinar-marketing",
+          "dest": "webinar-marketing",
+          "category": "product-marketing"
+        },
+        {
+          "src": "marketing-skill/skills/x-twitter-growth",
+          "dest": "x-twitter-growth",
+          "category": "product-marketing"
+        },
+        {
+          "src": "marketing-skill/skills/youtube-full",
+          "dest": "youtube-full",
+          "category": "product-marketing"
+        },
+        {
+          "src": "marketing-skill/video-content-strategist/skills/video-content-strategist",
+          "dest": "video-content-strategist",
+          "category": "product-marketing"
+        },
+        {
+          "src": "marketing/landing/skills/landing",
+          "dest": "landing",
+          "category": "product-marketing"
+        },
+        {
+          "src": "marketing/linkedin/skills/linkedin-analytics",
+          "dest": "linkedin-analytics",
+          "category": "product-marketing"
+        },
+        {
+          "src": "marketing/linkedin/skills/linkedin-content",
+          "dest": "linkedin-content",
+          "category": "product-marketing"
+        },
+        {
+          "src": "marketing/linkedin/skills/linkedin-engagement",
+          "dest": "linkedin-engagement",
+          "category": "product-marketing"
+        },
+        {
+          "src": "marketing/linkedin/skills/linkedin-profile",
+          "dest": "linkedin-profile",
+          "category": "product-marketing"
+        },
+        {
+          "src": "marketing/linkedin/skills/linkedin-skills",
+          "dest": "linkedin-skills",
+          "category": "product-marketing"
+        },
+        {
+          "src": "marketing/linkedin/skills/linkedin-strategy",
+          "dest": "linkedin-strategy",
+          "category": "product-marketing"
+        },
+        {
+          "src": "product-team/agile-product-owner/skills/agile-product-owner",
+          "dest": "agile-product-owner",
+          "category": "product-marketing"
+        },
+        {
+          "src": "product-team/apple-hig-expert/skills/apple-hig-expert",
+          "dest": "apple-hig-expert",
+          "category": "product-marketing"
+        },
+        {
+          "src": "product-team/code-to-prd/skills/code-to-prd",
+          "dest": "code-to-prd",
+          "category": "product-marketing"
+        },
+        {
+          "src": "product-team/design-qa/skills/design-qa",
+          "dest": "design-qa",
+          "category": "product-marketing"
+        },
+        {
+          "src": "product-team/research-summarizer/skills/research-summarizer",
+          "dest": "research-summarizer",
+          "category": "product-marketing"
+        },
+        {
+          "src": "product-team/skills/competitive-teardown",
+          "dest": "competitive-teardown",
+          "category": "product-marketing"
+        },
+        {
+          "src": "product-team/skills/experiment-designer",
+          "dest": "experiment-designer",
+          "category": "product-marketing"
+        },
+        {
+          "src": "product-team/skills/landing-page-generator",
+          "dest": "landing-page-generator",
+          "category": "product-marketing"
+        },
+        {
+          "src": "product-team/skills/product-analytics",
+          "dest": "product-analytics",
+          "category": "product-marketing"
+        },
+        {
+          "src": "product-team/skills/product-discovery",
+          "dest": "product-discovery",
+          "category": "product-marketing"
+        },
+        {
+          "src": "product-team/skills/product-manager-toolkit",
+          "dest": "product-manager-toolkit",
+          "category": "product-marketing"
+        },
+        {
+          "src": "product-team/skills/product-skills",
+          "dest": "product-skills",
+          "category": "product-marketing"
+        },
+        {
+          "src": "product-team/skills/product-strategist",
+          "dest": "product-strategist",
+          "category": "product-marketing"
+        },
+        {
+          "src": "product-team/skills/roadmap-communicator",
+          "dest": "roadmap-communicator",
+          "category": "product-marketing"
+        },
+        {
+          "src": "product-team/skills/saas-scaffolder",
+          "dest": "saas-scaffolder",
+          "category": "product-marketing"
+        },
+        {
+          "src": "product-team/skills/spec-to-repo",
+          "dest": "spec-to-repo",
+          "category": "product-marketing"
+        },
+        {
+          "src": "product-team/skills/ui-design-system",
+          "dest": "ui-design-system",
+          "category": "product-marketing"
+        },
+        {
+          "src": "product-team/skills/ux-researcher-designer",
+          "dest": "ux-researcher-designer",
+          "category": "product-marketing"
+        },
+        {
+          "src": "project-management/skills/atlassian-admin",
+          "dest": "atlassian-admin",
+          "category": "product-marketing"
+        },
+        {
+          "src": "project-management/skills/atlassian-templates",
+          "dest": "atlassian-templates",
+          "category": "product-marketing"
+        },
+        {
+          "src": "project-management/skills/confluence-expert",
+          "dest": "confluence-expert",
+          "category": "product-marketing"
+        },
+        {
+          "src": "project-management/skills/jira-expert",
+          "dest": "jira-expert",
+          "category": "product-marketing"
+        },
+        {
+          "src": "project-management/skills/meeting-analyzer",
+          "dest": "meeting-analyzer",
+          "category": "product-marketing"
+        },
+        {
+          "src": "project-management/skills/pm-skills",
+          "dest": "pm-skills",
+          "category": "product-marketing"
+        },
+        {
+          "src": "project-management/skills/scrum-master",
+          "dest": "scrum-master",
+          "category": "product-marketing"
+        },
+        {
+          "src": "project-management/skills/senior-pm",
+          "dest": "senior-pm",
+          "category": "product-marketing"
+        },
+        {
+          "src": "project-management/skills/team-communications",
+          "dest": "team-communications",
+          "category": "product-marketing"
         }
       ]
     },
@@ -771,32 +1664,32 @@
         {
           "src": "skills/postgres-patterns",
           "dest": "postgres-patterns",
-          "category": "programming"
+          "category": "databases-data"
         },
         {
           "src": "skills/mysql-patterns",
           "dest": "mysql-patterns",
-          "category": "programming"
+          "category": "databases-data"
         },
         {
           "src": "skills/redis-patterns",
           "dest": "redis-patterns",
-          "category": "programming"
+          "category": "databases-data"
         },
         {
           "src": "skills/prisma-patterns",
           "dest": "prisma-patterns",
-          "category": "programming"
+          "category": "databases-data"
         },
         {
           "src": "skills/clickhouse-io",
           "dest": "clickhouse-io",
-          "category": "programming"
+          "category": "databases-data"
         },
         {
           "src": "skills/database-migrations",
           "dest": "database-migrations",
-          "category": "programming"
+          "category": "databases-data"
         },
         {
           "src": "skills/hexagonal-architecture",
@@ -1022,6 +1915,221 @@
           "src": "skills/network-interface-health",
           "dest": "linux-network-interface-health",
           "category": "linux-devops"
+        },
+        {
+          "src": "skills/agentic-engineering",
+          "dest": "agentic-engineering",
+          "category": "ai-ml-agents"
+        },
+        {
+          "src": "skills/ai-first-engineering",
+          "dest": "ai-first-engineering",
+          "category": "ai-ml-agents"
+        },
+        {
+          "src": "skills/ai-regression-testing",
+          "dest": "ai-regression-testing",
+          "category": "ai-ml-agents"
+        },
+        {
+          "src": "skills/architecture-decision-records",
+          "dest": "architecture-decision-records",
+          "category": "senior-swe"
+        },
+        {
+          "src": "skills/article-writing",
+          "dest": "article-writing",
+          "category": "product-marketing"
+        },
+        {
+          "src": "skills/autonomous-loops",
+          "dest": "autonomous-loops",
+          "category": "ai-ml-agents"
+        },
+        {
+          "src": "skills/blueprint",
+          "dest": "blueprint",
+          "category": "senior-swe"
+        },
+        {
+          "src": "skills/brand-voice",
+          "dest": "brand-voice",
+          "category": "product-marketing"
+        },
+        {
+          "src": "skills/code-tour",
+          "dest": "code-tour",
+          "category": "senior-swe"
+        },
+        {
+          "src": "skills/compose-multiplatform-patterns",
+          "dest": "compose-multiplatform-patterns",
+          "category": "programming"
+        },
+        {
+          "src": "skills/content-engine",
+          "dest": "content-engine",
+          "category": "product-marketing"
+        },
+        {
+          "src": "skills/context-budget",
+          "dest": "context-budget",
+          "category": "ai-ml-agents"
+        },
+        {
+          "src": "skills/contract-first",
+          "dest": "contract-first",
+          "category": "senior-swe"
+        },
+        {
+          "src": "skills/conventional-commit-review",
+          "dest": "conventional-commit-review",
+          "category": "senior-swe"
+        },
+        {
+          "src": "skills/dashboard-builder",
+          "dest": "dashboard-builder",
+          "category": "image-design"
+        },
+        {
+          "src": "skills/data-scraper-agent",
+          "dest": "data-scraper-agent",
+          "category": "databases-data"
+        },
+        {
+          "src": "skills/django-celery",
+          "dest": "django-celery",
+          "category": "programming"
+        },
+        {
+          "src": "skills/django-verification",
+          "dest": "django-verification",
+          "category": "programming"
+        },
+        {
+          "src": "skills/docs-governance",
+          "dest": "docs-governance",
+          "category": "senior-swe"
+        },
+        {
+          "src": "skills/docker-patterns",
+          "dest": "docker-patterns",
+          "category": "linux-devops"
+        },
+        {
+          "src": "skills/flutter-dart-code-review",
+          "dest": "flutter-dart-code-review",
+          "category": "programming"
+        },
+        {
+          "src": "skills/frontend-a11y",
+          "dest": "frontend-a11y",
+          "category": "image-design"
+        },
+        {
+          "src": "skills/github-ops",
+          "dest": "github-ops",
+          "category": "linux-devops"
+        },
+        {
+          "src": "skills/jpa-patterns",
+          "dest": "jpa-patterns",
+          "category": "programming"
+        },
+        {
+          "src": "skills/kotlin-exposed-patterns",
+          "dest": "kotlin-exposed-patterns",
+          "category": "programming"
+        },
+        {
+          "src": "skills/kotlin-ktor-patterns",
+          "dest": "kotlin-ktor-patterns",
+          "category": "programming"
+        },
+        {
+          "src": "skills/laravel-tdd",
+          "dest": "laravel-tdd",
+          "category": "programming"
+        },
+        {
+          "src": "skills/liquid-glass-design",
+          "dest": "liquid-glass-design",
+          "category": "image-design"
+        },
+        {
+          "src": "skills/market-research",
+          "dest": "market-research",
+          "category": "product-marketing"
+        },
+        {
+          "src": "skills/mcp-server-patterns",
+          "dest": "mcp-server-patterns",
+          "category": "ai-ml-agents"
+        },
+        {
+          "src": "skills/mle-workflow",
+          "dest": "mle-workflow",
+          "category": "ai-ml-agents"
+        },
+        {
+          "src": "skills/motion-advanced",
+          "dest": "motion-advanced",
+          "category": "video"
+        },
+        {
+          "src": "skills/perl-patterns",
+          "dest": "perl-patterns",
+          "category": "programming"
+        },
+        {
+          "src": "skills/quarkus-patterns",
+          "dest": "quarkus-patterns",
+          "category": "programming"
+        },
+        {
+          "src": "skills/rails-security",
+          "dest": "rails-security",
+          "category": "programming"
+        },
+        {
+          "src": "skills/react-testing",
+          "dest": "react-testing",
+          "category": "programming"
+        },
+        {
+          "src": "skills/seo",
+          "dest": "seo",
+          "category": "product-marketing"
+        },
+        {
+          "src": "skills/springboot-verification",
+          "dest": "springboot-verification",
+          "category": "programming"
+        },
+        {
+          "src": "skills/swift-actor-persistence",
+          "dest": "swift-actor-persistence",
+          "category": "programming"
+        },
+        {
+          "src": "skills/swift-protocol-di-testing",
+          "dest": "swift-protocol-di-testing",
+          "category": "programming"
+        },
+        {
+          "src": "skills/terraform-patterns",
+          "dest": "terraform-patterns",
+          "category": "linux-devops"
+        },
+        {
+          "src": "skills/ui-canvas",
+          "dest": "ui-canvas",
+          "category": "image-design"
+        },
+        {
+          "src": "skills/ui-demo",
+          "dest": "ui-demo",
+          "category": "video"
         }
       ]
     },
@@ -1167,7 +2275,7 @@
         {
           "src": "skills/data/database-operations",
           "dest": "database-operations",
-          "category": "cloud-sre"
+          "category": "databases-data"
         },
         {
           "src": "skills/gitops/gitops",
@@ -1238,6 +2346,271 @@
           "src": "skills/cloud/well-architected-review",
           "dest": "well-architected-review",
           "category": "cloud-sre"
+        },
+        {
+          "src": "skills/automation/infrastructure-testing",
+          "dest": "infrastructure-testing",
+          "category": "linux-devops"
+        },
+        {
+          "src": "skills/automation/toil-reduction",
+          "dest": "toil-reduction",
+          "category": "linux-devops"
+        },
+        {
+          "src": "skills/automation/workflow-automation",
+          "dest": "workflow-automation",
+          "category": "linux-devops"
+        },
+        {
+          "src": "skills/ci-cd/artifact-management",
+          "dest": "artifact-management",
+          "category": "cloud-sre"
+        },
+        {
+          "src": "skills/ci-cd/build-optimization",
+          "dest": "build-optimization",
+          "category": "cloud-sre"
+        },
+        {
+          "src": "skills/ci-cd/continuous-delivery",
+          "dest": "continuous-delivery",
+          "category": "cloud-sre"
+        },
+        {
+          "src": "skills/ci-cd/feature-flags",
+          "dest": "feature-flags",
+          "category": "cloud-sre"
+        },
+        {
+          "src": "skills/ci-cd/release-management",
+          "dest": "release-management",
+          "category": "cloud-sre"
+        },
+        {
+          "src": "skills/cloud/cloud-migration",
+          "dest": "cloud-migration",
+          "category": "cloud-sre"
+        },
+        {
+          "src": "skills/cloud/cloud-networking",
+          "dest": "cloud-networking",
+          "category": "cloud-sre"
+        },
+        {
+          "src": "skills/cloud/multi-cloud",
+          "dest": "multi-cloud",
+          "category": "cloud-sre"
+        },
+        {
+          "src": "skills/cloud/serverless",
+          "dest": "serverless",
+          "category": "cloud-sre"
+        },
+        {
+          "src": "skills/containers/container-registry",
+          "dest": "container-registry",
+          "category": "linux-devops"
+        },
+        {
+          "src": "skills/containers/containerization",
+          "dest": "containerization",
+          "category": "linux-devops"
+        },
+        {
+          "src": "skills/data/caching-strategies",
+          "dest": "caching-strategies",
+          "category": "databases-data"
+        },
+        {
+          "src": "skills/data/data-migration",
+          "dest": "data-migration",
+          "category": "databases-data"
+        },
+        {
+          "src": "skills/data/stateful-workloads",
+          "dest": "stateful-workloads",
+          "category": "databases-data"
+        },
+        {
+          "src": "skills/finops/cloud-budgeting",
+          "dest": "cloud-budgeting",
+          "category": "cloud-sre"
+        },
+        {
+          "src": "skills/finops/cost-optimization",
+          "dest": "cost-optimization",
+          "category": "cloud-sre"
+        },
+        {
+          "src": "skills/finops/resource-tagging",
+          "dest": "resource-tagging",
+          "category": "cloud-sre"
+        },
+        {
+          "src": "skills/finops/rightsizing",
+          "dest": "rightsizing",
+          "category": "cloud-sre"
+        },
+        {
+          "src": "skills/gitops/argocd-operations",
+          "dest": "argocd-operations",
+          "category": "cloud-sre"
+        },
+        {
+          "src": "skills/gitops/progressive-delivery",
+          "dest": "progressive-delivery",
+          "category": "cloud-sre"
+        },
+        {
+          "src": "skills/iac/configuration-management",
+          "dest": "configuration-management",
+          "category": "linux-devops"
+        },
+        {
+          "src": "skills/iac/environment-management",
+          "dest": "environment-management",
+          "category": "linux-devops"
+        },
+        {
+          "src": "skills/iac/immutable-infrastructure",
+          "dest": "immutable-infrastructure",
+          "category": "linux-devops"
+        },
+        {
+          "src": "skills/iac/infrastructure-as-code",
+          "dest": "infrastructure-as-code",
+          "category": "linux-devops"
+        },
+        {
+          "src": "skills/iac/policy-as-code",
+          "dest": "policy-as-code",
+          "category": "linux-devops"
+        },
+        {
+          "src": "skills/kubernetes/kubernetes-storage",
+          "dest": "kubernetes-storage",
+          "category": "linux-devops"
+        },
+        {
+          "src": "skills/kubernetes/multi-tenancy",
+          "dest": "multi-tenancy",
+          "category": "linux-devops"
+        },
+        {
+          "src": "skills/kubernetes/operators-and-crds",
+          "dest": "operators-and-crds",
+          "category": "linux-devops"
+        },
+        {
+          "src": "skills/kubernetes/service-mesh",
+          "dest": "service-mesh",
+          "category": "linux-devops"
+        },
+        {
+          "src": "skills/networking/api-gateway",
+          "dest": "api-gateway",
+          "category": "cloud-sre"
+        },
+        {
+          "src": "skills/networking/cdn",
+          "dest": "cdn",
+          "category": "cloud-sre"
+        },
+        {
+          "src": "skills/networking/service-connectivity",
+          "dest": "service-connectivity",
+          "category": "cloud-sre"
+        },
+        {
+          "src": "skills/observability/dashboards",
+          "dest": "dashboards",
+          "category": "cloud-sre"
+        },
+        {
+          "src": "skills/observability/observability",
+          "dest": "observability",
+          "category": "cloud-sre"
+        },
+        {
+          "src": "skills/observability/slo-definition",
+          "dest": "slo-definition",
+          "category": "cloud-sre"
+        },
+        {
+          "src": "skills/performance/load-testing",
+          "dest": "load-testing",
+          "category": "senior-swe"
+        },
+        {
+          "src": "skills/performance/scalability-design",
+          "dest": "scalability-design",
+          "category": "senior-swe"
+        },
+        {
+          "src": "skills/platform-engineering/developer-experience",
+          "dest": "developer-experience",
+          "category": "cloud-sre"
+        },
+        {
+          "src": "skills/platform-engineering/golden-paths",
+          "dest": "golden-paths",
+          "category": "cloud-sre"
+        },
+        {
+          "src": "skills/platform-engineering/internal-developer-platform",
+          "dest": "internal-developer-platform",
+          "category": "cloud-sre"
+        },
+        {
+          "src": "skills/platform-engineering/self-service-infrastructure",
+          "dest": "self-service-infrastructure",
+          "category": "cloud-sre"
+        },
+        {
+          "src": "skills/platform-engineering/service-catalog",
+          "dest": "service-catalog",
+          "category": "cloud-sre"
+        },
+        {
+          "src": "skills/reliability/capacity-planning",
+          "dest": "capacity-planning",
+          "category": "cloud-sre"
+        },
+        {
+          "src": "skills/reliability/error-budgets",
+          "dest": "error-budgets",
+          "category": "cloud-sre"
+        },
+        {
+          "src": "skills/reliability/on-call-management",
+          "dest": "on-call-management",
+          "category": "cloud-sre"
+        },
+        {
+          "src": "skills/reliability/runbooks",
+          "dest": "runbooks",
+          "category": "cloud-sre"
+        },
+        {
+          "src": "skills/security/compliance-as-code",
+          "dest": "compliance-as-code",
+          "category": "security-meta"
+        },
+        {
+          "src": "skills/security/iam-access-management",
+          "dest": "iam-access-management",
+          "category": "security-meta"
+        },
+        {
+          "src": "skills/security/security-scanning",
+          "dest": "security-scanning",
+          "category": "security-meta"
+        },
+        {
+          "src": "skills/security/vulnerability-management",
+          "dest": "vulnerability-management",
+          "category": "security-meta"
         }
       ]
     },
@@ -1265,6 +2638,41 @@
         {
           "src": "skills/docker-project-foundations",
           "dest": "docker-project-foundations",
+          "category": "linux-devops"
+        },
+        {
+          "src": "skills/docker-agent-config",
+          "dest": "docker-agent-config",
+          "category": "linux-devops"
+        },
+        {
+          "src": "skills/docker-agent-deploy",
+          "dest": "docker-agent-deploy",
+          "category": "linux-devops"
+        },
+        {
+          "src": "skills/docker-agent-run",
+          "dest": "docker-agent-run",
+          "category": "linux-devops"
+        },
+        {
+          "src": "skills/docker-docs",
+          "dest": "docker-docs",
+          "category": "linux-devops"
+        },
+        {
+          "src": "skills/docker-sandboxes-kits",
+          "dest": "docker-sandboxes-kits",
+          "category": "linux-devops"
+        },
+        {
+          "src": "skills/docker-sandboxes-lifecycle",
+          "dest": "docker-sandboxes-lifecycle",
+          "category": "linux-devops"
+        },
+        {
+          "src": "skills/docker-sandboxes-network-credentials",
+          "dest": "docker-sandboxes-network-credentials",
           "category": "linux-devops"
         }
       ]
@@ -1304,6 +2712,96 @@
           "src": "skills/web-perf",
           "dest": "web-perf",
           "category": "senior-swe"
+        },
+        {
+          "src": "skills/artifacts",
+          "dest": "artifacts",
+          "category": "cloud-sre"
+        },
+        {
+          "src": "skills/basin",
+          "dest": "basin",
+          "category": "cloud-sre"
+        },
+        {
+          "src": "skills/cf-cli",
+          "dest": "cf-cli",
+          "category": "cloud-sre"
+        },
+        {
+          "src": "skills/cloudflare-app-bootstrap",
+          "dest": "cloudflare-app-bootstrap",
+          "category": "cloud-sre"
+        },
+        {
+          "src": "skills/cloudflare-email-service",
+          "dest": "cloudflare-email-service",
+          "category": "cloud-sre"
+        },
+        {
+          "src": "skills/cloudflare-one",
+          "dest": "cloudflare-one",
+          "category": "cloud-sre"
+        },
+        {
+          "src": "skills/cloudflare-one-migrations",
+          "dest": "cloudflare-one-migrations",
+          "category": "cloud-sre"
+        },
+        {
+          "src": "skills/flagship",
+          "dest": "flagship",
+          "category": "cloud-sre"
+        },
+        {
+          "src": "skills/frameworks-on-cloudflare",
+          "dest": "frameworks-on-cloudflare",
+          "category": "cloud-sre"
+        },
+        {
+          "src": "skills/gateway-workers",
+          "dest": "gateway-workers",
+          "category": "cloud-sre"
+        },
+        {
+          "src": "skills/k2",
+          "dest": "k2",
+          "category": "cloud-sre"
+        },
+        {
+          "src": "skills/nextjs-on-cloudflare",
+          "dest": "nextjs-on-cloudflare",
+          "category": "cloud-sre"
+        },
+        {
+          "src": "skills/sandbox-migrate-to-next",
+          "dest": "sandbox-migrate-to-next",
+          "category": "cloud-sre"
+        },
+        {
+          "src": "skills/sandbox-next",
+          "dest": "sandbox-next",
+          "category": "cloud-sre"
+        },
+        {
+          "src": "skills/sandbox-stable",
+          "dest": "sandbox-stable",
+          "category": "cloud-sre"
+        },
+        {
+          "src": "skills/turnstile-spin",
+          "dest": "turnstile-spin",
+          "category": "cloud-sre"
+        },
+        {
+          "src": "skills/workers-development",
+          "dest": "workers-development",
+          "category": "cloud-sre"
+        },
+        {
+          "src": "skills/workers-profiling",
+          "dest": "workers-profiling",
+          "category": "cloud-sre"
         }
       ]
     },
@@ -1316,12 +2814,12 @@
         {
           "src": "skills/supabase",
           "dest": "supabase",
-          "category": "programming"
+          "category": "databases-data"
         },
         {
           "src": "skills/supabase-postgres-best-practices",
           "dest": "supabase-postgres-best-practices",
-          "category": "programming"
+          "category": "databases-data"
         }
       ]
     },
@@ -1375,6 +2873,61 @@
           "src": "skills/trl-training",
           "dest": "trl-training",
           "category": "ai-ml-agents"
+        },
+        {
+          "src": "skills/hf-cloud-aws-context-discovery",
+          "dest": "hf-cloud-aws-context-discovery",
+          "category": "ai-ml-agents"
+        },
+        {
+          "src": "skills/hf-cloud-python-env-setup",
+          "dest": "hf-cloud-python-env-setup",
+          "category": "ai-ml-agents"
+        },
+        {
+          "src": "skills/hf-cloud-sagemaker-deployment-planner",
+          "dest": "hf-cloud-sagemaker-deployment-planner",
+          "category": "ai-ml-agents"
+        },
+        {
+          "src": "skills/hf-cloud-sagemaker-iam-preflight",
+          "dest": "hf-cloud-sagemaker-iam-preflight",
+          "category": "ai-ml-agents"
+        },
+        {
+          "src": "skills/hf-cloud-sagemaker-production-defaults",
+          "dest": "hf-cloud-sagemaker-production-defaults",
+          "category": "ai-ml-agents"
+        },
+        {
+          "src": "skills/hf-cloud-serving-image-selection",
+          "dest": "hf-cloud-serving-image-selection",
+          "category": "ai-ml-agents"
+        },
+        {
+          "src": "skills/hf-mem",
+          "dest": "hf-mem",
+          "category": "ai-ml-agents"
+        },
+        {
+          "src": "skills/huggingface-best",
+          "dest": "huggingface-best",
+          "category": "ai-ml-agents"
+        },
+        {
+          "src": "skills/huggingface-trackio",
+          "dest": "huggingface-trackio",
+          "category": "ai-ml-agents"
+        },
+        {
+          "src": "skills/huggingface-zerogpu",
+          "dest": "huggingface-zerogpu",
+          "category": "ai-ml-agents"
+        },
+        {
+          "src": "skills/train-sentence-transformers",
+          "dest": "train-sentence-transformers",
+          "category": "ai-ml-agents"
         }
       ]
     },
@@ -1423,6 +2976,96 @@
           "src": "skills/doc-coauthoring",
           "dest": "doc-coauthoring",
           "category": "image-design"
+        },
+        {
+          "src": "skills/blog-writing-guide",
+          "dest": "blog-writing-guide",
+          "category": "senior-swe"
+        },
+        {
+          "src": "skills/brand-guidelines",
+          "dest": "brand-guidelines",
+          "category": "senior-swe"
+        },
+        {
+          "src": "skills/code-review",
+          "dest": "code-review",
+          "category": "senior-swe"
+        },
+        {
+          "src": "skills/code-simplifier",
+          "dest": "code-simplifier",
+          "category": "senior-swe"
+        },
+        {
+          "src": "skills/commit",
+          "dest": "commit",
+          "category": "senior-swe"
+        },
+        {
+          "src": "skills/create-branch",
+          "dest": "create-branch",
+          "category": "senior-swe"
+        },
+        {
+          "src": "skills/django-access-review",
+          "dest": "django-access-review",
+          "category": "senior-swe"
+        },
+        {
+          "src": "skills/django-perf-review",
+          "dest": "django-perf-review",
+          "category": "senior-swe"
+        },
+        {
+          "src": "skills/gh-review-requests",
+          "dest": "gh-review-requests",
+          "category": "senior-swe"
+        },
+        {
+          "src": "skills/iterate-pr",
+          "dest": "iterate-pr",
+          "category": "senior-swe"
+        },
+        {
+          "src": "skills/pr-link-issue",
+          "dest": "pr-link-issue",
+          "category": "senior-swe"
+        },
+        {
+          "src": "skills/pr-screenshots",
+          "dest": "pr-screenshots",
+          "category": "senior-swe"
+        },
+        {
+          "src": "skills/presentation-creator",
+          "dest": "presentation-creator",
+          "category": "senior-swe"
+        },
+        {
+          "src": "skills/prompt-optimizer",
+          "dest": "sentry-prompt-optimizer",
+          "category": "senior-swe"
+        },
+        {
+          "src": "skills/secret-serialization",
+          "dest": "secret-serialization",
+          "category": "senior-swe"
+        },
+        {
+          "src": "skills/security-review",
+          "dest": "sentry-security-review",
+          "category": "senior-swe"
+        },
+        {
+          "src": "skills/skill-writer",
+          "dest": "skill-writer",
+          "category": "senior-swe"
+        },
+        {
+          "src": "skills/triage-frontend-issues",
+          "dest": "triage-frontend-issues",
+          "category": "senior-swe"
         }
       ]
     },
@@ -1528,6 +3171,96 @@
         {
           "src": "skills/game-asset-production",
           "dest": "game-asset-production",
+          "category": "image-design"
+        },
+        {
+          "src": "skills/commercial",
+          "dest": "commercial",
+          "category": "image-design"
+        },
+        {
+          "src": "skills/ecommerce-product-photography",
+          "dest": "ecommerce-product-photography",
+          "category": "image-design"
+        },
+        {
+          "src": "skills/fal-gamedev",
+          "dest": "fal-gamedev",
+          "category": "image-design"
+        },
+        {
+          "src": "skills/fal-media",
+          "dest": "fal-media",
+          "category": "image-design"
+        },
+        {
+          "src": "skills/fal-models-catalog",
+          "dest": "fal-models-catalog",
+          "category": "image-design"
+        },
+        {
+          "src": "skills/fal-recipes",
+          "dest": "fal-recipes",
+          "category": "image-design"
+        },
+        {
+          "src": "skills/fal-redesign",
+          "dest": "fal-redesign",
+          "category": "image-design"
+        },
+        {
+          "src": "skills/fal-workflow",
+          "dest": "fal-workflow",
+          "category": "image-design"
+        },
+        {
+          "src": "skills/fan-cam",
+          "dest": "fan-cam",
+          "category": "image-design"
+        },
+        {
+          "src": "skills/genmedia",
+          "dest": "genmedia",
+          "category": "image-design"
+        },
+        {
+          "src": "skills/genmedia-workflow",
+          "dest": "genmedia-workflow",
+          "category": "image-design"
+        },
+        {
+          "src": "skills/h3-cinematic-prompter",
+          "dest": "h3-cinematic-prompter",
+          "category": "video"
+        },
+        {
+          "src": "skills/localize-and-repurpose",
+          "dest": "localize-and-repurpose",
+          "category": "image-design"
+        },
+        {
+          "src": "skills/marketing",
+          "dest": "marketing",
+          "category": "image-design"
+        },
+        {
+          "src": "skills/model-routing",
+          "dest": "model-routing",
+          "category": "image-design"
+        },
+        {
+          "src": "skills/product-ad-campaign",
+          "dest": "product-ad-campaign",
+          "category": "image-design"
+        },
+        {
+          "src": "skills/storytelling",
+          "dest": "storytelling",
+          "category": "image-design"
+        },
+        {
+          "src": "skills/ugc",
+          "dest": "ugc",
           "category": "image-design"
         }
       ]
@@ -1912,6 +3645,2646 @@
           "src": "devops/containers/podman",
           "dest": "podman",
           "category": "server-maintenance"
+        },
+        {
+          "src": "compliance/auditing/audit-logging",
+          "dest": "audit-logging",
+          "category": "security-meta"
+        },
+        {
+          "src": "compliance/auditing/aws-cloudtrail",
+          "dest": "aws-cloudtrail",
+          "category": "security-meta"
+        },
+        {
+          "src": "compliance/auditing/azure-monitor-audit",
+          "dest": "azure-monitor-audit",
+          "category": "security-meta"
+        },
+        {
+          "src": "compliance/auditing/gcp-audit-logs",
+          "dest": "gcp-audit-logs",
+          "category": "security-meta"
+        },
+        {
+          "src": "compliance/continuity/business-continuity",
+          "dest": "business-continuity",
+          "category": "security-meta"
+        },
+        {
+          "src": "compliance/continuity/disaster-recovery",
+          "dest": "sec-disaster-recovery",
+          "category": "security-meta"
+        },
+        {
+          "src": "compliance/continuity/incident-management",
+          "dest": "incident-management",
+          "category": "security-meta"
+        },
+        {
+          "src": "compliance/continuity/runbook-creation",
+          "dest": "runbook-creation",
+          "category": "security-meta"
+        },
+        {
+          "src": "compliance/frameworks/fedramp-compliance",
+          "dest": "fedramp-compliance",
+          "category": "security-meta"
+        },
+        {
+          "src": "compliance/frameworks/gdpr-compliance",
+          "dest": "gdpr-compliance",
+          "category": "security-meta"
+        },
+        {
+          "src": "compliance/frameworks/hipaa-compliance",
+          "dest": "hipaa-compliance",
+          "category": "security-meta"
+        },
+        {
+          "src": "compliance/frameworks/iso27001-compliance",
+          "dest": "iso27001-compliance",
+          "category": "security-meta"
+        },
+        {
+          "src": "compliance/frameworks/pci-dss-compliance",
+          "dest": "pci-dss-compliance",
+          "category": "security-meta"
+        },
+        {
+          "src": "compliance/frameworks/soc2-compliance",
+          "dest": "soc2-compliance",
+          "category": "security-meta"
+        },
+        {
+          "src": "compliance/governance/access-review",
+          "dest": "access-review",
+          "category": "security-meta"
+        },
+        {
+          "src": "compliance/governance/asset-inventory",
+          "dest": "asset-inventory",
+          "category": "security-meta"
+        },
+        {
+          "src": "compliance/governance/change-management",
+          "dest": "change-management",
+          "category": "security-meta"
+        },
+        {
+          "src": "compliance/governance/policy-as-code",
+          "dest": "sec-policy-as-code",
+          "category": "security-meta"
+        },
+        {
+          "src": "compliance/governance/vendor-management",
+          "dest": "vendor-management",
+          "category": "security-meta"
+        },
+        {
+          "src": "devops/ai/agent-evals",
+          "dest": "agent-evals",
+          "category": "ai-ml-agents"
+        },
+        {
+          "src": "devops/ai/agent-observability",
+          "dest": "agent-observability",
+          "category": "ai-ml-agents"
+        },
+        {
+          "src": "devops/ai/ai-pipeline-orchestration",
+          "dest": "ai-pipeline-orchestration",
+          "category": "ai-ml-agents"
+        },
+        {
+          "src": "devops/ai/ai-sre-incident-response",
+          "dest": "ai-sre-incident-response",
+          "category": "ai-ml-agents"
+        },
+        {
+          "src": "devops/ai/llm-caching",
+          "dest": "llm-caching",
+          "category": "ai-ml-agents"
+        },
+        {
+          "src": "devops/ai/llm-cost-optimization",
+          "dest": "llm-cost-optimization",
+          "category": "ai-ml-agents"
+        },
+        {
+          "src": "devops/ai/llmops-platform-engineering",
+          "dest": "llmops-platform-engineering",
+          "category": "ai-ml-agents"
+        },
+        {
+          "src": "devops/ai/model-registry-governance",
+          "dest": "model-registry-governance",
+          "category": "ai-ml-agents"
+        },
+        {
+          "src": "devops/ai/rag-observability-evals",
+          "dest": "rag-observability-evals",
+          "category": "ai-ml-agents"
+        },
+        {
+          "src": "devops/ci-cd/azure-devops",
+          "dest": "azure-devops",
+          "category": "cloud-sre"
+        },
+        {
+          "src": "devops/ci-cd/circleci",
+          "dest": "circleci",
+          "category": "cloud-sre"
+        },
+        {
+          "src": "devops/ci-cd/github-actions",
+          "dest": "github-actions",
+          "category": "cloud-sre"
+        },
+        {
+          "src": "devops/ci-cd/gitlab-ci",
+          "dest": "gitlab-ci",
+          "category": "cloud-sre"
+        },
+        {
+          "src": "devops/ci-cd/jenkins",
+          "dest": "jenkins",
+          "category": "cloud-sre"
+        },
+        {
+          "src": "devops/containers/container-registries",
+          "dest": "container-registries",
+          "category": "linux-devops"
+        },
+        {
+          "src": "devops/containers/docker-compose",
+          "dest": "docker-compose",
+          "category": "linux-devops"
+        },
+        {
+          "src": "devops/containers/docker-management",
+          "dest": "docker-management",
+          "category": "linux-devops"
+        },
+        {
+          "src": "devops/developer-experience/devcontainers-nix",
+          "dest": "devcontainers-nix",
+          "category": "linux-devops"
+        },
+        {
+          "src": "devops/observability/alerting-oncall",
+          "dest": "alerting-oncall",
+          "category": "cloud-sre"
+        },
+        {
+          "src": "devops/observability/datadog",
+          "dest": "datadog",
+          "category": "cloud-sre"
+        },
+        {
+          "src": "devops/observability/elk-stack",
+          "dest": "elk-stack",
+          "category": "cloud-sre"
+        },
+        {
+          "src": "devops/observability/new-relic",
+          "dest": "new-relic",
+          "category": "cloud-sre"
+        },
+        {
+          "src": "devops/observability/sre-dashboards",
+          "dest": "sre-dashboards",
+          "category": "cloud-sre"
+        },
+        {
+          "src": "devops/orchestration/argocd-gitops",
+          "dest": "argocd-gitops",
+          "category": "linux-devops"
+        },
+        {
+          "src": "devops/orchestration/helm-charts",
+          "dest": "helm-charts",
+          "category": "linux-devops"
+        },
+        {
+          "src": "devops/orchestration/kubernetes-ops",
+          "dest": "kubernetes-ops",
+          "category": "linux-devops"
+        },
+        {
+          "src": "devops/orchestration/kustomize",
+          "dest": "kustomize",
+          "category": "linux-devops"
+        },
+        {
+          "src": "devops/orchestration/model-serving-kubernetes",
+          "dest": "model-serving-kubernetes",
+          "category": "linux-devops"
+        },
+        {
+          "src": "devops/orchestration/openshift",
+          "dest": "openshift",
+          "category": "linux-devops"
+        },
+        {
+          "src": "devops/platforms/platform-engineering",
+          "dest": "platform-engineering",
+          "category": "cloud-sre"
+        },
+        {
+          "src": "devops/release/blue-green-deploy",
+          "dest": "blue-green-deploy",
+          "category": "cloud-sre"
+        },
+        {
+          "src": "devops/release/semantic-versioning",
+          "dest": "semantic-versioning",
+          "category": "cloud-sre"
+        },
+        {
+          "src": "infrastructure/cloud-aws/aws-cost-optimization",
+          "dest": "aws-cost-optimization",
+          "category": "linux-devops"
+        },
+        {
+          "src": "infrastructure/cloud-aws/aws-ec2",
+          "dest": "aws-ec2",
+          "category": "linux-devops"
+        },
+        {
+          "src": "infrastructure/cloud-aws/aws-ecs-fargate",
+          "dest": "aws-ecs-fargate",
+          "category": "linux-devops"
+        },
+        {
+          "src": "infrastructure/cloud-aws/aws-iam",
+          "dest": "aws-iam",
+          "category": "linux-devops"
+        },
+        {
+          "src": "infrastructure/cloud-aws/aws-lambda",
+          "dest": "aws-lambda",
+          "category": "linux-devops"
+        },
+        {
+          "src": "infrastructure/cloud-aws/aws-rds",
+          "dest": "aws-rds",
+          "category": "linux-devops"
+        },
+        {
+          "src": "infrastructure/cloud-aws/aws-s3",
+          "dest": "aws-s3",
+          "category": "linux-devops"
+        },
+        {
+          "src": "infrastructure/cloud-aws/aws-vpc",
+          "dest": "aws-vpc",
+          "category": "linux-devops"
+        },
+        {
+          "src": "infrastructure/cloud-aws/cloudformation",
+          "dest": "cloudformation",
+          "category": "linux-devops"
+        },
+        {
+          "src": "infrastructure/cloud-aws/terraform-aws",
+          "dest": "terraform-aws",
+          "category": "linux-devops"
+        },
+        {
+          "src": "infrastructure/cloud-azure/arm-templates",
+          "dest": "arm-templates",
+          "category": "linux-devops"
+        },
+        {
+          "src": "infrastructure/cloud-azure/azure-aks",
+          "dest": "azure-aks",
+          "category": "linux-devops"
+        },
+        {
+          "src": "infrastructure/cloud-azure/azure-functions",
+          "dest": "azure-functions",
+          "category": "linux-devops"
+        },
+        {
+          "src": "infrastructure/cloud-azure/azure-networking",
+          "dest": "azure-networking",
+          "category": "linux-devops"
+        },
+        {
+          "src": "infrastructure/cloud-azure/azure-sql",
+          "dest": "azure-sql",
+          "category": "linux-devops"
+        },
+        {
+          "src": "infrastructure/cloud-azure/azure-vms",
+          "dest": "azure-vms",
+          "category": "linux-devops"
+        },
+        {
+          "src": "infrastructure/cloud-azure/terraform-azure",
+          "dest": "terraform-azure",
+          "category": "linux-devops"
+        },
+        {
+          "src": "infrastructure/cloud-gcp/gcp-cloud-functions",
+          "dest": "gcp-cloud-functions",
+          "category": "linux-devops"
+        },
+        {
+          "src": "infrastructure/cloud-gcp/gcp-cloud-sql",
+          "dest": "gcp-cloud-sql",
+          "category": "linux-devops"
+        },
+        {
+          "src": "infrastructure/cloud-gcp/gcp-compute",
+          "dest": "gcp-compute",
+          "category": "linux-devops"
+        },
+        {
+          "src": "infrastructure/cloud-gcp/gcp-gke",
+          "dest": "gcp-gke",
+          "category": "linux-devops"
+        },
+        {
+          "src": "infrastructure/cloud-gcp/gcp-networking",
+          "dest": "gcp-networking",
+          "category": "linux-devops"
+        },
+        {
+          "src": "infrastructure/cloud-gcp/terraform-gcp",
+          "dest": "terraform-gcp",
+          "category": "linux-devops"
+        },
+        {
+          "src": "infrastructure/cloudflare/cloudflare-pages",
+          "dest": "cloudflare-pages",
+          "category": "linux-devops"
+        },
+        {
+          "src": "infrastructure/cloudflare/cloudflare-r2",
+          "dest": "cloudflare-r2",
+          "category": "linux-devops"
+        },
+        {
+          "src": "infrastructure/cloudflare/cloudflare-workers",
+          "dest": "cloudflare-workers",
+          "category": "linux-devops"
+        },
+        {
+          "src": "infrastructure/cloudflare/cloudflare-zero-trust",
+          "dest": "cloudflare-zero-trust",
+          "category": "linux-devops"
+        },
+        {
+          "src": "infrastructure/databases/database-backups",
+          "dest": "database-backups",
+          "category": "linux-devops"
+        },
+        {
+          "src": "infrastructure/databases/mongodb",
+          "dest": "mongodb",
+          "category": "linux-devops"
+        },
+        {
+          "src": "infrastructure/databases/mysql",
+          "dest": "mysql",
+          "category": "linux-devops"
+        },
+        {
+          "src": "infrastructure/databases/planetscale",
+          "dest": "planetscale",
+          "category": "linux-devops"
+        },
+        {
+          "src": "infrastructure/databases/postgresql",
+          "dest": "postgresql",
+          "category": "linux-devops"
+        },
+        {
+          "src": "infrastructure/databases/redis",
+          "dest": "redis",
+          "category": "linux-devops"
+        },
+        {
+          "src": "infrastructure/databases/vector-database-ops",
+          "dest": "vector-database-ops",
+          "category": "linux-devops"
+        },
+        {
+          "src": "infrastructure/iac/opentofu-migration",
+          "dest": "opentofu-migration",
+          "category": "linux-devops"
+        },
+        {
+          "src": "infrastructure/it/identity-access-management",
+          "dest": "identity-access-management",
+          "category": "linux-devops"
+        },
+        {
+          "src": "infrastructure/it/mdm-device-management",
+          "dest": "mdm-device-management",
+          "category": "linux-devops"
+        },
+        {
+          "src": "infrastructure/it/saas-security-posture",
+          "dest": "saas-security-posture",
+          "category": "linux-devops"
+        },
+        {
+          "src": "infrastructure/it/startup-it-troubleshooting",
+          "dest": "startup-it-troubleshooting",
+          "category": "linux-devops"
+        },
+        {
+          "src": "infrastructure/local-ai/gpu-kubernetes-operations",
+          "dest": "gpu-kubernetes-operations",
+          "category": "linux-devops"
+        },
+        {
+          "src": "infrastructure/local-ai/llm-fine-tuning",
+          "dest": "llm-fine-tuning",
+          "category": "linux-devops"
+        },
+        {
+          "src": "infrastructure/local-ai/llm-inference-scaling",
+          "dest": "llm-inference-scaling",
+          "category": "linux-devops"
+        },
+        {
+          "src": "infrastructure/local-ai/mac-mini-llm-lab",
+          "dest": "mac-mini-llm-lab",
+          "category": "linux-devops"
+        },
+        {
+          "src": "infrastructure/local-ai/multi-tenant-llm-hosting",
+          "dest": "multi-tenant-llm-hosting",
+          "category": "linux-devops"
+        },
+        {
+          "src": "infrastructure/local-ai/ollama-stack",
+          "dest": "ollama-stack",
+          "category": "linux-devops"
+        },
+        {
+          "src": "infrastructure/local-ai/openclaw-local-mac-mini",
+          "dest": "openclaw-local-mac-mini",
+          "category": "linux-devops"
+        },
+        {
+          "src": "infrastructure/local-ai/openclaw-security-hardening",
+          "dest": "openclaw-security-hardening",
+          "category": "linux-devops"
+        },
+        {
+          "src": "infrastructure/local-ai/rag-infrastructure",
+          "dest": "rag-infrastructure",
+          "category": "linux-devops"
+        },
+        {
+          "src": "infrastructure/local-ai/vllm-server",
+          "dest": "vllm-server",
+          "category": "linux-devops"
+        },
+        {
+          "src": "infrastructure/networking/ai-inference-service-mesh",
+          "dest": "ai-inference-service-mesh",
+          "category": "linux-devops"
+        },
+        {
+          "src": "infrastructure/networking/cdn-setup",
+          "dest": "cdn-setup",
+          "category": "linux-devops"
+        },
+        {
+          "src": "infrastructure/networking/llm-gateway",
+          "dest": "llm-gateway",
+          "category": "linux-devops"
+        },
+        {
+          "src": "infrastructure/networking/reverse-proxy",
+          "dest": "reverse-proxy",
+          "category": "linux-devops"
+        },
+        {
+          "src": "infrastructure/platforms/convex-backend",
+          "dest": "convex-backend",
+          "category": "linux-devops"
+        },
+        {
+          "src": "infrastructure/platforms/firebase-app-platform",
+          "dest": "firebase-app-platform",
+          "category": "linux-devops"
+        },
+        {
+          "src": "infrastructure/platforms/vercel-deployments",
+          "dest": "vercel-deployments",
+          "category": "linux-devops"
+        },
+        {
+          "src": "infrastructure/servers/gpu-server-management",
+          "dest": "gpu-server-management",
+          "category": "linux-devops"
+        },
+        {
+          "src": "infrastructure/servers/linux-administration",
+          "dest": "linux-administration",
+          "category": "linux-devops"
+        },
+        {
+          "src": "infrastructure/servers/performance-tuning",
+          "dest": "performance-tuning",
+          "category": "linux-devops"
+        },
+        {
+          "src": "infrastructure/servers/ssh-configuration",
+          "dest": "ssh-configuration",
+          "category": "linux-devops"
+        },
+        {
+          "src": "infrastructure/servers/systemd-services",
+          "dest": "systemd-services",
+          "category": "linux-devops"
+        },
+        {
+          "src": "infrastructure/servers/user-management",
+          "dest": "user-management",
+          "category": "linux-devops"
+        },
+        {
+          "src": "infrastructure/servers/windows-server",
+          "dest": "windows-server",
+          "category": "linux-devops"
+        },
+        {
+          "src": "infrastructure/storage/backup-recovery",
+          "dest": "backup-recovery",
+          "category": "linux-devops"
+        },
+        {
+          "src": "infrastructure/storage/block-storage",
+          "dest": "block-storage",
+          "category": "linux-devops"
+        },
+        {
+          "src": "infrastructure/storage/nfs-storage",
+          "dest": "nfs-storage",
+          "category": "linux-devops"
+        },
+        {
+          "src": "infrastructure/storage/object-storage",
+          "dest": "object-storage",
+          "category": "linux-devops"
+        },
+        {
+          "src": "security/ai/ai-agent-security",
+          "dest": "ai-agent-security",
+          "category": "security-meta"
+        },
+        {
+          "src": "security/ai/ai-coding-agent-guardrails",
+          "dest": "ai-coding-agent-guardrails",
+          "category": "security-meta"
+        },
+        {
+          "src": "security/ai/ai-red-teaming",
+          "dest": "ai-red-teaming",
+          "category": "security-meta"
+        },
+        {
+          "src": "security/ai/ai-security-hardening",
+          "dest": "ai-security-hardening",
+          "category": "security-meta"
+        },
+        {
+          "src": "security/ai/llm-app-security",
+          "dest": "llm-app-security",
+          "category": "security-meta"
+        },
+        {
+          "src": "security/ai/mcp-server-security",
+          "dest": "mcp-server-security",
+          "category": "security-meta"
+        },
+        {
+          "src": "security/ai/model-supply-chain-security",
+          "dest": "model-supply-chain-security",
+          "category": "security-meta"
+        },
+        {
+          "src": "security/ai/prompt-injection-defense",
+          "dest": "prompt-injection-defense",
+          "category": "security-meta"
+        },
+        {
+          "src": "security/hardening/cis-benchmarks",
+          "dest": "cis-benchmarks",
+          "category": "security-meta"
+        },
+        {
+          "src": "security/hardening/container-hardening",
+          "dest": "container-hardening",
+          "category": "security-meta"
+        },
+        {
+          "src": "security/hardening/kubernetes-hardening",
+          "dest": "kubernetes-hardening",
+          "category": "security-meta"
+        },
+        {
+          "src": "security/hardening/linux-hardening",
+          "dest": "linux-hardening",
+          "category": "security-meta"
+        },
+        {
+          "src": "security/hardening/openclaw-deployment-hardening",
+          "dest": "openclaw-deployment-hardening",
+          "category": "security-meta"
+        },
+        {
+          "src": "security/hardening/windows-hardening",
+          "dest": "windows-hardening",
+          "category": "security-meta"
+        },
+        {
+          "src": "security/network/firewall-config",
+          "dest": "firewall-config",
+          "category": "security-meta"
+        },
+        {
+          "src": "security/network/ssl-tls-management",
+          "dest": "ssl-tls-management",
+          "category": "security-meta"
+        },
+        {
+          "src": "security/network/vpn-setup",
+          "dest": "vpn-setup",
+          "category": "security-meta"
+        },
+        {
+          "src": "security/network/waf-setup",
+          "dest": "waf-setup",
+          "category": "security-meta"
+        },
+        {
+          "src": "security/network/zero-trust",
+          "dest": "zero-trust",
+          "category": "security-meta"
+        },
+        {
+          "src": "security/operations/incident-response",
+          "dest": "incident-response",
+          "category": "security-meta"
+        },
+        {
+          "src": "security/operations/penetration-testing",
+          "dest": "penetration-testing",
+          "category": "security-meta"
+        },
+        {
+          "src": "security/operations/security-automation",
+          "dest": "security-automation",
+          "category": "security-meta"
+        },
+        {
+          "src": "security/operations/threat-modeling",
+          "dest": "threat-modeling",
+          "category": "security-meta"
+        },
+        {
+          "src": "security/scanning/container-scanning",
+          "dest": "container-scanning",
+          "category": "security-meta"
+        },
+        {
+          "src": "security/scanning/dast-scanning",
+          "dest": "dast-scanning",
+          "category": "security-meta"
+        },
+        {
+          "src": "security/scanning/dependency-scanning",
+          "dest": "dependency-scanning",
+          "category": "security-meta"
+        },
+        {
+          "src": "security/scanning/sast-scanning",
+          "dest": "sast-scanning",
+          "category": "security-meta"
+        },
+        {
+          "src": "security/scanning/sbom-supply-chain",
+          "dest": "sbom-supply-chain",
+          "category": "security-meta"
+        },
+        {
+          "src": "security/scanning/supply-chain-attack-response",
+          "dest": "supply-chain-attack-response",
+          "category": "security-meta"
+        },
+        {
+          "src": "security/scanning/vulnerability-scanning",
+          "dest": "vulnerability-scanning",
+          "category": "security-meta"
+        },
+        {
+          "src": "security/secrets/aws-secrets-manager",
+          "dest": "aws-secrets-manager",
+          "category": "security-meta"
+        },
+        {
+          "src": "security/secrets/azure-keyvault",
+          "dest": "azure-keyvault",
+          "category": "security-meta"
+        },
+        {
+          "src": "security/secrets/gcp-secret-manager",
+          "dest": "gcp-secret-manager",
+          "category": "security-meta"
+        },
+        {
+          "src": "security/secrets/hashicorp-vault",
+          "dest": "hashicorp-vault",
+          "category": "security-meta"
+        },
+        {
+          "src": "security/secrets/sops-encryption",
+          "dest": "sops-encryption",
+          "category": "security-meta"
+        }
+      ]
+    },
+    {
+      "repo": "coreyhaines31/marketingskills",
+      "branch": "main",
+      "license": "MIT",
+      "commit": "2bf95edb4ebd37198ab7fd18b99ba95c2145ec64",
+      "skills": [
+        {
+          "src": "skills/ab-testing",
+          "dest": "ab-testing",
+          "category": "product-marketing"
+        },
+        {
+          "src": "skills/ads",
+          "dest": "ads",
+          "category": "product-marketing"
+        },
+        {
+          "src": "skills/ai-seo",
+          "dest": "ai-seo",
+          "category": "product-marketing"
+        },
+        {
+          "src": "skills/analytics",
+          "dest": "analytics",
+          "category": "product-marketing"
+        },
+        {
+          "src": "skills/aso",
+          "dest": "aso",
+          "category": "product-marketing"
+        },
+        {
+          "src": "skills/attribution",
+          "dest": "attribution",
+          "category": "product-marketing"
+        },
+        {
+          "src": "skills/co-marketing",
+          "dest": "co-marketing",
+          "category": "product-marketing"
+        },
+        {
+          "src": "skills/community-marketing",
+          "dest": "community-marketing",
+          "category": "product-marketing"
+        },
+        {
+          "src": "skills/competitor-profiling",
+          "dest": "competitor-profiling",
+          "category": "product-marketing"
+        },
+        {
+          "src": "skills/competitors",
+          "dest": "competitors",
+          "category": "product-marketing"
+        },
+        {
+          "src": "skills/conversion-tracking",
+          "dest": "conversion-tracking",
+          "category": "product-marketing"
+        },
+        {
+          "src": "skills/cro",
+          "dest": "cro",
+          "category": "product-marketing"
+        },
+        {
+          "src": "skills/customer-research",
+          "dest": "customer-research",
+          "category": "product-marketing"
+        },
+        {
+          "src": "skills/directory-submissions",
+          "dest": "directory-submissions",
+          "category": "product-marketing"
+        },
+        {
+          "src": "skills/emails",
+          "dest": "emails",
+          "category": "product-marketing"
+        },
+        {
+          "src": "skills/events",
+          "dest": "events",
+          "category": "product-marketing"
+        },
+        {
+          "src": "skills/free-tools",
+          "dest": "free-tools",
+          "category": "product-marketing"
+        },
+        {
+          "src": "skills/image",
+          "dest": "image",
+          "category": "product-marketing"
+        },
+        {
+          "src": "skills/influencer-marketing",
+          "dest": "influencer-marketing",
+          "category": "product-marketing"
+        },
+        {
+          "src": "skills/launch",
+          "dest": "launch",
+          "category": "product-marketing"
+        },
+        {
+          "src": "skills/lead-magnets",
+          "dest": "lead-magnets",
+          "category": "product-marketing"
+        },
+        {
+          "src": "skills/link-building",
+          "dest": "link-building",
+          "category": "product-marketing"
+        },
+        {
+          "src": "skills/marketing-council",
+          "dest": "marketing-council",
+          "category": "product-marketing"
+        },
+        {
+          "src": "skills/marketing-loops",
+          "dest": "marketing-loops",
+          "category": "product-marketing"
+        },
+        {
+          "src": "skills/marketing-plan",
+          "dest": "marketing-plan",
+          "category": "product-marketing"
+        },
+        {
+          "src": "skills/offers",
+          "dest": "offers",
+          "category": "product-marketing"
+        },
+        {
+          "src": "skills/onboarding",
+          "dest": "onboarding",
+          "category": "product-marketing"
+        },
+        {
+          "src": "skills/paywalls",
+          "dest": "paywalls",
+          "category": "product-marketing"
+        },
+        {
+          "src": "skills/popups",
+          "dest": "popups",
+          "category": "product-marketing"
+        },
+        {
+          "src": "skills/pricing",
+          "dest": "pricing",
+          "category": "product-marketing"
+        },
+        {
+          "src": "skills/product-marketing",
+          "dest": "product-marketing",
+          "category": "product-marketing"
+        },
+        {
+          "src": "skills/prospecting",
+          "dest": "prospecting",
+          "category": "product-marketing"
+        },
+        {
+          "src": "skills/public-relations",
+          "dest": "public-relations",
+          "category": "product-marketing"
+        },
+        {
+          "src": "skills/referrals",
+          "dest": "referrals",
+          "category": "product-marketing"
+        },
+        {
+          "src": "skills/reverse-engineer-marketing",
+          "dest": "reverse-engineer-marketing",
+          "category": "product-marketing"
+        },
+        {
+          "src": "skills/revops",
+          "dest": "revops",
+          "category": "product-marketing"
+        },
+        {
+          "src": "skills/sales-enablement",
+          "dest": "sales-enablement",
+          "category": "product-marketing"
+        },
+        {
+          "src": "skills/schema",
+          "dest": "schema",
+          "category": "product-marketing"
+        },
+        {
+          "src": "skills/signup",
+          "dest": "signup",
+          "category": "product-marketing"
+        },
+        {
+          "src": "skills/sms",
+          "dest": "sms",
+          "category": "product-marketing"
+        },
+        {
+          "src": "skills/social",
+          "dest": "social",
+          "category": "product-marketing"
+        },
+        {
+          "src": "skills/video",
+          "dest": "video",
+          "category": "product-marketing"
+        }
+      ]
+    },
+    {
+      "repo": "K-Dense-AI/claude-scientific-skills",
+      "branch": "main",
+      "license": "MIT",
+      "commit": "4c84072e38c381581b8217a314211d24cc20a4d3",
+      "skills": [
+        {
+          "src": "skills/aeon",
+          "dest": "aeon",
+          "category": "data-science"
+        },
+        {
+          "src": "skills/anndata",
+          "dest": "anndata",
+          "category": "data-science"
+        },
+        {
+          "src": "skills/astropy",
+          "dest": "astropy",
+          "category": "data-science"
+        },
+        {
+          "src": "skills/biopython",
+          "dest": "biopython",
+          "category": "data-science"
+        },
+        {
+          "src": "skills/cirq",
+          "dest": "cirq",
+          "category": "data-science"
+        },
+        {
+          "src": "skills/citation-management",
+          "dest": "citation-management",
+          "category": "data-science"
+        },
+        {
+          "src": "skills/clinical-decision-support",
+          "dest": "clinical-decision-support",
+          "category": "data-science"
+        },
+        {
+          "src": "skills/cobrapy",
+          "dest": "cobrapy",
+          "category": "data-science"
+        },
+        {
+          "src": "skills/dask",
+          "dest": "dask",
+          "category": "data-science"
+        },
+        {
+          "src": "skills/datamol",
+          "dest": "datamol",
+          "category": "data-science"
+        },
+        {
+          "src": "skills/deepchem",
+          "dest": "deepchem",
+          "category": "data-science"
+        },
+        {
+          "src": "skills/esm",
+          "dest": "esm",
+          "category": "data-science"
+        },
+        {
+          "src": "skills/exploratory-data-analysis",
+          "dest": "exploratory-data-analysis",
+          "category": "data-science"
+        },
+        {
+          "src": "skills/geopandas",
+          "dest": "geopandas",
+          "category": "data-science"
+        },
+        {
+          "src": "skills/hypogenic",
+          "dest": "hypogenic",
+          "category": "data-science"
+        },
+        {
+          "src": "skills/hypothesis-generation",
+          "dest": "hypothesis-generation",
+          "category": "data-science"
+        },
+        {
+          "src": "skills/latex-posters",
+          "dest": "latex-posters",
+          "category": "data-science"
+        },
+        {
+          "src": "skills/literature-review",
+          "dest": "literature-review",
+          "category": "data-science"
+        },
+        {
+          "src": "skills/markitdown",
+          "dest": "markitdown",
+          "category": "data-science"
+        },
+        {
+          "src": "skills/matplotlib",
+          "dest": "matplotlib",
+          "category": "data-science"
+        },
+        {
+          "src": "skills/modal",
+          "dest": "modal",
+          "category": "data-science"
+        },
+        {
+          "src": "skills/networkx",
+          "dest": "networkx",
+          "category": "data-science"
+        },
+        {
+          "src": "skills/neurokit2",
+          "dest": "neurokit2",
+          "category": "data-science"
+        },
+        {
+          "src": "skills/peer-review",
+          "dest": "peer-review",
+          "category": "data-science"
+        },
+        {
+          "src": "skills/pennylane",
+          "dest": "pennylane",
+          "category": "data-science"
+        },
+        {
+          "src": "skills/polars",
+          "dest": "polars",
+          "category": "data-science"
+        },
+        {
+          "src": "skills/pptx-posters",
+          "dest": "pptx-posters",
+          "category": "data-science"
+        },
+        {
+          "src": "skills/pydeseq2",
+          "dest": "pydeseq2",
+          "category": "data-science"
+        },
+        {
+          "src": "skills/pymc",
+          "dest": "pymc",
+          "category": "data-science"
+        },
+        {
+          "src": "skills/pymoo",
+          "dest": "pymoo",
+          "category": "data-science"
+        },
+        {
+          "src": "skills/pytdc",
+          "dest": "pytdc",
+          "category": "data-science"
+        },
+        {
+          "src": "skills/pytorch-lightning",
+          "dest": "pytorch-lightning",
+          "category": "data-science"
+        },
+        {
+          "src": "skills/qiskit",
+          "dest": "qiskit",
+          "category": "data-science"
+        },
+        {
+          "src": "skills/rdkit",
+          "dest": "rdkit",
+          "category": "data-science"
+        },
+        {
+          "src": "skills/research-grants",
+          "dest": "research-grants",
+          "category": "data-science"
+        },
+        {
+          "src": "skills/research-lookup",
+          "dest": "research-lookup",
+          "category": "data-science"
+        },
+        {
+          "src": "skills/scanpy",
+          "dest": "scanpy",
+          "category": "data-science"
+        },
+        {
+          "src": "skills/scientific-brainstorming",
+          "dest": "scientific-brainstorming",
+          "category": "data-science"
+        },
+        {
+          "src": "skills/scientific-critical-thinking",
+          "dest": "scientific-critical-thinking",
+          "category": "data-science"
+        },
+        {
+          "src": "skills/scientific-schematics",
+          "dest": "scientific-schematics",
+          "category": "data-science"
+        },
+        {
+          "src": "skills/scientific-slides",
+          "dest": "scientific-slides",
+          "category": "data-science"
+        },
+        {
+          "src": "skills/scientific-visualization",
+          "dest": "scientific-visualization",
+          "category": "data-science"
+        },
+        {
+          "src": "skills/scientific-writing",
+          "dest": "scientific-writing",
+          "category": "data-science"
+        },
+        {
+          "src": "skills/scikit-learn",
+          "dest": "scikit-learn",
+          "category": "data-science"
+        },
+        {
+          "src": "skills/scikit-survival",
+          "dest": "scikit-survival",
+          "category": "data-science"
+        },
+        {
+          "src": "skills/seaborn",
+          "dest": "seaborn",
+          "category": "data-science"
+        },
+        {
+          "src": "skills/shap",
+          "dest": "shap",
+          "category": "data-science"
+        },
+        {
+          "src": "skills/simpy",
+          "dest": "simpy",
+          "category": "data-science"
+        },
+        {
+          "src": "skills/statistical-analysis",
+          "dest": "statistical-analysis",
+          "category": "data-science"
+        },
+        {
+          "src": "skills/statsmodels",
+          "dest": "statsmodels",
+          "category": "data-science"
+        },
+        {
+          "src": "skills/sympy",
+          "dest": "sympy",
+          "category": "data-science"
+        },
+        {
+          "src": "skills/torch-geometric",
+          "dest": "torch-geometric",
+          "category": "data-science"
+        },
+        {
+          "src": "skills/transformers",
+          "dest": "transformers",
+          "category": "data-science"
+        },
+        {
+          "src": "skills/umap-learn",
+          "dest": "umap-learn",
+          "category": "data-science"
+        },
+        {
+          "src": "skills/vaex",
+          "dest": "vaex",
+          "category": "data-science"
+        },
+        {
+          "src": "skills/venue-templates",
+          "dest": "venue-templates",
+          "category": "data-science"
+        },
+        {
+          "src": "skills/zarr-python",
+          "dest": "zarr-python",
+          "category": "data-science"
+        }
+      ]
+    },
+    {
+      "repo": "google-labs-code/stitch-skills",
+      "branch": "main",
+      "license": "Apache-2.0",
+      "commit": "73941662988b4a04752ad0fe9f44d6a29a42bd3f",
+      "skills": [
+        {
+          "src": "plugins/stitch-build/skills/react-components",
+          "dest": "stitch-react-components",
+          "category": "image-design"
+        },
+        {
+          "src": "plugins/stitch-build/skills/react-native",
+          "dest": "stitch-react-native",
+          "category": "image-design"
+        },
+        {
+          "src": "plugins/stitch-build/skills/react-vite-dashboard",
+          "dest": "stitch-react-vite-dashboard",
+          "category": "image-design"
+        },
+        {
+          "src": "plugins/stitch-build/skills/remotion",
+          "dest": "stitch-remotion",
+          "category": "image-design"
+        },
+        {
+          "src": "plugins/stitch-build/skills/shadcn-ui",
+          "dest": "stitch-shadcn-ui",
+          "category": "image-design"
+        },
+        {
+          "src": "plugins/stitch-design/skills/code-to-design",
+          "dest": "stitch-code-to-design",
+          "category": "image-design"
+        },
+        {
+          "src": "plugins/stitch-design/skills/extract-design-md",
+          "dest": "stitch-extract-design-md",
+          "category": "image-design"
+        },
+        {
+          "src": "plugins/stitch-design/skills/extract-static-html",
+          "dest": "stitch-extract-static-html",
+          "category": "image-design"
+        },
+        {
+          "src": "plugins/stitch-design/skills/generate-design",
+          "dest": "stitch-generate-design",
+          "category": "image-design"
+        },
+        {
+          "src": "plugins/stitch-design/skills/manage-design-system",
+          "dest": "stitch-manage-design-system",
+          "category": "image-design"
+        },
+        {
+          "src": "plugins/stitch-design/skills/upload-to-stitch",
+          "dest": "stitch-upload-to-stitch",
+          "category": "image-design"
+        },
+        {
+          "src": "plugins/stitch-utilities/skills/design-md",
+          "dest": "stitch-design-md",
+          "category": "image-design"
+        },
+        {
+          "src": "plugins/stitch-utilities/skills/enhance-prompt",
+          "dest": "stitch-enhance-prompt",
+          "category": "image-design"
+        },
+        {
+          "src": "plugins/stitch-utilities/skills/site-md",
+          "dest": "stitch-site-md",
+          "category": "image-design"
+        },
+        {
+          "src": "plugins/stitch-utilities/skills/stitch-loop",
+          "dest": "stitch-stitch-loop",
+          "category": "image-design"
+        },
+        {
+          "src": "plugins/stitch-utilities/skills/taste-design",
+          "dest": "stitch-taste-design",
+          "category": "image-design"
+        }
+      ]
+    },
+    {
+      "repo": "antfu/skills",
+      "branch": "main",
+      "license": "MIT",
+      "commit": "0ecc25a6dcc805074133f7315fb6965450c70990",
+      "skills": [
+        {
+          "src": "skills/antfu",
+          "dest": "antfu",
+          "category": "programming"
+        },
+        {
+          "src": "skills/antfu-create-pr",
+          "dest": "antfu-create-pr",
+          "category": "programming"
+        },
+        {
+          "src": "skills/antfu-issue-triage",
+          "dest": "antfu-issue-triage",
+          "category": "programming"
+        },
+        {
+          "src": "skills/antfu-query",
+          "dest": "antfu-query",
+          "category": "programming"
+        },
+        {
+          "src": "skills/antfu-simplify",
+          "dest": "antfu-simplify",
+          "category": "programming"
+        },
+        {
+          "src": "skills/antfu-upgrade-deps",
+          "dest": "antfu-upgrade-deps",
+          "category": "programming"
+        },
+        {
+          "src": "skills/nitro",
+          "dest": "nitro",
+          "category": "programming"
+        },
+        {
+          "src": "skills/nuxt",
+          "dest": "nuxt",
+          "category": "programming"
+        },
+        {
+          "src": "skills/pinia",
+          "dest": "pinia",
+          "category": "programming"
+        },
+        {
+          "src": "skills/pnpm",
+          "dest": "pnpm",
+          "category": "programming"
+        },
+        {
+          "src": "skills/unocss",
+          "dest": "unocss",
+          "category": "programming"
+        },
+        {
+          "src": "skills/vite",
+          "dest": "vite",
+          "category": "programming"
+        },
+        {
+          "src": "skills/vitepress",
+          "dest": "vitepress",
+          "category": "programming"
+        },
+        {
+          "src": "skills/vitest",
+          "dest": "vitest",
+          "category": "programming"
+        },
+        {
+          "src": "skills/vue",
+          "dest": "vue",
+          "category": "programming"
+        }
+      ]
+    },
+    {
+      "repo": "expo/skills",
+      "branch": "main",
+      "license": "MIT",
+      "commit": "7d742fe8982af529bcf0cb7dbeedf8d03c66cd3e",
+      "skills": [
+        {
+          "src": "plugins/expo/skills/eas-app-stores",
+          "dest": "eas-app-stores",
+          "category": "programming"
+        },
+        {
+          "src": "plugins/expo/skills/eas-hosting",
+          "dest": "eas-hosting",
+          "category": "programming"
+        },
+        {
+          "src": "plugins/expo/skills/eas-observe",
+          "dest": "eas-observe",
+          "category": "programming"
+        },
+        {
+          "src": "plugins/expo/skills/eas-simulator",
+          "dest": "eas-simulator",
+          "category": "programming"
+        },
+        {
+          "src": "plugins/expo/skills/eas-update",
+          "dest": "eas-update",
+          "category": "programming"
+        },
+        {
+          "src": "plugins/expo/skills/eas-update-insights",
+          "dest": "eas-update-insights",
+          "category": "programming"
+        },
+        {
+          "src": "plugins/expo/skills/eas-workflows",
+          "dest": "eas-workflows",
+          "category": "programming"
+        },
+        {
+          "src": "plugins/expo/skills/expo-animation",
+          "dest": "expo-animation",
+          "category": "programming"
+        },
+        {
+          "src": "plugins/expo/skills/expo-app-clip",
+          "dest": "expo-app-clip",
+          "category": "programming"
+        },
+        {
+          "src": "plugins/expo/skills/expo-brownfield",
+          "dest": "expo-brownfield",
+          "category": "programming"
+        },
+        {
+          "src": "plugins/expo/skills/expo-data-fetching",
+          "dest": "expo-data-fetching",
+          "category": "programming"
+        },
+        {
+          "src": "plugins/expo/skills/expo-design-system",
+          "dest": "expo-design-system",
+          "category": "programming"
+        },
+        {
+          "src": "plugins/expo/skills/expo-dev-client",
+          "dest": "expo-dev-client",
+          "category": "programming"
+        },
+        {
+          "src": "plugins/expo/skills/expo-dom",
+          "dest": "expo-dom",
+          "category": "programming"
+        },
+        {
+          "src": "plugins/expo/skills/expo-examples",
+          "dest": "expo-examples",
+          "category": "programming"
+        },
+        {
+          "src": "plugins/expo/skills/expo-module",
+          "dest": "expo-module",
+          "category": "programming"
+        },
+        {
+          "src": "plugins/expo/skills/expo-native-ui",
+          "dest": "expo-native-ui",
+          "category": "programming"
+        },
+        {
+          "src": "plugins/expo/skills/expo-overview",
+          "dest": "expo-overview",
+          "category": "programming"
+        },
+        {
+          "src": "plugins/expo/skills/expo-project-structure",
+          "dest": "expo-project-structure",
+          "category": "programming"
+        },
+        {
+          "src": "plugins/expo/skills/expo-router",
+          "dest": "expo-router",
+          "category": "programming"
+        },
+        {
+          "src": "plugins/expo/skills/expo-ui",
+          "dest": "expo-ui",
+          "category": "programming"
+        },
+        {
+          "src": "plugins/expo/skills/expo-upgrade",
+          "dest": "expo-upgrade",
+          "category": "programming"
+        },
+        {
+          "src": "plugins/expo/skills/expo-web-to-native",
+          "dest": "expo-web-to-native",
+          "category": "programming"
+        }
+      ]
+    },
+    {
+      "repo": "prisma/skills",
+      "branch": "main",
+      "license": "MIT",
+      "commit": "b4bebffd0d0c3499c3d342f69380886a28e28880",
+      "skills": [
+        {
+          "src": "prisma-cli",
+          "dest": "prisma-cli",
+          "category": "databases-data"
+        },
+        {
+          "src": "prisma-client-api",
+          "dest": "prisma-client-api",
+          "category": "databases-data"
+        },
+        {
+          "src": "prisma-compute",
+          "dest": "prisma-compute",
+          "category": "databases-data"
+        },
+        {
+          "src": "prisma-database-setup",
+          "dest": "prisma-database-setup",
+          "category": "databases-data"
+        },
+        {
+          "src": "prisma-driver-adapter-implementation",
+          "dest": "prisma-driver-adapter-implementation",
+          "category": "databases-data"
+        },
+        {
+          "src": "prisma-mongodb-upgrade",
+          "dest": "prisma-mongodb-upgrade",
+          "category": "databases-data"
+        },
+        {
+          "src": "prisma-orm-setup",
+          "dest": "prisma-orm-setup",
+          "category": "databases-data"
+        },
+        {
+          "src": "prisma-postgres",
+          "dest": "prisma-postgres",
+          "category": "databases-data"
+        },
+        {
+          "src": "prisma-postgres-setup",
+          "dest": "prisma-postgres-setup",
+          "category": "databases-data"
+        },
+        {
+          "src": "prisma-postgres-upgrade",
+          "dest": "prisma-postgres-upgrade",
+          "category": "databases-data"
+        },
+        {
+          "src": "prisma-upgrade-v7",
+          "dest": "prisma-upgrade-v7",
+          "category": "databases-data"
+        }
+      ]
+    },
+    {
+      "repo": "redis/agent-skills",
+      "branch": "main",
+      "license": "MIT",
+      "commit": "74708dab4b3f81a9845803c3f642a4f7d443af69",
+      "skills": [
+        {
+          "src": "plugins/redis-development/skills/add-agent-memory",
+          "dest": "redis-add-agent-memory",
+          "category": "databases-data"
+        },
+        {
+          "src": "plugins/redis-development/skills/add-agent-playbooks",
+          "dest": "redis-add-agent-playbooks",
+          "category": "databases-data"
+        },
+        {
+          "src": "plugins/redis-development/skills/add-context-gateway",
+          "dest": "redis-add-context-gateway",
+          "category": "databases-data"
+        },
+        {
+          "src": "plugins/redis-development/skills/add-intent-router",
+          "dest": "redis-add-intent-router",
+          "category": "databases-data"
+        },
+        {
+          "src": "plugins/redis-development/skills/add-lens",
+          "dest": "redis-add-lens",
+          "category": "databases-data"
+        },
+        {
+          "src": "plugins/redis-development/skills/add-redis-iris",
+          "dest": "redis-add-redis-iris",
+          "category": "databases-data"
+        },
+        {
+          "src": "plugins/redis-development/skills/redis-clustering",
+          "dest": "redis-clustering",
+          "category": "databases-data"
+        },
+        {
+          "src": "plugins/redis-development/skills/redis-connections",
+          "dest": "redis-connections",
+          "category": "databases-data"
+        },
+        {
+          "src": "plugins/redis-development/skills/redis-core",
+          "dest": "redis-core",
+          "category": "databases-data"
+        },
+        {
+          "src": "plugins/redis-development/skills/redis-docs-mcp",
+          "dest": "redis-docs-mcp",
+          "category": "databases-data"
+        },
+        {
+          "src": "plugins/redis-development/skills/redis-observability",
+          "dest": "redis-observability",
+          "category": "databases-data"
+        },
+        {
+          "src": "plugins/redis-development/skills/redis-search",
+          "dest": "redis-search",
+          "category": "databases-data"
+        },
+        {
+          "src": "plugins/redis-development/skills/redis-security",
+          "dest": "redis-security",
+          "category": "databases-data"
+        },
+        {
+          "src": "plugins/redis-development/skills/redis-semantic-cache",
+          "dest": "redis-semantic-cache",
+          "category": "databases-data"
+        }
+      ]
+    },
+    {
+      "repo": "neondatabase/agent-skills",
+      "branch": "main",
+      "license": "Apache-2.0",
+      "commit": "a41ede6bd5f3d90b7dfd963283675d386558bee7",
+      "skills": [
+        {
+          "src": "plugins/neon-postgres/skills/neon",
+          "dest": "neon",
+          "category": "databases-data"
+        },
+        {
+          "src": "plugins/neon-postgres/skills/neon-ai-gateway",
+          "dest": "neon-ai-gateway",
+          "category": "databases-data"
+        },
+        {
+          "src": "plugins/neon-postgres/skills/neon-auth",
+          "dest": "neon-auth",
+          "category": "databases-data"
+        },
+        {
+          "src": "plugins/neon-postgres/skills/neon-functions",
+          "dest": "neon-functions",
+          "category": "databases-data"
+        },
+        {
+          "src": "plugins/neon-postgres/skills/neon-object-storage",
+          "dest": "neon-object-storage",
+          "category": "databases-data"
+        },
+        {
+          "src": "plugins/neon-postgres/skills/neon-postgres",
+          "dest": "neon-postgres",
+          "category": "databases-data"
+        },
+        {
+          "src": "plugins/neon-postgres/skills/neon-realtime",
+          "dest": "neon-realtime",
+          "category": "databases-data"
+        }
+      ]
+    },
+    {
+      "repo": "ClickHouse/agent-skills",
+      "branch": "main",
+      "license": "Apache-2.0",
+      "commit": "0d6915c5bfff79282e40e424394e9691cafd488d",
+      "skills": [
+        {
+          "src": "skills/chdb-datastore",
+          "dest": "chdb-datastore",
+          "category": "databases-data"
+        },
+        {
+          "src": "skills/chdb-sql",
+          "dest": "chdb-sql",
+          "category": "databases-data"
+        },
+        {
+          "src": "skills/clickhouse-architecture-advisor",
+          "dest": "clickhouse-architecture-advisor",
+          "category": "databases-data"
+        },
+        {
+          "src": "skills/clickhouse-best-practices",
+          "dest": "clickhouse-best-practices",
+          "category": "databases-data"
+        },
+        {
+          "src": "skills/clickhouse-js-node-coding",
+          "dest": "clickhouse-js-node-coding",
+          "category": "databases-data"
+        },
+        {
+          "src": "skills/clickhouse-js-node-rowbinary",
+          "dest": "clickhouse-js-node-rowbinary",
+          "category": "databases-data"
+        },
+        {
+          "src": "skills/clickhouse-js-node-troubleshooting",
+          "dest": "clickhouse-js-node-troubleshooting",
+          "category": "databases-data"
+        },
+        {
+          "src": "skills/clickhouse-managed-postgres-rca",
+          "dest": "clickhouse-managed-postgres-rca",
+          "category": "databases-data"
+        },
+        {
+          "src": "skills/clickstack-otel-collector",
+          "dest": "clickstack-otel-collector",
+          "category": "databases-data"
+        },
+        {
+          "src": "skills/infra-clickhouse",
+          "dest": "infra-clickhouse",
+          "category": "databases-data"
+        },
+        {
+          "src": "skills/infra-postgres",
+          "dest": "infra-postgres",
+          "category": "databases-data"
+        }
+      ]
+    },
+    {
+      "repo": "planetscale/database-skills",
+      "branch": "main",
+      "license": "MIT",
+      "commit": "f6ed002d03084cb39c01d1d58904d47a36f5322a",
+      "skills": [
+        {
+          "src": "skills/mysql",
+          "dest": "planetscale-mysql",
+          "category": "databases-data"
+        },
+        {
+          "src": "skills/neki",
+          "dest": "planetscale-neki",
+          "category": "databases-data"
+        },
+        {
+          "src": "skills/postgres",
+          "dest": "planetscale-postgres",
+          "category": "databases-data"
+        },
+        {
+          "src": "skills/vitess",
+          "dest": "planetscale-vitess",
+          "category": "databases-data"
+        }
+      ]
+    },
+    {
+      "repo": "dbt-labs/dbt-agent-skills",
+      "branch": "main",
+      "license": "Apache-2.0",
+      "commit": "b8facde20b7a92c40ce3e6b86b71c4b92aa44040",
+      "skills": [
+        {
+          "src": "skills/dbt-extras/skills/creating-mermaid-dbt-dag",
+          "dest": "creating-mermaid-dbt-dag",
+          "category": "databases-data"
+        },
+        {
+          "src": "skills/dbt-migration/skills/migrating-dbt-core-to-v2",
+          "dest": "migrating-dbt-core-to-v2",
+          "category": "databases-data"
+        },
+        {
+          "src": "skills/dbt-migration/skills/migrating-dbt-project-across-platforms",
+          "dest": "migrating-dbt-project-across-platforms",
+          "category": "databases-data"
+        },
+        {
+          "src": "skills/dbt-migration/skills/upgrading-dbt",
+          "dest": "upgrading-dbt",
+          "category": "databases-data"
+        },
+        {
+          "src": "skills/dbt/skills/adding-dbt-unit-test",
+          "dest": "adding-dbt-unit-test",
+          "category": "databases-data"
+        },
+        {
+          "src": "skills/dbt/skills/answering-natural-language-questions-with-dbt",
+          "dest": "answering-natural-language-questions-with-dbt",
+          "category": "databases-data"
+        },
+        {
+          "src": "skills/dbt/skills/building-dbt-semantic-layer",
+          "dest": "building-dbt-semantic-layer",
+          "category": "databases-data"
+        },
+        {
+          "src": "skills/dbt/skills/configuring-dbt-mcp-server",
+          "dest": "configuring-dbt-mcp-server",
+          "category": "databases-data"
+        },
+        {
+          "src": "skills/dbt/skills/fetching-dbt-docs",
+          "dest": "fetching-dbt-docs",
+          "category": "databases-data"
+        },
+        {
+          "src": "skills/dbt/skills/maintaining-dbt-documentation",
+          "dest": "maintaining-dbt-documentation",
+          "category": "databases-data"
+        },
+        {
+          "src": "skills/dbt/skills/querying-the-dbt-information-schema",
+          "dest": "querying-the-dbt-information-schema",
+          "category": "databases-data"
+        },
+        {
+          "src": "skills/dbt/skills/running-dbt-commands",
+          "dest": "running-dbt-commands",
+          "category": "databases-data"
+        },
+        {
+          "src": "skills/dbt/skills/troubleshooting-dbt-job-errors",
+          "dest": "troubleshooting-dbt-job-errors",
+          "category": "databases-data"
+        },
+        {
+          "src": "skills/dbt/skills/using-dbt-for-analytics-engineering",
+          "dest": "using-dbt-for-analytics-engineering",
+          "category": "databases-data"
+        },
+        {
+          "src": "skills/dbt/skills/using-dbt-state",
+          "dest": "using-dbt-state",
+          "category": "databases-data"
+        },
+        {
+          "src": "skills/dbt/skills/working-with-dbt-mesh",
+          "dest": "working-with-dbt-mesh",
+          "category": "databases-data"
+        }
+      ]
+    },
+    {
+      "repo": "sveltejs/ai-tools",
+      "branch": "main",
+      "license": "MIT",
+      "commit": "5c3ad9bac30f332e3e539d0a36a2c7822c44def2",
+      "skills": [
+        {
+          "src": "packages/opencode/skills/svelte-code-writer",
+          "dest": "svelte-code-writer",
+          "category": "programming"
+        },
+        {
+          "src": "packages/opencode/skills/svelte-core-bestpractices",
+          "dest": "svelte-core-bestpractices",
+          "category": "programming"
+        }
+      ]
+    },
+    {
+      "repo": "stripe/ai",
+      "branch": "main",
+      "license": "MIT",
+      "commit": "d4b19a989bf12bdbd4d42de1f9bfd3aec56fd9da",
+      "skills": [
+        {
+          "src": "providers/agent-plugins/plugin/skills/connect-recommend",
+          "dest": "stripe-connect-recommend",
+          "category": "product-marketing"
+        },
+        {
+          "src": "providers/agent-plugins/plugin/skills/connect-required-verification-information",
+          "dest": "stripe-connect-required-verification-information",
+          "category": "product-marketing"
+        },
+        {
+          "src": "providers/agent-plugins/plugin/skills/metronome",
+          "dest": "stripe-metronome",
+          "category": "product-marketing"
+        },
+        {
+          "src": "providers/agent-plugins/plugin/skills/stripe-apps",
+          "dest": "stripe-apps",
+          "category": "product-marketing"
+        },
+        {
+          "src": "providers/agent-plugins/plugin/skills/stripe-best-practices",
+          "dest": "stripe-best-practices",
+          "category": "product-marketing"
+        },
+        {
+          "src": "providers/agent-plugins/plugin/skills/stripe-bfcm-dashboard",
+          "dest": "stripe-bfcm-dashboard",
+          "category": "product-marketing"
+        },
+        {
+          "src": "providers/agent-plugins/plugin/skills/stripe-directory",
+          "dest": "stripe-directory",
+          "category": "product-marketing"
+        },
+        {
+          "src": "providers/agent-plugins/plugin/skills/stripe-docs",
+          "dest": "stripe-docs",
+          "category": "product-marketing"
+        },
+        {
+          "src": "providers/agent-plugins/plugin/skills/stripe-implementation-planner",
+          "dest": "stripe-implementation-planner",
+          "category": "product-marketing"
+        },
+        {
+          "src": "providers/agent-plugins/plugin/skills/stripe-pay",
+          "dest": "stripe-pay",
+          "category": "product-marketing"
+        },
+        {
+          "src": "providers/agent-plugins/plugin/skills/stripe-projects",
+          "dest": "stripe-projects",
+          "category": "product-marketing"
+        }
+      ]
+    },
+    {
+      "repo": "browser-use/browser-use",
+      "branch": "main",
+      "license": "MIT",
+      "commit": "211fd14d6db10abbe843c2da8b567274776910f0",
+      "skills": [
+        {
+          "src": "skills/browser-use",
+          "dest": "browser-use",
+          "category": "security-meta"
+        },
+        {
+          "src": "skills/cloud",
+          "dest": "browser-use-cloud",
+          "category": "security-meta"
+        },
+        {
+          "src": "skills/open-source",
+          "dest": "browser-use-open-source",
+          "category": "security-meta"
+        },
+        {
+          "src": "skills/qa",
+          "dest": "browser-use-qa",
+          "category": "security-meta"
+        },
+        {
+          "src": "skills/remote-browser",
+          "dest": "browser-use-remote-browser",
+          "category": "security-meta"
+        },
+        {
+          "src": "skills/x402",
+          "dest": "browser-use-x402",
+          "category": "security-meta"
+        }
+      ]
+    },
+    {
+      "repo": "microsoft/skills",
+      "branch": "main",
+      "license": "MIT",
+      "commit": "47eb3888eb42aef074fcb617931bf6e5934e45d9",
+      "skills": [
+        {
+          "src": ".github/plugins/aks-skills/skills/aks-cost-optimization",
+          "dest": "aks-cost-optimization",
+          "category": "cloud-sre"
+        },
+        {
+          "src": ".github/plugins/aks-skills/skills/aks-gpu-inference",
+          "dest": "aks-gpu-inference",
+          "category": "cloud-sre"
+        },
+        {
+          "src": ".github/plugins/aks-skills/skills/aks-known-issues",
+          "dest": "aks-known-issues",
+          "category": "cloud-sre"
+        },
+        {
+          "src": ".github/plugins/aks-skills/skills/aks-network-capture",
+          "dest": "aks-network-capture",
+          "category": "cloud-sre"
+        },
+        {
+          "src": ".github/plugins/aks-skills/skills/aks-troubleshooting",
+          "dest": "aks-troubleshooting",
+          "category": "cloud-sre"
+        },
+        {
+          "src": ".github/plugins/aks-skills/skills/azure-search-nav",
+          "dest": "azure-search-nav",
+          "category": "cloud-sre"
+        },
+        {
+          "src": ".github/plugins/azure-kusto-graph-skills/skills/azure-kusto-graph",
+          "dest": "azure-kusto-graph",
+          "category": "cloud-sre"
+        },
+        {
+          "src": ".github/plugins/azure-kusto-graph-skills/skills/azure-kusto-irql",
+          "dest": "azure-kusto-irql",
+          "category": "cloud-sre"
+        },
+        {
+          "src": ".github/plugins/azure-kusto-graph-skills/skills/azure-kusto-irql-graph",
+          "dest": "azure-kusto-irql-graph",
+          "category": "cloud-sre"
+        },
+        {
+          "src": ".github/plugins/azure-sdk-dotnet/skills/azure-ai-agents-persistent-dotnet",
+          "dest": "azure-ai-agents-persistent-dotnet",
+          "category": "cloud-sre"
+        },
+        {
+          "src": ".github/plugins/azure-sdk-dotnet/skills/azure-ai-document-intelligence-dotnet",
+          "dest": "azure-ai-document-intelligence-dotnet",
+          "category": "cloud-sre"
+        },
+        {
+          "src": ".github/plugins/azure-sdk-dotnet/skills/azure-ai-openai-dotnet",
+          "dest": "azure-ai-openai-dotnet",
+          "category": "cloud-sre"
+        },
+        {
+          "src": ".github/plugins/azure-sdk-dotnet/skills/azure-ai-projects-dotnet",
+          "dest": "azure-ai-projects-dotnet",
+          "category": "cloud-sre"
+        },
+        {
+          "src": ".github/plugins/azure-sdk-dotnet/skills/azure-ai-voicelive-dotnet",
+          "dest": "azure-ai-voicelive-dotnet",
+          "category": "cloud-sre"
+        },
+        {
+          "src": ".github/plugins/azure-sdk-dotnet/skills/azure-eventgrid-dotnet",
+          "dest": "azure-eventgrid-dotnet",
+          "category": "cloud-sre"
+        },
+        {
+          "src": ".github/plugins/azure-sdk-dotnet/skills/azure-eventhub-dotnet",
+          "dest": "azure-eventhub-dotnet",
+          "category": "cloud-sre"
+        },
+        {
+          "src": ".github/plugins/azure-sdk-dotnet/skills/azure-identity-dotnet",
+          "dest": "azure-identity-dotnet",
+          "category": "cloud-sre"
+        },
+        {
+          "src": ".github/plugins/azure-sdk-dotnet/skills/azure-maps-search-dotnet",
+          "dest": "azure-maps-search-dotnet",
+          "category": "cloud-sre"
+        },
+        {
+          "src": ".github/plugins/azure-sdk-dotnet/skills/azure-mgmt-apicenter-dotnet",
+          "dest": "azure-mgmt-apicenter-dotnet",
+          "category": "cloud-sre"
+        },
+        {
+          "src": ".github/plugins/azure-sdk-dotnet/skills/azure-mgmt-apimanagement-dotnet",
+          "dest": "azure-mgmt-apimanagement-dotnet",
+          "category": "cloud-sre"
+        },
+        {
+          "src": ".github/plugins/azure-sdk-dotnet/skills/azure-mgmt-applicationinsights-dotnet",
+          "dest": "azure-mgmt-applicationinsights-dotnet",
+          "category": "cloud-sre"
+        },
+        {
+          "src": ".github/plugins/azure-sdk-dotnet/skills/azure-mgmt-arizeaiobservabilityeval-dotnet",
+          "dest": "azure-mgmt-arizeaiobservabilityeval-dotnet",
+          "category": "cloud-sre"
+        },
+        {
+          "src": ".github/plugins/azure-sdk-dotnet/skills/azure-mgmt-botservice-dotnet",
+          "dest": "azure-mgmt-botservice-dotnet",
+          "category": "cloud-sre"
+        },
+        {
+          "src": ".github/plugins/azure-sdk-dotnet/skills/azure-mgmt-fabric-dotnet",
+          "dest": "azure-mgmt-fabric-dotnet",
+          "category": "cloud-sre"
+        },
+        {
+          "src": ".github/plugins/azure-sdk-dotnet/skills/azure-mgmt-mongodbatlas-dotnet",
+          "dest": "azure-mgmt-mongodbatlas-dotnet",
+          "category": "cloud-sre"
+        },
+        {
+          "src": ".github/plugins/azure-sdk-dotnet/skills/azure-mgmt-weightsandbiases-dotnet",
+          "dest": "azure-mgmt-weightsandbiases-dotnet",
+          "category": "cloud-sre"
+        },
+        {
+          "src": ".github/plugins/azure-sdk-dotnet/skills/azure-resource-manager-cosmosdb-dotnet",
+          "dest": "azure-resource-manager-cosmosdb-dotnet",
+          "category": "cloud-sre"
+        },
+        {
+          "src": ".github/plugins/azure-sdk-dotnet/skills/azure-resource-manager-durabletask-dotnet",
+          "dest": "azure-resource-manager-durabletask-dotnet",
+          "category": "cloud-sre"
+        },
+        {
+          "src": ".github/plugins/azure-sdk-dotnet/skills/azure-resource-manager-mysql-dotnet",
+          "dest": "azure-resource-manager-mysql-dotnet",
+          "category": "cloud-sre"
+        },
+        {
+          "src": ".github/plugins/azure-sdk-dotnet/skills/azure-resource-manager-playwright-dotnet",
+          "dest": "azure-resource-manager-playwright-dotnet",
+          "category": "cloud-sre"
+        },
+        {
+          "src": ".github/plugins/azure-sdk-dotnet/skills/azure-resource-manager-postgresql-dotnet",
+          "dest": "azure-resource-manager-postgresql-dotnet",
+          "category": "cloud-sre"
+        },
+        {
+          "src": ".github/plugins/azure-sdk-dotnet/skills/azure-resource-manager-redis-dotnet",
+          "dest": "azure-resource-manager-redis-dotnet",
+          "category": "cloud-sre"
+        },
+        {
+          "src": ".github/plugins/azure-sdk-dotnet/skills/azure-resource-manager-sql-dotnet",
+          "dest": "azure-resource-manager-sql-dotnet",
+          "category": "cloud-sre"
+        },
+        {
+          "src": ".github/plugins/azure-sdk-dotnet/skills/azure-search-documents-dotnet",
+          "dest": "azure-search-documents-dotnet",
+          "category": "cloud-sre"
+        },
+        {
+          "src": ".github/plugins/azure-sdk-dotnet/skills/azure-security-keyvault-keys-dotnet",
+          "dest": "azure-security-keyvault-keys-dotnet",
+          "category": "cloud-sre"
+        },
+        {
+          "src": ".github/plugins/azure-sdk-dotnet/skills/azure-servicebus-dotnet",
+          "dest": "azure-servicebus-dotnet",
+          "category": "cloud-sre"
+        },
+        {
+          "src": ".github/plugins/azure-sdk-dotnet/skills/m365-agents-dotnet",
+          "dest": "m365-agents-dotnet",
+          "category": "ai-ml-agents"
+        },
+        {
+          "src": ".github/plugins/azure-sdk-dotnet/skills/microsoft-azure-webjobs-extensions-authentication-events-dotnet",
+          "dest": "microsoft-azure-webjobs-extensions-authentication-events-dotnet",
+          "category": "cloud-sre"
+        },
+        {
+          "src": ".github/plugins/azure-sdk-java/skills/azure-cosmos-java",
+          "dest": "azure-cosmos-java",
+          "category": "cloud-sre"
+        },
+        {
+          "src": ".github/plugins/azure-sdk-java/skills/azure-security-keyvault-keys-java",
+          "dest": "azure-security-keyvault-keys-java",
+          "category": "cloud-sre"
+        },
+        {
+          "src": ".github/plugins/azure-sdk-java/skills/azure-security-keyvault-secrets-java",
+          "dest": "azure-security-keyvault-secrets-java",
+          "category": "cloud-sre"
+        },
+        {
+          "src": ".github/plugins/azure-sdk-python/skills/agent-framework-azure-ai-py",
+          "dest": "agent-framework-azure-ai-py",
+          "category": "cloud-sre"
+        },
+        {
+          "src": ".github/plugins/azure-sdk-python/skills/azure-ai-contentsafety-py",
+          "dest": "azure-ai-contentsafety-py",
+          "category": "cloud-sre"
+        },
+        {
+          "src": ".github/plugins/azure-sdk-python/skills/azure-ai-contentunderstanding-py",
+          "dest": "azure-ai-contentunderstanding-py",
+          "category": "cloud-sre"
+        },
+        {
+          "src": ".github/plugins/azure-sdk-python/skills/azure-ai-language-conversations-py",
+          "dest": "azure-ai-language-conversations-py",
+          "category": "cloud-sre"
+        },
+        {
+          "src": ".github/plugins/azure-sdk-python/skills/azure-ai-ml-py",
+          "dest": "azure-ai-ml-py",
+          "category": "cloud-sre"
+        },
+        {
+          "src": ".github/plugins/azure-sdk-python/skills/azure-ai-projects-py",
+          "dest": "azure-ai-projects-py",
+          "category": "cloud-sre"
+        },
+        {
+          "src": ".github/plugins/azure-sdk-python/skills/azure-ai-textanalytics-py",
+          "dest": "azure-ai-textanalytics-py",
+          "category": "cloud-sre"
+        },
+        {
+          "src": ".github/plugins/azure-sdk-python/skills/azure-ai-transcription-py",
+          "dest": "azure-ai-transcription-py",
+          "category": "cloud-sre"
+        },
+        {
+          "src": ".github/plugins/azure-sdk-python/skills/azure-ai-translation-document-py",
+          "dest": "azure-ai-translation-document-py",
+          "category": "cloud-sre"
+        },
+        {
+          "src": ".github/plugins/azure-sdk-python/skills/azure-ai-translation-text-py",
+          "dest": "azure-ai-translation-text-py",
+          "category": "cloud-sre"
+        },
+        {
+          "src": ".github/plugins/azure-sdk-python/skills/azure-ai-vision-imageanalysis-py",
+          "dest": "azure-ai-vision-imageanalysis-py",
+          "category": "cloud-sre"
+        },
+        {
+          "src": ".github/plugins/azure-sdk-python/skills/azure-ai-voicelive-py",
+          "dest": "azure-ai-voicelive-py",
+          "category": "cloud-sre"
+        },
+        {
+          "src": ".github/plugins/azure-sdk-python/skills/azure-appconfiguration-py",
+          "dest": "azure-appconfiguration-py",
+          "category": "cloud-sre"
+        },
+        {
+          "src": ".github/plugins/azure-sdk-python/skills/azure-containerregistry-py",
+          "dest": "azure-containerregistry-py",
+          "category": "cloud-sre"
+        },
+        {
+          "src": ".github/plugins/azure-sdk-python/skills/azure-cosmos-db-py",
+          "dest": "azure-cosmos-db-py",
+          "category": "cloud-sre"
+        },
+        {
+          "src": ".github/plugins/azure-sdk-python/skills/azure-cosmos-py",
+          "dest": "azure-cosmos-py",
+          "category": "cloud-sre"
+        },
+        {
+          "src": ".github/plugins/azure-sdk-python/skills/azure-data-tables-py",
+          "dest": "azure-data-tables-py",
+          "category": "cloud-sre"
+        },
+        {
+          "src": ".github/plugins/azure-sdk-python/skills/azure-eventgrid-py",
+          "dest": "azure-eventgrid-py",
+          "category": "cloud-sre"
+        },
+        {
+          "src": ".github/plugins/azure-sdk-python/skills/azure-eventhub-py",
+          "dest": "azure-eventhub-py",
+          "category": "cloud-sre"
+        },
+        {
+          "src": ".github/plugins/azure-sdk-python/skills/azure-identity-py",
+          "dest": "azure-identity-py",
+          "category": "cloud-sre"
+        },
+        {
+          "src": ".github/plugins/azure-sdk-python/skills/azure-keyvault-py",
+          "dest": "azure-keyvault-py",
+          "category": "cloud-sre"
+        },
+        {
+          "src": ".github/plugins/azure-sdk-python/skills/azure-messaging-webpubsubservice-py",
+          "dest": "azure-messaging-webpubsubservice-py",
+          "category": "cloud-sre"
+        },
+        {
+          "src": ".github/plugins/azure-sdk-python/skills/azure-mgmt-apicenter-py",
+          "dest": "azure-mgmt-apicenter-py",
+          "category": "cloud-sre"
+        },
+        {
+          "src": ".github/plugins/azure-sdk-python/skills/azure-mgmt-apimanagement-py",
+          "dest": "azure-mgmt-apimanagement-py",
+          "category": "cloud-sre"
+        },
+        {
+          "src": ".github/plugins/azure-sdk-python/skills/azure-mgmt-botservice-py",
+          "dest": "azure-mgmt-botservice-py",
+          "category": "cloud-sre"
+        },
+        {
+          "src": ".github/plugins/azure-sdk-python/skills/azure-mgmt-fabric-py",
+          "dest": "azure-mgmt-fabric-py",
+          "category": "cloud-sre"
+        },
+        {
+          "src": ".github/plugins/azure-sdk-python/skills/azure-monitor-ingestion-py",
+          "dest": "azure-monitor-ingestion-py",
+          "category": "cloud-sre"
+        },
+        {
+          "src": ".github/plugins/azure-sdk-python/skills/azure-monitor-opentelemetry-exporter-py",
+          "dest": "azure-monitor-opentelemetry-exporter-py",
+          "category": "cloud-sre"
+        },
+        {
+          "src": ".github/plugins/azure-sdk-python/skills/azure-monitor-opentelemetry-py",
+          "dest": "azure-monitor-opentelemetry-py",
+          "category": "cloud-sre"
+        },
+        {
+          "src": ".github/plugins/azure-sdk-python/skills/azure-monitor-query-py",
+          "dest": "azure-monitor-query-py",
+          "category": "cloud-sre"
+        },
+        {
+          "src": ".github/plugins/azure-sdk-python/skills/azure-search-documents-py",
+          "dest": "azure-search-documents-py",
+          "category": "cloud-sre"
+        },
+        {
+          "src": ".github/plugins/azure-sdk-python/skills/azure-servicebus-py",
+          "dest": "azure-servicebus-py",
+          "category": "cloud-sre"
+        },
+        {
+          "src": ".github/plugins/azure-sdk-python/skills/azure-speech-to-text-rest-py",
+          "dest": "azure-speech-to-text-rest-py",
+          "category": "cloud-sre"
+        },
+        {
+          "src": ".github/plugins/azure-sdk-python/skills/azure-storage-blob-py",
+          "dest": "azure-storage-blob-py",
+          "category": "cloud-sre"
+        },
+        {
+          "src": ".github/plugins/azure-sdk-python/skills/azure-storage-file-datalake-py",
+          "dest": "azure-storage-file-datalake-py",
+          "category": "cloud-sre"
+        },
+        {
+          "src": ".github/plugins/azure-sdk-python/skills/azure-storage-file-share-py",
+          "dest": "azure-storage-file-share-py",
+          "category": "cloud-sre"
+        },
+        {
+          "src": ".github/plugins/azure-sdk-python/skills/azure-storage-queue-py",
+          "dest": "azure-storage-queue-py",
+          "category": "cloud-sre"
+        },
+        {
+          "src": ".github/plugins/azure-sdk-python/skills/fastapi-router-py",
+          "dest": "fastapi-router-py",
+          "category": "programming"
+        },
+        {
+          "src": ".github/plugins/azure-sdk-python/skills/m365-agents-py",
+          "dest": "m365-agents-py",
+          "category": "ai-ml-agents"
+        },
+        {
+          "src": ".github/plugins/azure-sdk-python/skills/pydantic-models-py",
+          "dest": "pydantic-models-py",
+          "category": "programming"
+        },
+        {
+          "src": ".github/plugins/azure-sdk-rust/skills/azure-cosmos-rust",
+          "dest": "azure-cosmos-rust",
+          "category": "cloud-sre"
+        },
+        {
+          "src": ".github/plugins/azure-sdk-rust/skills/azure-eventhub-rust",
+          "dest": "azure-eventhub-rust",
+          "category": "cloud-sre"
+        },
+        {
+          "src": ".github/plugins/azure-sdk-rust/skills/azure-identity-rust",
+          "dest": "azure-identity-rust",
+          "category": "cloud-sre"
+        },
+        {
+          "src": ".github/plugins/azure-sdk-rust/skills/azure-keyvault-certificates-rust",
+          "dest": "azure-keyvault-certificates-rust",
+          "category": "cloud-sre"
+        },
+        {
+          "src": ".github/plugins/azure-sdk-rust/skills/azure-keyvault-keys-rust",
+          "dest": "azure-keyvault-keys-rust",
+          "category": "cloud-sre"
+        },
+        {
+          "src": ".github/plugins/azure-sdk-rust/skills/azure-keyvault-secrets-rust",
+          "dest": "azure-keyvault-secrets-rust",
+          "category": "cloud-sre"
+        },
+        {
+          "src": ".github/plugins/azure-sdk-rust/skills/azure-storage-blob-rust",
+          "dest": "azure-storage-blob-rust",
+          "category": "cloud-sre"
+        },
+        {
+          "src": ".github/plugins/azure-sdk-rust/skills/azure-storage-queue-rust",
+          "dest": "azure-storage-queue-rust",
+          "category": "cloud-sre"
+        },
+        {
+          "src": ".github/plugins/azure-sdk-typescript/skills/applicationinsights-web-ts",
+          "dest": "applicationinsights-web-ts",
+          "category": "programming"
+        },
+        {
+          "src": ".github/plugins/azure-sdk-typescript/skills/azure-ai-contentsafety-ts",
+          "dest": "azure-ai-contentsafety-ts",
+          "category": "cloud-sre"
+        },
+        {
+          "src": ".github/plugins/azure-sdk-typescript/skills/azure-ai-document-intelligence-ts",
+          "dest": "azure-ai-document-intelligence-ts",
+          "category": "cloud-sre"
+        },
+        {
+          "src": ".github/plugins/azure-sdk-typescript/skills/azure-ai-projects-ts",
+          "dest": "azure-ai-projects-ts",
+          "category": "cloud-sre"
+        },
+        {
+          "src": ".github/plugins/azure-sdk-typescript/skills/azure-ai-translation-ts",
+          "dest": "azure-ai-translation-ts",
+          "category": "cloud-sre"
+        },
+        {
+          "src": ".github/plugins/azure-sdk-typescript/skills/azure-ai-voicelive-ts",
+          "dest": "azure-ai-voicelive-ts",
+          "category": "cloud-sre"
+        },
+        {
+          "src": ".github/plugins/azure-sdk-typescript/skills/azure-appconfiguration-ts",
+          "dest": "azure-appconfiguration-ts",
+          "category": "cloud-sre"
+        },
+        {
+          "src": ".github/plugins/azure-sdk-typescript/skills/azure-cosmos-ts",
+          "dest": "azure-cosmos-ts",
+          "category": "cloud-sre"
+        },
+        {
+          "src": ".github/plugins/azure-sdk-typescript/skills/azure-eventhub-ts",
+          "dest": "azure-eventhub-ts",
+          "category": "cloud-sre"
+        },
+        {
+          "src": ".github/plugins/azure-sdk-typescript/skills/azure-identity-ts",
+          "dest": "azure-identity-ts",
+          "category": "cloud-sre"
+        },
+        {
+          "src": ".github/plugins/azure-sdk-typescript/skills/azure-keyvault-keys-ts",
+          "dest": "azure-keyvault-keys-ts",
+          "category": "cloud-sre"
+        },
+        {
+          "src": ".github/plugins/azure-sdk-typescript/skills/azure-keyvault-secrets-ts",
+          "dest": "azure-keyvault-secrets-ts",
+          "category": "cloud-sre"
+        },
+        {
+          "src": ".github/plugins/azure-sdk-typescript/skills/azure-microsoft-playwright-testing-ts",
+          "dest": "azure-microsoft-playwright-testing-ts",
+          "category": "cloud-sre"
+        },
+        {
+          "src": ".github/plugins/azure-sdk-typescript/skills/azure-monitor-opentelemetry-ts",
+          "dest": "azure-monitor-opentelemetry-ts",
+          "category": "cloud-sre"
+        },
+        {
+          "src": ".github/plugins/azure-sdk-typescript/skills/azure-postgres-ts",
+          "dest": "azure-postgres-ts",
+          "category": "cloud-sre"
+        },
+        {
+          "src": ".github/plugins/azure-sdk-typescript/skills/azure-search-documents-ts",
+          "dest": "azure-search-documents-ts",
+          "category": "cloud-sre"
+        },
+        {
+          "src": ".github/plugins/azure-sdk-typescript/skills/azure-servicebus-ts",
+          "dest": "azure-servicebus-ts",
+          "category": "cloud-sre"
+        },
+        {
+          "src": ".github/plugins/azure-sdk-typescript/skills/azure-storage-blob-ts",
+          "dest": "azure-storage-blob-ts",
+          "category": "cloud-sre"
+        },
+        {
+          "src": ".github/plugins/azure-sdk-typescript/skills/azure-storage-file-share-ts",
+          "dest": "azure-storage-file-share-ts",
+          "category": "cloud-sre"
+        },
+        {
+          "src": ".github/plugins/azure-sdk-typescript/skills/azure-storage-queue-ts",
+          "dest": "azure-storage-queue-ts",
+          "category": "cloud-sre"
+        },
+        {
+          "src": ".github/plugins/azure-sdk-typescript/skills/azure-web-pubsub-ts",
+          "dest": "azure-web-pubsub-ts",
+          "category": "cloud-sre"
+        },
+        {
+          "src": ".github/plugins/azure-sdk-typescript/skills/frontend-ui-dark-ts",
+          "dest": "frontend-ui-dark-ts",
+          "category": "programming"
+        },
+        {
+          "src": ".github/plugins/azure-sdk-typescript/skills/m365-agents-ts",
+          "dest": "m365-agents-ts",
+          "category": "ai-ml-agents"
+        },
+        {
+          "src": ".github/plugins/azure-sdk-typescript/skills/react-flow-node-ts",
+          "dest": "react-flow-node-ts",
+          "category": "programming"
+        },
+        {
+          "src": ".github/plugins/azure-sdk-typescript/skills/zustand-store-ts",
+          "dest": "zustand-store-ts",
+          "category": "programming"
+        },
+        {
+          "src": ".github/plugins/azure-skills/skills/azure-kusto",
+          "dest": "azure-kusto",
+          "category": "cloud-sre"
+        },
+        {
+          "src": ".github/plugins/azure-skills/skills/python-appservice-deploy",
+          "dest": "python-appservice-deploy",
+          "category": "programming"
         }
       ]
     }

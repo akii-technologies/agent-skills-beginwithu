@@ -460,13 +460,16 @@ def generate_docs(manifest: dict) -> None:
     plugin_slug_map = {
         "senior-swe": "senior-software-engineering",
         "programming": "programming-languages",
+        "databases-data": "databases-and-data-engineering",
         "ai-ml-agents": "ai-and-machine-learning",
+        "data-science": "data-science-and-research",
         "server-maintenance": "server-maintenance",
         "linux-devops": "linux-and-devops",
         "cloud-sre": "cloud-and-sre",
         "video": "video-and-animation",
         "image-design": "image-and-ui-design",
         "security-meta": "security-and-testing",
+        "product-marketing": "product-and-marketing",
     }
     plugins = []
     for cat_id, cat_title in categories.items():
