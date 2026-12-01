@@ -1,6 +1,6 @@
 ---
 name: ffmpeg
-description: FFmpeg command recipes and flag reference for when the deliverable is command text, not a media file - a one-liner to paste into a terminal, a CI/Makefile/shell script snippet, a review of an existing ffmpeg command, or an explanation of encoding flags (CRF, preset, faststart, hvc1, hardware acceleration). Covers conversion, trimming, resizing, audio mixing, subtitles/overlays, slideshows, thumbnails, encoding tuning. When an actual output file must be produced and the ffmpeg-skill skill is installed, use ffmpeg-skill instead: it probes the input, runs typed tools and verifies the result.
+description: "FFmpeg command recipes and flag reference for when the deliverable is command text, not a media file - a one-liner to paste into a terminal, a CI/Makefile/shell script snippet, a review of an existing ffmpeg command, or an explanation of encoding flags (CRF, preset, faststart, hvc1, hardware acceleration). Covers conversion, trimming, resizing, audio mixing, subtitles/overlays, slideshows, thumbnails, encoding tuning. When an actual output file must be produced and the ffmpeg-skill skill is installed, use ffmpeg-skill instead: it probes the input, runs typed tools and verifies the result."
 license: MIT
 metadata:
   author: Anton Novoselov

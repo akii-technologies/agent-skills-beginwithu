@@ -121,6 +121,23 @@ def normalize_frontmatter_name(skill_md: Path, expected_name: str) -> None:
         )
     else:
         new_fm = f"name: {expected_name}\n{fm}"
+
+    # Ensure single-line scalar values containing `: ` are safely YAML-quoted
+    fixed_lines: list[str] = []
+    for line in new_fm.splitlines():
+        km = re.match(r"^(description):\s+(.+)$", line)
+        if km:
+            val = km.group(2).strip()
+            if (
+                val not in ("|", ">", "|-", ">-", "|+", ">+")
+                and not val.startswith(('"', "'"))
+                and (": " in val or val.endswith(":"))
+            ):
+                escaped = val.replace("\\", "\\\\").replace('"', '\\"')
+                line = f'{km.group(1)}: "{escaped}"'
+        fixed_lines.append(line)
+    new_fm = "\n".join(fixed_lines)
+
     if new_fm != fm:
         skill_md.write_text(prefix + new_fm + suffix + rest, encoding="utf-8")
 

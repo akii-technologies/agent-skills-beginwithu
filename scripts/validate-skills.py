@@ -11,6 +11,11 @@ import re
 import sys
 from pathlib import Path
 
+try:
+    import yaml  # type: ignore
+except ImportError:
+    yaml = None
+
 ROOT = Path(__file__).resolve().parent.parent
 MANIFEST_PATH = ROOT / "manifest.json"
 SKILLS_DIR = ROOT / "skills"
@@ -157,6 +162,28 @@ def main() -> int:
         if not has_fm:
             errors.append(f"{dirname}: missing YAML frontmatter in SKILL.md")
         else:
+            fm_match = re.match(r"^---\s*\n(.*?)\n---", text, re.DOTALL)
+            if fm_match:
+                fm_raw = fm_match.group(1)
+                if yaml is not None:
+                    try:
+                        parsed = yaml.safe_load(fm_raw)
+                        if not isinstance(parsed, dict):
+                            errors.append(f"{dirname}: YAML frontmatter must be a mapping")
+                    except Exception as exc:
+                        errors.append(f"{dirname}: invalid YAML frontmatter ({exc})")
+                for line_no, line in enumerate(fm_raw.splitlines(), 1):
+                    km = re.match(r"^([A-Za-z0-9_-]+):\s+(.+)$", line)
+                    if km:
+                        val = km.group(2).strip()
+                        if (
+                            val not in ("|", ">", "|-", ">-", "|+", ">+")
+                            and not val.startswith(('"', "'", "[", "{"))
+                            and (": " in val or val.endswith(":"))
+                        ):
+                            errors.append(
+                                f"{dirname}: line {line_no} has unquoted ': ' in YAML scalar (breaks strict YAML parsers like npx skills)"
+                            )
             if not fm_name:
                 errors.append(f"{dirname}: missing 'name' in frontmatter")
             elif fm_name != dirname:
