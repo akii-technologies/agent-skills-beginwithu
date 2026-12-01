@@ -1,0 +1,645 @@
+{
+  "categories": {
+    "senior-swe": "Senior Software Engineering & Architecture",
+    "programming": "Programming Languages, Frameworks & Databases",
+    "linux-devops": "Linux World, Terminal, Containers & DevOps",
+    "video": "Video Generation, Animation & Editing",
+    "image-design": "Image Generation, Visual Design & UI/UX",
+    "security-meta": "Security, Testing, Meta-Skills & Writing"
+  },
+  "local_skills": [
+    {
+      "dest": "humanizer",
+      "category": "security-meta",
+      "license": "MIT",
+      "origin": "local",
+      "has_skill_md": true
+    },
+    {
+      "dest": "linux-desktop-max-perf",
+      "category": "linux-devops",
+      "license": "MIT",
+      "origin": "local",
+      "has_skill_md": true
+    },
+    {
+      "dest": "dwl",
+      "category": "linux-devops",
+      "license": "MIT",
+      "origin": "local",
+      "has_skill_md": false,
+      "description": "Complete dwl Wayland compositor and C hacking reference guides (skill_dwl.md & skill-C.md)."
+    }
+  ],
+  "sources": [
+    {
+      "repo": "alirezarezvani/claude-skills",
+      "branch": "main",
+      "license": "MIT",
+      "commit": "b0f2dfc1c27038155a910f7bc045d68b6e583a93",
+      "skills": [
+        {
+          "src": "engineering-team/skills/senior-architect",
+          "dest": "senior-architect",
+          "category": "senior-swe"
+        },
+        {
+          "src": "engineering-team/skills/senior-backend",
+          "dest": "senior-backend",
+          "category": "senior-swe"
+        },
+        {
+          "src": "engineering-team/skills/senior-frontend",
+          "dest": "senior-frontend",
+          "category": "senior-swe"
+        },
+        {
+          "src": "engineering-team/skills/senior-fullstack",
+          "dest": "senior-fullstack",
+          "category": "senior-swe"
+        },
+        {
+          "src": "engineering-team/skills/senior-devops",
+          "dest": "senior-devops",
+          "category": "senior-swe"
+        },
+        {
+          "src": "engineering-team/skills/senior-security",
+          "dest": "senior-security",
+          "category": "senior-swe"
+        },
+        {
+          "src": "engineering-team/skills/senior-qa",
+          "dest": "senior-qa",
+          "category": "senior-swe"
+        },
+        {
+          "src": "engineering-team/skills/senior-ml-engineer",
+          "dest": "senior-ml-engineer",
+          "category": "senior-swe"
+        },
+        {
+          "src": "engineering-team/skills/senior-computer-vision",
+          "dest": "senior-computer-vision",
+          "category": "senior-swe"
+        },
+        {
+          "src": "engineering/demo-video/skills/demo-video",
+          "dest": "demo-video",
+          "category": "video"
+        },
+        {
+          "src": "engineering/skills/skill-security-auditor",
+          "dest": "skill-security-auditor",
+          "category": "security-meta"
+        }
+      ]
+    },
+    {
+      "repo": "addyosmani/agent-skills",
+      "branch": "main",
+      "license": "MIT",
+      "commit": "e997ac5b9a74eab332d5e9793bb38a38c8cfdd74",
+      "skills": [
+        {
+          "src": "skills/spec-driven-development",
+          "dest": "spec-driven-development",
+          "category": "senior-swe"
+        },
+        {
+          "src": "skills/planning-and-task-breakdown",
+          "dest": "planning-and-task-breakdown",
+          "category": "senior-swe"
+        },
+        {
+          "src": "skills/api-and-interface-design",
+          "dest": "api-and-interface-design",
+          "category": "senior-swe"
+        },
+        {
+          "src": "skills/code-review-and-quality",
+          "dest": "code-review-and-quality",
+          "category": "senior-swe"
+        },
+        {
+          "src": "skills/security-and-hardening",
+          "dest": "security-and-hardening",
+          "category": "senior-swe"
+        },
+        {
+          "src": "skills/observability-and-instrumentation",
+          "dest": "observability-and-instrumentation",
+          "category": "senior-swe"
+        },
+        {
+          "src": "skills/performance-optimization",
+          "dest": "performance-optimization",
+          "category": "senior-swe"
+        },
+        {
+          "src": "skills/documentation-and-adrs",
+          "dest": "documentation-and-adrs",
+          "category": "senior-swe"
+        },
+        {
+          "src": "skills/code-simplification",
+          "dest": "code-simplification",
+          "category": "senior-swe"
+        },
+        {
+          "src": "skills/ci-cd-and-automation",
+          "dest": "ci-cd-and-automation",
+          "category": "senior-swe"
+        }
+      ]
+    },
+    {
+      "repo": "obra/superpowers",
+      "branch": "main",
+      "license": "MIT",
+      "commit": "22f0b463e7a5e579904dd6211a520321035526f7",
+      "skills": [
+        {
+          "src": "skills/brainstorming",
+          "dest": "brainstorming",
+          "category": "senior-swe"
+        },
+        {
+          "src": "skills/systematic-debugging",
+          "dest": "systematic-debugging",
+          "category": "senior-swe"
+        },
+        {
+          "src": "skills/test-driven-development",
+          "dest": "test-driven-development",
+          "category": "senior-swe"
+        },
+        {
+          "src": "skills/verification-before-completion",
+          "dest": "verification-before-completion",
+          "category": "senior-swe"
+        },
+        {
+          "src": "skills/using-git-worktrees",
+          "dest": "using-git-worktrees",
+          "category": "senior-swe"
+        },
+        {
+          "src": "skills/writing-plans",
+          "dest": "writing-plans",
+          "category": "senior-swe"
+        }
+      ]
+    },
+    {
+      "repo": "mattpocock/skills",
+      "branch": "main",
+      "license": "MIT",
+      "commit": "fe3b143d813e0d9f0b22531e4e4c5f239745d643",
+      "skills": [
+        {
+          "src": "skills/engineering/improve-codebase-architecture",
+          "dest": "improve-codebase-architecture",
+          "category": "senior-swe"
+        },
+        {
+          "src": "skills/engineering/domain-modeling",
+          "dest": "domain-modeling",
+          "category": "senior-swe"
+        },
+        {
+          "src": "skills/engineering/diagnosing-bugs",
+          "dest": "diagnosing-bugs",
+          "category": "senior-swe"
+        }
+      ]
+    },
+    {
+      "repo": "affaan-m/everything-claude-code",
+      "branch": "main",
+      "license": "MIT",
+      "commit": "4adeee6732a12d1540f49a4d50a38ce8c97f9a53",
+      "skills": [
+        {
+          "src": "skills/cpp-coding-standards",
+          "dest": "cpp-coding-standards",
+          "category": "programming"
+        },
+        {
+          "src": "skills/cpp-testing",
+          "dest": "cpp-testing",
+          "category": "programming"
+        },
+        {
+          "src": "skills/rust-patterns",
+          "dest": "rust-patterns",
+          "category": "programming"
+        },
+        {
+          "src": "skills/rust-testing",
+          "dest": "rust-testing",
+          "category": "programming"
+        },
+        {
+          "src": "skills/golang-patterns",
+          "dest": "golang-patterns",
+          "category": "programming"
+        },
+        {
+          "src": "skills/golang-testing",
+          "dest": "golang-testing",
+          "category": "programming"
+        },
+        {
+          "src": "skills/latency-critical-systems",
+          "dest": "latency-critical-systems",
+          "category": "programming"
+        },
+        {
+          "src": "skills/python-patterns",
+          "dest": "python-patterns",
+          "category": "programming"
+        },
+        {
+          "src": "skills/python-testing",
+          "dest": "python-testing",
+          "category": "programming"
+        },
+        {
+          "src": "skills/typescript-patterns",
+          "dest": "typescript-patterns",
+          "category": "programming"
+        },
+        {
+          "src": "skills/react-patterns",
+          "dest": "react-patterns",
+          "category": "programming"
+        },
+        {
+          "src": "skills/react-performance",
+          "dest": "react-performance",
+          "category": "programming"
+        },
+        {
+          "src": "skills/fastapi-patterns",
+          "dest": "fastapi-patterns",
+          "category": "programming"
+        },
+        {
+          "src": "skills/postgres-patterns",
+          "dest": "postgres-patterns",
+          "category": "programming"
+        },
+        {
+          "src": "skills/redis-patterns",
+          "dest": "redis-patterns",
+          "category": "programming"
+        },
+        {
+          "src": "skills/database-migrations",
+          "dest": "database-migrations",
+          "category": "programming"
+        },
+        {
+          "src": "skills/hexagonal-architecture",
+          "dest": "hexagonal-architecture",
+          "category": "programming"
+        },
+        {
+          "src": "skills/manim-video",
+          "dest": "manim-video",
+          "category": "video"
+        },
+        {
+          "src": "skills/remotion-video-creation",
+          "dest": "remotion-video-creation",
+          "category": "video"
+        },
+        {
+          "src": "skills/video-editing",
+          "dest": "video-editing",
+          "category": "video"
+        },
+        {
+          "src": "skills/security-review",
+          "dest": "security-review",
+          "category": "security-meta"
+        },
+        {
+          "src": "skills/web-perimeter-owasp-2025-audit",
+          "dest": "web-perimeter-owasp-2025-audit",
+          "category": "security-meta"
+        },
+        {
+          "src": "skills/e2e-testing",
+          "dest": "e2e-testing",
+          "category": "security-meta"
+        },
+        {
+          "src": "skills/terminal-ops",
+          "dest": "terminal-ops",
+          "category": "linux-devops"
+        },
+        {
+          "src": "skills/git-workflow",
+          "dest": "git-workflow",
+          "category": "linux-devops"
+        },
+        {
+          "src": "skills/kubernetes-patterns",
+          "dest": "kubernetes-patterns",
+          "category": "linux-devops"
+        },
+        {
+          "src": "skills/homelab-wireguard-vpn",
+          "dest": "linux-wireguard-vpn",
+          "category": "linux-devops"
+        }
+      ]
+    },
+    {
+      "repo": "chaterm/terminal-skills",
+      "branch": "main",
+      "license": "Apache-2.0",
+      "commit": "464c2954287ad0c0b9addb1ebfbb2150ddc0de24",
+      "skills": [
+        {
+          "src": "linux/system-admin",
+          "dest": "linux-system-admin",
+          "category": "linux-devops"
+        },
+        {
+          "src": "linux/process-management",
+          "dest": "linux-process-management",
+          "category": "linux-devops"
+        },
+        {
+          "src": "linux/network-tools",
+          "dest": "linux-network-tools",
+          "category": "linux-devops"
+        },
+        {
+          "src": "linux/user-permissions",
+          "dest": "linux-user-permissions",
+          "category": "linux-devops"
+        },
+        {
+          "src": "linux/file-operations",
+          "dest": "linux-file-operations",
+          "category": "linux-devops"
+        },
+        {
+          "src": "server/nginx",
+          "dest": "linux-nginx",
+          "category": "linux-devops"
+        }
+      ]
+    },
+    {
+      "repo": "arjunprabhulal/devops-skills",
+      "branch": "main",
+      "license": "MIT",
+      "commit": "0c89b7ed911082d77b0674759fc3a7ac3814c354",
+      "skills": [
+        {
+          "src": "skills/automation/scripting-automation",
+          "dest": "linux-scripting-automation",
+          "category": "linux-devops"
+        },
+        {
+          "src": "skills/automation/scheduled-jobs",
+          "dest": "linux-scheduled-jobs",
+          "category": "linux-devops"
+        },
+        {
+          "src": "skills/observability/log-management",
+          "dest": "linux-log-management",
+          "category": "linux-devops"
+        },
+        {
+          "src": "skills/performance/performance-tuning",
+          "dest": "linux-perf-tuning",
+          "category": "linux-devops"
+        },
+        {
+          "src": "skills/performance/profiling",
+          "dest": "linux-perf-profiling",
+          "category": "linux-devops"
+        },
+        {
+          "src": "skills/security/network-security",
+          "dest": "linux-network-security",
+          "category": "linux-devops"
+        },
+        {
+          "src": "skills/networking/network-troubleshooting",
+          "dest": "linux-network-troubleshooting",
+          "category": "linux-devops"
+        },
+        {
+          "src": "skills/kubernetes/kubernetes-operations",
+          "dest": "k8s-operations",
+          "category": "linux-devops"
+        },
+        {
+          "src": "skills/kubernetes/helm-charts",
+          "dest": "k8s-helm-charts",
+          "category": "linux-devops"
+        },
+        {
+          "src": "skills/iac/terraform-modules",
+          "dest": "devops-terraform-modules",
+          "category": "linux-devops"
+        },
+        {
+          "src": "skills/reliability/incident-response",
+          "dest": "sre-incident-response",
+          "category": "linux-devops"
+        }
+      ]
+    },
+    {
+      "repo": "docker/skills",
+      "branch": "main",
+      "license": "Apache-2.0",
+      "commit": "19943770ff36bcc38582d7df221e9c3679072705",
+      "skills": [
+        {
+          "src": "skills/docker-build-strategies",
+          "dest": "docker-build-strategies",
+          "category": "linux-devops"
+        },
+        {
+          "src": "skills/docker-compose-patterns",
+          "dest": "docker-compose-patterns",
+          "category": "linux-devops"
+        },
+        {
+          "src": "skills/docker-destructive-guardrails",
+          "dest": "docker-destructive-guardrails",
+          "category": "linux-devops"
+        },
+        {
+          "src": "skills/docker-project-foundations",
+          "dest": "docker-project-foundations",
+          "category": "linux-devops"
+        }
+      ]
+    },
+    {
+      "repo": "n0an/ffmpeg-skill",
+      "branch": "main",
+      "license": "MIT",
+      "commit": "452914a187c31964b42130ce4a0ba409ef64bd45",
+      "skills": [
+        {
+          "src": "ffmpeg",
+          "dest": "ffmpeg",
+          "category": "video"
+        }
+      ]
+    },
+    {
+      "repo": "fal-ai-community/skills",
+      "branch": "main",
+      "license": "MIT",
+      "commit": "ca79376d624d244e601f9182fa80b5bf66efec9c",
+      "skills": [
+        {
+          "src": "skills/fal-video-generation",
+          "dest": "fal-video-generation",
+          "category": "video"
+        },
+        {
+          "src": "skills/fal-video-production",
+          "dest": "fal-video-production",
+          "category": "video"
+        },
+        {
+          "src": "skills/cinematography",
+          "dest": "cinematography",
+          "category": "video"
+        },
+        {
+          "src": "skills/storyboard-to-short-film",
+          "dest": "storyboard-to-short-film",
+          "category": "video"
+        },
+        {
+          "src": "skills/fal-prompting",
+          "dest": "fal-prompting",
+          "category": "image-design"
+        },
+        {
+          "src": "skills/photo-editing",
+          "dest": "photo-editing",
+          "category": "image-design"
+        }
+      ]
+    },
+    {
+      "repo": "JimLiu/baoyu-skills",
+      "branch": "main",
+      "license": "MIT",
+      "commit": "bf1ff076e25f8da4a339eb1c8cf03361fea5ea4c",
+      "skills": [
+        {
+          "src": "skills/baoyu-image-gen",
+          "dest": "baoyu-image-gen",
+          "category": "image-design"
+        },
+        {
+          "src": "skills/baoyu-cover-image",
+          "dest": "baoyu-cover-image",
+          "category": "image-design"
+        },
+        {
+          "src": "skills/baoyu-article-illustrator",
+          "dest": "baoyu-article-illustrator",
+          "category": "image-design"
+        },
+        {
+          "src": "skills/baoyu-diagram",
+          "dest": "baoyu-diagram",
+          "category": "image-design"
+        },
+        {
+          "src": "skills/baoyu-infographic",
+          "dest": "baoyu-infographic",
+          "category": "image-design"
+        },
+        {
+          "src": "skills/baoyu-compress-image",
+          "dest": "baoyu-compress-image",
+          "category": "image-design"
+        }
+      ]
+    },
+    {
+      "repo": "anthropics/skills",
+      "branch": "main",
+      "license": "Apache-2.0",
+      "commit": "e4bb5d960d87126ff3b3a8af1a104b7db67560ba",
+      "skills": [
+        {
+          "src": "skills/frontend-design",
+          "dest": "frontend-design",
+          "category": "image-design"
+        },
+        {
+          "src": "skills/algorithmic-art",
+          "dest": "algorithmic-art",
+          "category": "image-design"
+        },
+        {
+          "src": "skills/canvas-design",
+          "dest": "canvas-design",
+          "category": "image-design"
+        },
+        {
+          "src": "skills/theme-factory",
+          "dest": "theme-factory",
+          "category": "image-design"
+        },
+        {
+          "src": "skills/slack-gif-creator",
+          "dest": "slack-gif-creator",
+          "category": "video"
+        },
+        {
+          "src": "skills/skill-creator",
+          "dest": "skill-creator",
+          "category": "security-meta"
+        },
+        {
+          "src": "skills/mcp-builder",
+          "dest": "mcp-builder",
+          "category": "security-meta"
+        },
+        {
+          "src": "skills/webapp-testing",
+          "dest": "webapp-testing",
+          "category": "security-meta"
+        }
+      ]
+    },
+    {
+      "repo": "google-gemini/gemini-skills",
+      "branch": "main",
+      "license": "Apache-2.0",
+      "commit": "c4d0c62c1240e08a90546186bf320600ab6a039a",
+      "skills": [
+        {
+          "src": "skills/gemini-api-dev",
+          "dest": "gemini-api-dev",
+          "category": "image-design"
+        },
+        {
+          "src": "skills/gemini-omni-flash-api",
+          "dest": "gemini-omni-flash-api",
+          "category": "video"
+        }
+      ]
+    }
+  ]
+}
