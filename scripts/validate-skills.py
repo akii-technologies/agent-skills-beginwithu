@@ -8,6 +8,7 @@ resolution, JS/TS/PS1/shell patterns, hidden Unicode, and SKILL.md advisories).
 
 from __future__ import annotations
 
+import argparse
 import ast
 import json
 import re
@@ -48,6 +49,11 @@ LICENSE_PATTERNS: dict[str, re.Pattern[str]] = {
         re.IGNORECASE | re.DOTALL,
     ),
 }
+
+COPYLEFT_LICENSE_RE = re.compile(
+    r"GNU\s+(?:AFFERO\s+|LESSER\s+)?GENERAL\s+PUBLIC\s+LICENSE|\bAGPL(?:v\d|\s*-?\s*\d)|\bGPLv[23]\b|Creative Commons Attribution-ShareAlike",
+    re.IGNORECASE,
+)
 
 # High-risk shell/general patterns to flag inside executable scripts
 SCRIPT_DANGER_PATTERNS = [
@@ -142,6 +148,8 @@ SECURITY_SCANNER_ALLOWLIST: dict[str, str] = {
 
 
 def verify_license_text(text: str, expected_license: str) -> bool:
+    if COPYLEFT_LICENSE_RE.search(text):
+        return False
     pat = LICENSE_PATTERNS.get(expected_license)
     if pat is None:
         return False
@@ -213,7 +221,7 @@ def check_relative_links(skill_dir: Path, skill_md: Path, text: str) -> list[str
         target = raw_target.split("#", 1)[0].split("?", 1)[0].strip()
         if not target or target.startswith("<") or "{" in target or " " in target:
             continue
-        if target.startswith("./") or target.startswith(
+        if target.startswith(("./", "../")) or target.startswith(
             ("references/", "scripts/", "assets/")
         ):
             resolved = (skill_md.parent / target).resolve()
@@ -429,7 +437,19 @@ def check_skill_md_security(dirname: str, text: str) -> tuple[list[str], list[st
     return (flags, advisories)
 
 
-def main() -> int:
+def main(argv: list[str] | None = None) -> int:
+    parser = argparse.ArgumentParser(
+        description="Validate all vendored and local agent skills."
+    )
+    parser.add_argument(
+        "--show-advisories",
+        "-v",
+        "--verbose",
+        action="store_true",
+        help="Print all advisory notices (e.g. SKILL.md curl|sh docs, dynamic imports, template syntax warnings)",
+    )
+    args = parser.parse_args(argv)
+
     if yaml is None:
         print(
             "ERROR: PyYAML is required for strict YAML frontmatter validation. "
@@ -686,6 +706,16 @@ def main() -> int:
             print(f"  [WARN]  {w}")
         if len(warnings) > 40:
             print(f"  ... (+{len(warnings) - 40} more warnings)")
+
+    if advisories:
+        if args.show_advisories:
+            print("\n=== ADVISORIES ===")
+            for a in advisories:
+                print(f"  [ADV]   {a}")
+        else:
+            print(
+                f"\nTip: run 'python3 scripts/validate-skills.py --show-advisories' to inspect all {len(advisories)} advisory notice(s)."
+            )
 
     return 1 if (errors or security_flags) else 0
 

@@ -44,6 +44,9 @@ jobs:
             python3 scripts/sync-skills.py --continue-on-error --failure-report /tmp/sync-failures.json
           fi
 
+      - name: Run script unit and CLI tests
+        run: python3 -m unittest discover -s tests -v
+
       - name: Validate synced skills
         run: python3 scripts/validate-skills.py
 
@@ -187,6 +190,7 @@ jobs:
         if: steps.changes.outputs.has_changes == 'true'
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          HAS_FAILURES: ${{ steps.changes.outputs.has_failures }}
         run: |
           BRANCH="chore/sync-upstream-skills"
           git config user.name "github-actions[bot]"
@@ -200,11 +204,31 @@ jobs:
           EXISTING_PR=$(gh pr list --head "$BRANCH" --state open --json number --jq '.[0].number // empty')
           if [[ -n "$EXISTING_PR" ]]; then
             gh pr edit "$EXISTING_PR" --body-file /tmp/pr-body.md
-            echo "Updated PR #$EXISTING_PR"
+            PR_NUM="$EXISTING_PR"
+            echo "Updated PR #$PR_NUM"
           else
-            gh pr create \
+            PR_URL=$(gh pr create \
               --base main \
               --head "$BRANCH" \
               --title "chore: sync upstream skills" \
-              --body-file /tmp/pr-body.md
+              --body-file /tmp/pr-body.md)
+            PR_NUM=$(basename "$PR_URL")
+            echo "Created PR #$PR_NUM"
+          fi
+
+          if [[ "$HAS_FAILURES" == "true" ]]; then
+            gh label create "sync-partial-failure" \
+              --color "d93f0b" \
+              --description "One or more upstream repos failed during automated sync" \
+              2>/dev/null || true
+            gh pr edit "$PR_NUM" --add-label "sync-partial-failure" || true
+            python3 - <<'PY'
+          import json
+          from pathlib import Path
+          for item in json.loads(Path("/tmp/sync-failures.json").read_text(encoding="utf-8")):
+              err = item.get("error", "").replace("\n", " ")[:200]
+              print(f"::warning title=Sync failed for {item['repo']}::{err}")
+          PY
+          else
+            gh pr edit "$PR_NUM" --remove-label "sync-partial-failure" 2>/dev/null || true
           fi

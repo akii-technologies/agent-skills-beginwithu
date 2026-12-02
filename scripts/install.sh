@@ -15,6 +15,7 @@ DRY_RUN=false
 FORCE=false
 LIST_SKILLS=false
 LIST_PRESETS=false
+LIST_CATEGORIES=false
 SHOW_STATUS=false
 PROMPT_ONLY=false
 SEARCH_QUERY=""
@@ -54,10 +55,10 @@ Management:
 Discovery & Inspection:
   --list-presets          Print available lean starter presets and exit
   --list-categories       Print available categories and exit
-  --list-skills           Print installable skill names (optionally filtered by --category)
+  --list-skills           Print installable skill names (optional filters: --category, --tier, --prompt-only)
   --search <query>        Search skills (optional filters: --tier, --category, --prompt-only)
-  --tier <tier>           Filter --search by tier: official, curated, community, local
-  --prompt-only           Filter --search to prompt-only skills (no executable scripts)
+  --tier <tier>           Filter --search / --list-skills by tier: official, curated, community, local
+  --prompt-only           Filter --search / --list-skills to prompt-only skills (no executable scripts)
   --info <name>           Inspect a skill's source, size, freshness, scripts, overlaps, and SKILL.md preview
 
 Options:
@@ -143,20 +144,8 @@ while [[ $# -gt 0 ]]; do
       shift
       ;;
     --list-categories)
-      python3 - "$MANIFEST" <<'PY'
-import json, sys
-m = json.load(open(sys.argv[1]))
-counts = {k: 0 for k in m["categories"]}
-for loc in m.get("local_skills", []):
-    if loc.get("has_skill_md", True):
-        counts[loc["category"]] = counts.get(loc["category"], 0) + 1
-for src in m.get("sources", []):
-    for entry in src["skills"]:
-        counts[entry["category"]] = counts.get(entry["category"], 0) + 1
-for k, v in m["categories"].items():
-    print(f"{k:20s} ({counts.get(k, 0):3d}) - {v}")
-PY
-      exit 0
+      LIST_CATEGORIES=true
+      shift
       ;;
     --list-skills)
       LIST_SKILLS=true
@@ -191,6 +180,40 @@ PY
       ;;
   esac
 done
+
+# Reject conflicting action flags before executing any action
+ACTION_MODES=()
+$LIST_PRESETS && ACTION_MODES+=("--list-presets")
+$LIST_CATEGORIES && ACTION_MODES+=("--list-categories")
+$LIST_SKILLS && ACTION_MODES+=("--list-skills")
+[[ -n "$SEARCH_QUERY" ]] && ACTION_MODES+=("--search")
+[[ -n "$INFO_SKILL" ]] && ACTION_MODES+=("--info")
+$SHOW_STATUS && ACTION_MODES+=("--status")
+[[ ${#UNINSTALL_SKILLS[@]} -gt 0 ]] && ACTION_MODES+=("--uninstall")
+if $INSTALL_ALL || [[ ${#SKILLS[@]} -gt 0 ]] || [[ ${#PRESETS[@]} -gt 0 ]]; then
+  ACTION_MODES+=("install (--skill/--preset/--all)")
+fi
+if [[ ${#ACTION_MODES[@]} -gt 1 ]]; then
+  echo "Error: conflicting actions specified: ${ACTION_MODES[*]}. Choose one action at a time." >&2
+  exit 1
+fi
+
+if $LIST_CATEGORIES; then
+  python3 - "$MANIFEST" <<'PY'
+import json, sys
+m = json.load(open(sys.argv[1]))
+counts = {k: 0 for k in m["categories"]}
+for loc in m.get("local_skills", []):
+    if loc.get("has_skill_md", True):
+        counts[loc["category"]] = counts.get(loc["category"], 0) + 1
+for src in m.get("sources", []):
+    for entry in src["skills"]:
+        counts[entry["category"]] = counts.get(entry["category"], 0) + 1
+for k, v in m["categories"].items():
+    print(f"{k:20s} ({counts.get(k, 0):3d}) - {v}")
+PY
+  exit 0
+fi
 
 if $LIST_PRESETS; then
   python3 - "$MANIFEST" <<'PY'
@@ -451,32 +474,66 @@ PY
 fi
 
 if $LIST_SKILLS; then
-  LIST_ARGS=("$MANIFEST")
+  LIST_ARGS=("$MANIFEST" "$SKILLS_ROOT" "$TIER_FILTER" "$PROMPT_ONLY")
   if [[ ${#CATEGORIES[@]} -gt 0 ]]; then
     LIST_ARGS+=("${CATEGORIES[@]}")
   fi
   python3 - "${LIST_ARGS[@]}" <<'PY'
 import json, sys
+from pathlib import Path
+
 manifest = json.load(open(sys.argv[1]))
-cats = set(sys.argv[2:])
+skills_root = Path(sys.argv[2])
+tier_filter = sys.argv[3].lower()
+prompt_only = sys.argv[4] == "true"
+cats = set(sys.argv[5:])
+
+valid_tiers = {"", "official", "curated", "community", "local"}
+if tier_filter not in valid_tiers:
+    print(f"ERROR: invalid tier '{tier_filter}'. Use official, curated, community, or local.", file=sys.stderr)
+    sys.exit(2)
+
 valid_cats = set(manifest["categories"].keys())
 invalid = cats - valid_cats
 if invalid:
     print(f"ERROR: invalid categories: {', '.join(sorted(invalid))}", file=sys.stderr)
     sys.exit(2)
 
+EXEC_EXTS = {".sh", ".bash", ".py", ".js", ".ts", ".mjs", ".cjs", ".ps1", ".rb", ".pl"}
+
+def has_scripts(sdir: Path) -> bool:
+    if not sdir.is_dir():
+        return False
+    for f in sdir.rglob("*"):
+        if not f.is_file():
+            continue
+        rel = f.relative_to(sdir).parts
+        if (rel and rel[0] == "scripts") or f.suffix.lower() in EXEC_EXTS:
+            return True
+    return False
+
 rows = []
 for loc in manifest.get("local_skills", []):
     if not loc.get("has_skill_md", True):
         continue
-    if not cats or loc["category"] in cats:
-        rows.append((loc["dest"], loc["category"], "local"))
+    if tier_filter and tier_filter != "local":
+        continue
+    if cats and loc["category"] not in cats:
+        continue
+    if prompt_only and has_scripts(skills_root / loc["dest"]):
+        continue
+    rows.append((loc["dest"], loc["category"], "local"))
 
 for src in manifest.get("sources", []):
     tier = src.get("source_type", "community")
+    if tier_filter and tier != tier_filter:
+        continue
     for entry in src["skills"]:
-        if not cats or entry["category"] in cats:
-            rows.append((entry["dest"], entry["category"], tier))
+        if cats and entry["category"] not in cats:
+            continue
+        if prompt_only and has_scripts(skills_root / entry["dest"]):
+            continue
+        rows.append((entry["dest"], entry["category"], tier))
 
 for name, cat, tier in sorted(set(rows)):
     print(f"{name:40s} [{tier:9s}] [{cat}]")
@@ -512,16 +569,20 @@ if not target_dir.is_dir():
     sys.exit(0)
 
 installed = []
+broken_links = []
 for p in sorted(target_dir.iterdir(), key=lambda x: x.name):
     if not (p.is_dir() or p.is_symlink()):
         continue
     if p.is_symlink():
+        is_dangling = not p.exists()
         try:
             resolved = p.resolve()
             resolved.relative_to(skills_root)
-            origin = "managed"
+            origin = "broken" if is_dangling else "managed"
         except Exception:
-            origin = "external"
+            origin = "broken-ext" if is_dangling else "external"
+        if is_dangling:
+            broken_links.append(p.name)
     else:
         origin = "local/copy"
     tier = catalog_tier.get(p.name, "custom")
@@ -530,6 +591,12 @@ for p in sorted(target_dir.iterdir(), key=lambda x: x.name):
 print(f"Installed skills in {target_dir}: {len(installed)} (safe threshold: <= {max_safe})")
 for name, origin, tier in installed:
     print(f"  {name:38s} [{origin:10s}] [{tier}]")
+
+if broken_links:
+    print(
+        f"[warn] Dangling/broken symlink(s): {', '.join(broken_links)}. Clean up with --uninstall <name>.",
+        file=sys.stderr,
+    )
 
 if len(installed) > max_safe:
     print(

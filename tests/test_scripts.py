@@ -124,8 +124,27 @@ class TestValidateSkillsSecurity(unittest.TestCase):
     def test_license_text_verification(self) -> None:
         self.assertTrue(VAL.verify_license_text("MIT License\nPermission is hereby granted, free of charge", "MIT"))
         self.assertTrue(VAL.verify_license_text("Apache License\nVersion 2.0, January 2004", "Apache-2.0"))
+        self.assertTrue(VAL.verify_license_text("Apache License 2.0\nSee root LICENSE.", "Apache-2.0"))
         self.assertFalse(VAL.verify_license_text("GNU AFFERO GENERAL PUBLIC LICENSE Version 3", "MIT"))
         self.assertFalse(VAL.verify_license_text("All rights reserved. Proprietary.", "Apache-2.0"))
+        # Reject mixed copyleft + permissive notices
+        self.assertFalse(
+            VAL.verify_license_text("MIT License and GNU General Public License v3", "MIT")
+        )
+        self.assertFalse(
+            SYNC.verify_license_text("Apache License 2.0 plus Creative Commons Attribution-ShareAlike 4.0", "Apache-2.0")
+        )
+
+    def test_relative_links_catches_parent_traversal(self) -> None:
+        with tempfile.TemporaryDirectory() as td:
+            sdir = Path(td) / "demo"
+            sdir.mkdir()
+            smd = sdir / "SKILL.md"
+            text = "See [missing](../nonexistent/SKILL.md) and [ok](https://example.com)."
+            smd.write_text(text, encoding="utf-8")
+            warns = VAL.check_relative_links(sdir, smd, text)
+            self.assertEqual(len(warns), 1)
+            self.assertIn("../nonexistent/SKILL.md", warns[0])
 
 
 class TestSyncSkillsHelpers(unittest.TestCase):
@@ -162,6 +181,21 @@ class TestSyncSkillsHelpers(unittest.TestCase):
         self.assertEqual(src["commit"], "9999999999999999")
         self.assertEqual(src["commit_date"], "2026-12-07")
         self.assertEqual(src["synced_at"], "2026-12-08")
+
+    def test_source_is_up_to_date_precheck(self) -> None:
+        with tempfile.TemporaryDirectory() as td:
+            sroot = Path(td)
+            (sroot / "demo-skill").mkdir()
+            (sroot / "demo-skill" / "SKILL.md").write_text("---\nname: demo-skill\n---\n", encoding="utf-8")
+            src = {
+                "repo": "org/repo",
+                "commit": "aaa111",
+                "skills": [{"src": "skills/demo-skill", "dest": "demo-skill", "category": "senior-swe"}],
+            }
+            self.assertTrue(SYNC.source_is_up_to_date(src, "aaa111", sroot))
+            self.assertFalse(SYNC.source_is_up_to_date(src, "bbb222", sroot))
+            (sroot / "demo-skill" / "SKILL.md").unlink()
+            self.assertFalse(SYNC.source_is_up_to_date(src, "aaa111", sroot))
 
 
 class TestInstallShCLI(unittest.TestCase):
@@ -269,6 +303,37 @@ class TestInstallShCLI(unittest.TestCase):
         res = self.run_install("--info", "hf-cli")
         self.assertEqual(res.returncode, 0, res.stderr)
         self.assertIn("curl/wget | sh", res.stdout)
+
+    def test_status_detects_dangling_symlink_and_uninstall_cleans_it(self) -> None:
+        with tempfile.TemporaryDirectory() as td:
+            tdir = Path(td)
+            dangling = tdir / "removed-skill"
+            dangling.symlink_to(ROOT / "skills" / "removed-skill-does-not-exist")
+
+            res = self.run_install("--dir", td, "--status")
+            self.assertEqual(res.returncode, 0, res.stderr)
+            self.assertIn("[broken", res.stdout)
+            self.assertIn("Dangling/broken symlink(s): removed-skill", res.stderr)
+
+            res = self.run_install("--dir", td, "--uninstall", "removed-skill")
+            self.assertEqual(res.returncode, 0, res.stderr)
+            self.assertFalse(dangling.is_symlink())
+
+    def test_list_skills_filters_and_conflicting_action_rejection(self) -> None:
+        res = self.run_install("--list-skills", "--tier", "local", "--prompt-only")
+        self.assertEqual(res.returncode, 0, res.stderr)
+        self.assertIn("humanizer", res.stdout)
+        self.assertNotIn("[community]", res.stdout)
+
+        # Conflicting actions must fail cleanly
+        for bad_args in (
+            ("--dir", "/tmp", "--status", "--preset", "core-swe"),
+            ("--dir", "/tmp", "--uninstall", "humanizer", "--skill", "web-perf"),
+            ("--search", "postgres", "--info", "humanizer"),
+        ):
+            res = self.run_install(*bad_args)
+            self.assertNotEqual(res.returncode, 0, f"Expected conflict error for {bad_args}")
+            self.assertIn("conflicting actions", res.stderr.lower())
 
 
 if __name__ == "__main__":

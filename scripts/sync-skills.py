@@ -47,6 +47,11 @@ LICENSE_PATTERNS: dict[str, re.Pattern[str]] = {
     ),
 }
 
+COPYLEFT_LICENSE_RE = re.compile(
+    r"GNU\s+(?:AFFERO\s+|LESSER\s+)?GENERAL\s+PUBLIC\s+LICENSE|\bAGPL(?:v\d|\s*-?\s*\d)|\bGPLv[23]\b|Creative Commons Attribution-ShareAlike",
+    re.IGNORECASE,
+)
+
 IGNORE_PATTERNS = shutil.ignore_patterns(
     ".git",
     ".gitignore",
@@ -76,10 +81,31 @@ def run(cmd: list[str], cwd: Path | None = None) -> str:
 
 
 def verify_license_text(text: str, expected_license: str) -> bool:
+    if COPYLEFT_LICENSE_RE.search(text):
+        return False
     pat = LICENSE_PATTERNS.get(expected_license)
     if pat is None:
         return False
     return bool(pat.search(text))
+
+
+def get_remote_head_sha(repo: str, branch: str) -> str:
+    url = f"https://github.com/{repo}.git"
+    out = run(["git", "ls-remote", url, f"refs/heads/{branch}"])
+    if not out:
+        return ""
+    return out.splitlines()[0].split()[0].strip()
+
+
+def source_is_up_to_date(source: dict, remote_sha: str, skills_dir: Path) -> bool:
+    pinned = source.get("commit", "")
+    if not remote_sha or not pinned or remote_sha != pinned:
+        return False
+    for entry in source.get("skills", []):
+        dest_md = skills_dir / entry["dest"].strip("/") / "SKILL.md"
+        if not dest_md.is_file():
+            return False
+    return True
 
 
 def count_skill_scripts(skill_dir: Path) -> int:
@@ -227,12 +253,20 @@ def find_skill_license(skill_dir: Path) -> Path | None:
     return None
 
 
-def sync_source(source: dict, local_names: set[str]) -> tuple[str, str]:
+def sync_source(
+    source: dict, local_names: set[str], force_sync: bool = False
+) -> tuple[str, str]:
     repo = source["repo"]
     branch = source.get("branch", "main")
     expected_license = source.get("license", "")
     skills = source["skills"]
     url = f"https://github.com/{repo}.git"
+
+    if not force_sync:
+        remote_sha = get_remote_head_sha(repo, branch)
+        if source_is_up_to_date(source, remote_sha, SKILLS_DIR):
+            print(f"[skip] {repo} ({branch}) already up to date @ {remote_sha[:10]}")
+            return (remote_sha, source.get("commit_date", ""))
 
     with tempfile.TemporaryDirectory(prefix="skill-sync-") as tmp:
         tmp_path = Path(tmp) / "repo"
@@ -793,6 +827,11 @@ def main() -> int:
         "--failure-report",
         help="Optional JSON path to record failed upstream repositories",
     )
+    parser.add_argument(
+        "--force-sync",
+        action="store_true",
+        help="Re-clone and copy upstream skills even when remote HEAD matches pinned commit",
+    )
     args = parser.parse_args()
 
     original_text = MANIFEST_PATH.read_text(encoding="utf-8")
@@ -823,7 +862,9 @@ def main() -> int:
             if filter_repos and repo not in filter_repos:
                 continue
             try:
-                sha, commit_date = sync_source(src, local_names)
+                sha, commit_date = sync_source(
+                    src, local_names, force_sync=args.force_sync
+                )
                 if apply_sync_result(src, sha, commit_date, today_utc):
                     manifest_changed = True
                 succeeded += 1
