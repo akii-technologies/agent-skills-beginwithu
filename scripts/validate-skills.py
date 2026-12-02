@@ -208,8 +208,12 @@ def strip_fenced_code(md_text: str) -> str:
     return re.sub(r"```.*?```", "", md_text, flags=re.DOTALL)
 
 
-def check_relative_links(skill_dir: Path, skill_md: Path, text: str) -> list[str]:
+def check_relative_links(
+    skill_dir: Path, skill_md: Path, text: str
+) -> tuple[list[str], list[str]]:
+    """Return (internal_warnings, cross_folder_advisories) for broken local links."""
     warnings: list[str] = []
+    advisories: list[str] = []
     cleaned = strip_fenced_code(text)
     cleaned = re.sub(r"`[^`]+`", "", cleaned)
     for m in re.finditer(r"\[[^\]]+\]\(([^)]+)\)", cleaned):
@@ -221,13 +225,19 @@ def check_relative_links(skill_dir: Path, skill_md: Path, text: str) -> list[str
         target = raw_target.split("#", 1)[0].split("?", 1)[0].strip()
         if not target or target.startswith("<") or "{" in target or " " in target:
             continue
-        if target.startswith(("./", "../")) or target.startswith(
+        if target.startswith("./") or target.startswith(
             ("references/", "scripts/", "assets/")
         ):
             resolved = (skill_md.parent / target).resolve()
             if not resolved.exists():
                 warnings.append(f"Broken relative link in SKILL.md: {raw_target}")
-    return warnings
+        elif target.startswith("../"):
+            resolved = (skill_md.parent / target).resolve()
+            if not resolved.exists():
+                advisories.append(
+                    f"Broken cross-folder upstream link in SKILL.md: {raw_target}"
+                )
+    return (warnings, advisories)
 
 
 def check_python_ast(content: str, rel_key: str) -> tuple[list[str], list[str]]:
@@ -606,9 +616,12 @@ def main(argv: list[str] | None = None) -> int:
                             f"{dirname}: LICENSE file text does not match declared '{exp_lic}' license in manifest.json"
                         )
 
-        # Relative link check
-        for w in check_relative_links(sdir, skill_md, text):
+        # Relative link check (internal -> warnings, cross-folder ../ -> advisories)
+        link_warns, link_advs = check_relative_links(sdir, skill_md, text)
+        for w in link_warns:
             warnings.append(f"{dirname}: {w}")
+        for a in link_advs:
+            advisories.append(f"{dirname}: {a}")
 
         # SKILL.md security checks
         md_flags, md_adv = check_skill_md_security(dirname, text)

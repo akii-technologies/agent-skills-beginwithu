@@ -140,11 +140,16 @@ class TestValidateSkillsSecurity(unittest.TestCase):
             sdir = Path(td) / "demo"
             sdir.mkdir()
             smd = sdir / "SKILL.md"
-            text = "See [missing](../nonexistent/SKILL.md) and [ok](https://example.com)."
+            text = (
+                "See [local](./missing.md), [parent](../nonexistent/SKILL.md), "
+                "and [ok](https://example.com)."
+            )
             smd.write_text(text, encoding="utf-8")
-            warns = VAL.check_relative_links(sdir, smd, text)
+            warns, advs = VAL.check_relative_links(sdir, smd, text)
             self.assertEqual(len(warns), 1)
-            self.assertIn("../nonexistent/SKILL.md", warns[0])
+            self.assertIn("./missing.md", warns[0])
+            self.assertEqual(len(advs), 1)
+            self.assertIn("../nonexistent/SKILL.md", advs[0])
 
 
 class TestSyncSkillsHelpers(unittest.TestCase):
