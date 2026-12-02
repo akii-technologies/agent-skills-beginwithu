@@ -585,26 +585,27 @@ def check_python_ast(content: str, rel_key: str) -> tuple[list[str], list[str]]:
                 return isinstance(kw.value, ast.Constant) and kw.value.value is True
         return False
 
-    def _dynamic_import_mod(expr: ast.AST) -> str | None:
+    def _dynamic_import_info(expr: ast.AST) -> tuple[str, str] | None:
         if not isinstance(expr, ast.Call):
             return None
-        is_imp = False
-        if isinstance(expr.func, ast.Name) and (
-            expr.func.id == "__import__" or expr.func.id in importlib_direct
-        ):
-            is_imp = True
+        caller = ""
+        if isinstance(expr.func, ast.Name):
+            if expr.func.id == "__import__":
+                caller = "__import__"
+            elif expr.func.id in importlib_direct:
+                caller = "importlib.import_module"
         elif (
             isinstance(expr.func, ast.Attribute)
             and isinstance(expr.func.value, ast.Name)
             and expr.func.value.id in importlib_aliases
             and expr.func.attr == "import_module"
         ):
-            is_imp = True
-        if is_imp and expr.args:
+            caller = "importlib.import_module"
+        if caller and expr.args:
             arg0 = expr.args[0]
             if isinstance(arg0, ast.Constant) and isinstance(arg0.value, str):
-                return arg0.value.split(".")[0]
-            return "<dynamic>"
+                return (caller, arg0.value.split(".")[0])
+            return (caller, "<dynamic>")
         return None
 
     def _indirect_shell_argv(call_node: ast.Call) -> str | None:
@@ -651,17 +652,27 @@ def check_python_ast(content: str, rel_key: str) -> tuple[list[str], list[str]]:
         )
         if isinstance(target_node, ast.Name):
             return target_node.id in sensitive_names
-        dyn_mod = _dynamic_import_mod(target_node)
-        if dyn_mod is not None:
+        dyn_info = _dynamic_import_info(target_node)
+        if dyn_info is not None:
+            dyn_caller, dyn_mod = dyn_info
             if dyn_mod in sensitive_import_mods:
                 return True
-            if (
-                dyn_mod == "<dynamic>"
-                and isinstance(target_node, ast.Call)
-                and isinstance(target_node.func, ast.Name)
-                and target_node.func.id == "__import__"
-            ):
+            if dyn_mod == "<dynamic>" and dyn_caller == "__import__":
                 return True
+        return False
+
+    def _is_sensitive_subscript_target(target_node: ast.AST) -> bool:
+        if isinstance(target_node, ast.Name) and target_node.id == "__builtins__":
+            return True
+        if isinstance(target_node, ast.Attribute) and target_node.attr == "__dict__":
+            return _is_sensitive_getattr_target(target_node.value)
+        if (
+            isinstance(target_node, ast.Call)
+            and isinstance(target_node.func, ast.Name)
+            and target_node.func.id == "vars"
+            and target_node.args
+        ):
+            return _is_sensitive_getattr_target(target_node.args[0])
         return False
 
     def _yaml_load_has_safe_loader(call_node: ast.Call) -> bool:
@@ -756,13 +767,15 @@ def check_python_ast(content: str, rel_key: str) -> tuple[list[str], list[str]]:
         elif isinstance(fn, ast.Attribute):
             attr = fn.attr
             base = fn.value.id if isinstance(fn.value, ast.Name) else ""
-            dyn_mod = _dynamic_import_mod(fn.value) if not base else None
-            if dyn_mod is not None and (
-                dyn_mod == "<dynamic>" or dyn_mod in sensitive_import_mods
-            ):
-                if attr in dangerous_getattr_attrs or (dyn_mod == "shelve" and attr == "open"):
+            dyn_info = _dynamic_import_info(fn.value) if not base else None
+            if dyn_info is not None:
+                dyn_caller, dyn_mod = dyn_info
+                if (dyn_mod == "<dynamic>" or dyn_mod in sensitive_import_mods) and (
+                    attr in dangerous_getattr_attrs
+                    or (dyn_mod == "shelve" and attr == "open")
+                ):
                     flags.append(
-                        f"{rel_key}:{node.lineno}: Dynamic import call __import__('{dyn_mod}').{attr}()"
+                        f"{rel_key}:{node.lineno}: Dynamic import call {dyn_caller}('{dyn_mod}').{attr}()"
                     )
             elif (base in os_aliases or base == "os") and attr in os_danger_funcs:
                 flags.append(f"{rel_key}:{node.lineno}: Python os.{attr}() call")
@@ -815,6 +828,20 @@ def check_python_ast(content: str, rel_key: str) -> tuple[list[str], list[str]]:
             elif base in importlib_aliases and attr == "import_module":
                 advisories.append(
                     f"{rel_key}:{node.lineno}: Dynamic Python importlib.import_module() call"
+                )
+        elif isinstance(fn, ast.Subscript) and _is_sensitive_subscript_target(fn.value):
+            key_node = fn.slice
+            if (
+                isinstance(key_node, ast.Constant)
+                and isinstance(key_node.value, str)
+                and key_node.value in dangerous_getattr_attrs
+            ):
+                flags.append(
+                    f"{rel_key}:{node.lineno}: Dynamic subscript lookup ['{key_node.value}']() on sensitive namespace"
+                )
+            elif not isinstance(key_node, ast.Constant):
+                flags.append(
+                    f"{rel_key}:{node.lineno}: Dynamic non-constant subscript call on sensitive namespace"
                 )
     return (flags, advisories)
 

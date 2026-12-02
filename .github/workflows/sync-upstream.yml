@@ -73,8 +73,8 @@ jobs:
                   )
                   sys.exit(2)
               tiers = [resolved]
-          elif event == "workflow_dispatch" and in_tier and in_tier != "all":
-              tiers = [in_tier]
+          elif event == "workflow_dispatch":
+              tiers = [in_tier or "all"]
           elif event == "schedule":
               cron_map = {
                   "0 3 * * 1": ["official"],
@@ -84,7 +84,7 @@ jobs:
               }
               tiers = cron_map.get(cron, ["official"])
           else:
-              tiers = ["official", "curated", "community"]
+              tiers = ["all"]
 
           with open(os.environ["GITHUB_OUTPUT"], "a", encoding="utf-8") as fh:
               fh.write(f"tiers={json.dumps(tiers)}\n")
@@ -121,6 +121,8 @@ jobs:
         run: |
           if [[ -n "$TARGET_REPO" ]]; then
             python3 scripts/sync-skills.py --repo "$TARGET_REPO" --continue-on-error --failure-report /tmp/sync-failures.json
+          elif [[ "$TARGET_TIER" == "all" ]]; then
+            python3 scripts/sync-skills.py --continue-on-error --failure-report /tmp/sync-failures.json
           else
             python3 scripts/sync-skills.py --tier "$TARGET_TIER" --continue-on-error --failure-report /tmp/sync-failures.json
           fi

@@ -87,9 +87,21 @@ class TestValidateSkillsSecurity(unittest.TestCase):
             "import subprocess\nsubprocess.getoutput('id')\n",
             "__import__('os').system('id')\n",
             "import os\ngetattr(os, 'sys' + 'tem')('id')\n",
+            "__builtins__['eval']('1+1')\n",
+            "import os\nvars(os)['system']('id')\n",
+            "import os\nos.__dict__['sys' + 'tem']('id')\n",
         ):
             flags, _ = VAL.check_python_ast(snippet, "x/scripts/a.py")
             self.assertTrue(flags, f"Expected security flag for:\n{snippet}")
+
+        imp_flags, _ = VAL.check_python_ast(
+            "import importlib\nimportlib.import_module('os').system('id')\n",
+            "x/scripts/a.py",
+        )
+        self.assertTrue(
+            any("importlib.import_module('os').system()" in f for f in imp_flags),
+            imp_flags,
+        )
 
         # Safe torch.load(weights_only=True) and numpy.load(allow_pickle=False) pass
         for safe_snippet in (
