@@ -12,6 +12,7 @@ from __future__ import annotations
 import argparse
 import datetime as dt
 import json
+import os
 import re
 import shutil
 import subprocess
@@ -219,19 +220,86 @@ def source_is_up_to_date(source: dict, remote_sha: str, skills_dir: Path) -> boo
     return True
 
 
+def has_shebang(fpath: Path) -> bool:
+    try:
+        with fpath.open("rb") as fh:
+            return fh.read(2) == b"#!"
+    except OSError:
+        return False
+
+
 def count_skill_scripts(skill_dir: Path) -> int:
     if not skill_dir.is_dir():
         return 0
     count = 0
     for fpath in skill_dir.rglob("*"):
-        if not fpath.is_file():
+        if not fpath.is_file() or fpath.is_symlink():
             continue
         rel_parts = fpath.relative_to(skill_dir).parts
-        if (rel_parts and rel_parts[0] == "scripts") or (
-            fpath.suffix.lower() in EXECUTABLE_EXTS
+        if (
+            (rel_parts and rel_parts[0] == "scripts")
+            or (fpath.suffix.lower() in EXECUTABLE_EXTS)
+            or has_shebang(fpath)
+            or os.access(fpath, os.X_OK)
         ):
             count += 1
     return count
+
+
+def check_no_symlinks(src_dir: Path, label: str = "") -> None:
+    """Reject any symlink inside an upstream skill directory before copying."""
+    root_resolved = src_dir.resolve()
+    for p in src_dir.rglob("*"):
+        if p.is_symlink():
+            rel = p.relative_to(src_dir).as_posix()
+            raise RuntimeError(
+                f"Refusing to sync symlink '{rel}' inside {label or src_dir}"
+            )
+        try:
+            p.resolve().relative_to(root_resolved)
+        except ValueError as exc:
+            rel = p.relative_to(src_dir).as_posix()
+            raise RuntimeError(
+                f"Path '{rel}' escapes upstream skill root in {label or src_dir}"
+            ) from exc
+
+
+def replace_skill_dir_atomically(
+    src_dir: Path,
+    dest_dir: Path,
+    dest_name: str,
+    root_license: Path | None = None,
+) -> None:
+    """Stage copy + license + frontmatter normalization in a sibling temp dir, then swap safely."""
+    parent = dest_dir.parent
+    parent.mkdir(parents=True, exist_ok=True)
+    tmp_dir = parent / f".sync-tmp-{dest_name}"
+    bak_dir = parent / f".sync-bak-{dest_name}"
+    if tmp_dir.exists():
+        shutil.rmtree(tmp_dir)
+    if bak_dir.exists():
+        shutil.rmtree(bak_dir)
+
+    try:
+        shutil.copytree(src_dir, tmp_dir, ignore=IGNORE_PATTERNS)
+        if find_skill_license(tmp_dir) is None and root_license is not None:
+            shutil.copy2(root_license, tmp_dir / "LICENSE")
+        normalize_frontmatter_name(tmp_dir / "SKILL.md", dest_name)
+
+        had_existing = dest_dir.exists()
+        if had_existing:
+            dest_dir.rename(bak_dir)
+        try:
+            tmp_dir.rename(dest_dir)
+        except Exception:
+            if had_existing and bak_dir.exists() and not dest_dir.exists():
+                bak_dir.rename(dest_dir)
+            raise
+        if bak_dir.exists():
+            shutil.rmtree(bak_dir)
+    finally:
+        if tmp_dir.exists():
+            shutil.rmtree(tmp_dir)
 
 
 def skill_md_stats(skill_md: Path) -> tuple[int, int]:
@@ -444,6 +512,7 @@ def sync_source(
                 raise RuntimeError(
                     f"Missing SKILL.md inside '{src_rel}' in {repo}@{commit_sha[:10]}"
                 )
+            check_no_symlinks(src_dir, label=f"{repo}:{src_rel}")
             skill_lic = find_skill_license(src_dir)
             if skill_lic is not None:
                 slic_text = skill_lic.read_text(encoding="utf-8", errors="replace")
@@ -464,14 +533,7 @@ def sync_source(
 
         for src_dir, dest_name in staged_entries:
             dest_dir = SKILLS_DIR / dest_name
-            if dest_dir.exists():
-                shutil.rmtree(dest_dir)
-            shutil.copytree(src_dir, dest_dir, ignore=IGNORE_PATTERNS)
-
-            if find_skill_license(dest_dir) is None and root_license is not None:
-                shutil.copy2(root_license, dest_dir / "LICENSE")
-
-            normalize_frontmatter_name(dest_dir / "SKILL.md", dest_name)
+            replace_skill_dir_atomically(src_dir, dest_dir, dest_name, root_license)
 
         print(f"       -> synced {len(skills)} skills @ {commit_sha[:10]} ({commit_date})")
         return (commit_sha, commit_date)
@@ -771,7 +833,7 @@ def generate_docs(manifest: dict) -> None:
         "",
         "## Security checks and manual review",
         "",
-        "`scripts/validate-skills.py` runs static checks on every commit and sync PR: strict PyYAML frontmatter parsing, recursive `LICENSE` and package-metadata checks against `manifest.json`, local link checks, and a 5 MiB file size cap. For security, it inspects Python AST (aliased `eval`/`exec`/`os.system`/`os.popen`/`builtins`, `getattr`, non-False `subprocess` `shell=`, indirect `sh -c` calls, unsafe `pickle`/`yaml.load`, and `SyntaxError` under `scripts/`), JS/TS/PowerShell/shell patterns, plus hidden Unicode and prompt-injection checks across `SKILL.md`, scripts, and supporting markdown files.",
+        "`scripts/validate-skills.py` runs static checks on every commit and sync PR: strict PyYAML frontmatter parsing, recursive `LICENSE` and package-metadata checks against `manifest.json`, symlink rejection, local link checks, and a 5 MiB file size cap. For security, it detects executable scripts by folder, extension, shebang, or `+x` bit, inspects Python AST (dynamic `eval`/`exec`, `getattr`, `os.system`/`popen`/`exec*`/`spawn*`, `pty.spawn`, `asyncio.create_subprocess_shell`, unsafe `subprocess` calls, unsafe deserialization via `pickle`/`marshal`/`joblib`/`dill`/`shelve`/`torch.load`/`numpy.load`/`yaml.load`, and `SyntaxError` under `scripts/`), checks JS/TS/PowerShell/Ruby/Perl/shell patterns, and scans `SKILL.md`, scripts, markdown, and text data files for hidden Unicode and prompt-injection strings.",
         "",
         "Static checks catch common risky patterns, though they cannot guarantee a skill is safe. Read `SKILL.md` and any bundled `scripts/` before enabling a skill from an unfamiliar source, or run `./scripts/install.sh --info <name>` to inspect size, freshness, scripts, and remote install commands first.",
         "",
@@ -826,7 +888,7 @@ def generate_docs(manifest: dict) -> None:
         "python3 -m unittest discover -s tests -v",
         "```",
         "",
-        "The workflow in [`.github/workflows/sync-upstream.yml`](./.github/workflows/sync-upstream.yml) opens separate pull requests per tier (`official` twice weekly on Monday and Thursday; `curated` and `community` weekly on Monday, plus manual dispatch). Each PR includes upstream compare links, `has-script-changes` or `prompt-only-sync` labels, per-script diff stats, and any repositories that failed to sync.",
+        "The workflow in [`.github/workflows/sync-upstream.yml`](./.github/workflows/sync-upstream.yml) runs on a staggered per-tier schedule (`official` on Monday and Thursday, `curated` on Tuesday, `community` on Wednesday, plus manual dispatch) to open separate pull requests without parallel merge conflicts. Each PR includes upstream compare links, `has-script-changes` or `prompt-only-sync` labels, per-script diff stats, and any repositories that failed to sync.",
         "",
         "## Contributing",
         "",
@@ -917,7 +979,7 @@ def apply_sync_result(src: dict, new_sha: str, commit_date: str, today_utc: str)
     return changed
 
 
-def main() -> int:
+def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(
         description="Sync curated skills from manifest.json"
     )
@@ -956,11 +1018,21 @@ def main() -> int:
         action="store_true",
         help="Re-clone and copy upstream skills even when remote HEAD matches pinned commit",
     )
-    args = parser.parse_args()
+    args = parser.parse_args(argv)
 
     original_text = MANIFEST_PATH.read_text(encoding="utf-8")
     manifest = json.loads(original_text)
     local_names = {x["dest"] for x in manifest.get("local_skills", [])}
+
+    known_repos = {src["repo"] for src in manifest.get("sources", [])}
+    if args.repo:
+        unknown_repos = [r for r in args.repo if r not in known_repos]
+        if unknown_repos:
+            print(
+                f"ERROR: unknown upstream repo(s) not listed in manifest.json: {', '.join(unknown_repos)}",
+                file=sys.stderr,
+            )
+            return 2
 
     seen: set[str] = set(local_names)
     for src in manifest.get("sources", []):

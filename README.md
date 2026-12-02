@@ -108,7 +108,7 @@ Vendored skills in this repository update through scheduled per-tier sync pull r
 
 ## Security checks and manual review
 
-`scripts/validate-skills.py` runs static checks on every commit and sync PR: strict PyYAML frontmatter parsing, recursive `LICENSE` and package-metadata checks against `manifest.json`, local link checks, and a 5 MiB file size cap. For security, it inspects Python AST (aliased `eval`/`exec`/`os.system`/`os.popen`/`builtins`, `getattr`, non-False `subprocess` `shell=`, indirect `sh -c` calls, unsafe `pickle`/`yaml.load`, and `SyntaxError` under `scripts/`), JS/TS/PowerShell/shell patterns, plus hidden Unicode and prompt-injection checks across `SKILL.md`, scripts, and supporting markdown files.
+`scripts/validate-skills.py` runs static checks on every commit and sync PR: strict PyYAML frontmatter parsing, recursive `LICENSE` and package-metadata checks against `manifest.json`, symlink rejection, local link checks, and a 5 MiB file size cap. For security, it detects executable scripts by folder, extension, shebang, or `+x` bit, inspects Python AST (dynamic `eval`/`exec`, `getattr`, `os.system`/`popen`/`exec*`/`spawn*`, `pty.spawn`, `asyncio.create_subprocess_shell`, unsafe `subprocess` calls, unsafe deserialization via `pickle`/`marshal`/`joblib`/`dill`/`shelve`/`torch.load`/`numpy.load`/`yaml.load`, and `SyntaxError` under `scripts/`), checks JS/TS/PowerShell/Ruby/Perl/shell patterns, and scans `SKILL.md`, scripts, markdown, and text data files for hidden Unicode and prompt-injection strings.
 
 Static checks catch common risky patterns, though they cannot guarantee a skill is safe. Read `SKILL.md` and any bundled `scripts/` before enabling a skill from an unfamiliar source, or run `./scripts/install.sh --info <name>` to inspect size, freshness, scripts, and remote install commands first.
 
@@ -160,7 +160,7 @@ python3 scripts/validate-skills.py
 python3 -m unittest discover -s tests -v
 ```
 
-The workflow in [`.github/workflows/sync-upstream.yml`](./.github/workflows/sync-upstream.yml) opens separate pull requests per tier (`official` twice weekly on Monday and Thursday; `curated` and `community` weekly on Monday, plus manual dispatch). Each PR includes upstream compare links, `has-script-changes` or `prompt-only-sync` labels, per-script diff stats, and any repositories that failed to sync.
+The workflow in [`.github/workflows/sync-upstream.yml`](./.github/workflows/sync-upstream.yml) runs on a staggered per-tier schedule (`official` on Monday and Thursday, `curated` on Tuesday, `community` on Wednesday, plus manual dispatch) to open separate pull requests without parallel merge conflicts. Each PR includes upstream compare links, `has-script-changes` or `prompt-only-sync` labels, per-script diff stats, and any repositories that failed to sync.
 
 ## Contributing
 

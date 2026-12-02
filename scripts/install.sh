@@ -197,6 +197,12 @@ if [[ ${#ACTION_MODES[@]} -gt 1 ]]; then
   echo "Error: conflicting actions specified: ${ACTION_MODES[*]}. Choose one action at a time." >&2
   exit 1
 fi
+if [[ ${#CATEGORIES[@]} -gt 0 ]]; then
+  if $LIST_PRESETS || $LIST_CATEGORIES || [[ -n "$INFO_SKILL" ]] || $SHOW_STATUS || [[ ${#UNINSTALL_SKILLS[@]} -gt 0 ]]; then
+    echo "Error: conflicting actions specified: --category cannot be combined with ${ACTION_MODES[*]}. Use --category only for install, --search, or --list-skills." >&2
+    exit 1
+  fi
+fi
 
 if $LIST_CATEGORIES; then
   python3 - "$MANIFEST" <<'PY'
@@ -234,7 +240,7 @@ if [[ -n "$SEARCH_QUERY" ]]; then
     SEARCH_ARGS+=("${CATEGORIES[@]}")
   fi
   python3 - "${SEARCH_ARGS[@]}" <<'PY'
-import json, re, sys
+import json, os, re, sys
 from pathlib import Path
 
 manifest = json.load(open(sys.argv[1]))
@@ -258,15 +264,26 @@ if invalid_cats:
 
 EXEC_EXTS = {".sh", ".bash", ".py", ".js", ".ts", ".mjs", ".cjs", ".ps1", ".rb", ".pl"}
 
+def is_exec_file(sdir: Path, f: Path) -> bool:
+    rel = f.relative_to(sdir).parts
+    if (rel and rel[0] == "scripts") or f.suffix.lower() in EXEC_EXTS:
+        return True
+    try:
+        with f.open("rb") as fh:
+            if fh.read(2) == b"#!":
+                return True
+    except OSError:
+        pass
+    return os.access(f, os.X_OK)
+
 def count_scripts(sdir: Path) -> int:
     if not sdir.is_dir():
         return 0
     c = 0
     for f in sdir.rglob("*"):
-        if not f.is_file():
+        if not f.is_file() or f.is_symlink():
             continue
-        rel = f.relative_to(sdir).parts
-        if (rel and rel[0] == "scripts") or f.suffix.lower() in EXEC_EXTS:
+        if is_exec_file(sdir, f):
             c += 1
     return c
 
@@ -277,23 +294,45 @@ def read_desc(skill_md: Path) -> str:
     m = re.match(r"^---\s*\n(.*?)\n---", txt, re.DOTALL)
     if not m:
         return ""
-    dm = re.search(r"(?m)^description:\s*(.+)$", m.group(1))
-    if not dm:
-        return ""
-    val = dm.group(1).strip().strip('"').strip("'")
-    if val in ("|", ">", "|-", ">-", "|+", ">+"):
-        lines = m.group(1).splitlines()
-        for i, line in enumerate(lines):
-            if line.startswith("description:"):
-                block = []
+    lines = m.group(1).splitlines()
+    desc = ""
+    for i, line in enumerate(lines):
+        dm = re.match(r"^description:\s*(.*)$", line)
+        if not dm:
+            continue
+        val = dm.group(1).strip()
+        if val in ("|", ">", "|-", ">-", "|+", ">+"):
+            block = []
+            for nxt in lines[i + 1 :]:
+                if re.match(r"^[ \t]+", nxt):
+                    block.append(nxt.strip())
+                elif nxt.strip() == "":
+                    block.append("")
+                else:
+                    break
+            desc = " ".join(x for x in block if x)
+        elif val:
+            desc = val.strip('"').strip("'")
+            if (val.startswith('"') and not val.endswith('"')) or (
+                val.startswith("'") and not val.endswith("'")
+            ):
+                block = [val]
                 for nxt in lines[i + 1 :]:
                     if re.match(r"^[ \t]+", nxt):
                         block.append(nxt.strip())
                     else:
                         break
-                val = " ".join(block).strip()
-                break
-    return re.sub(r"\s+", " ", val).strip()
+                desc = " ".join(block).strip('"').strip("'")
+        else:
+            block = []
+            for nxt in lines[i + 1 :]:
+                if re.match(r"^[ \t]+", nxt):
+                    block.append(nxt.strip())
+                else:
+                    break
+            desc = " ".join(block).strip('"').strip("'")
+        break
+    return re.sub(r"\s+", " ", desc).strip()
 
 items = []
 for loc in manifest.get("local_skills", []):
@@ -359,7 +398,7 @@ fi
 
 if [[ -n "$INFO_SKILL" ]]; then
   python3 - "$MANIFEST" "$SKILLS_ROOT" "$INFO_SKILL" <<'PY'
-import datetime as dt, json, re, sys
+import datetime as dt, json, os, re, sys
 from pathlib import Path
 
 manifest = json.load(open(sys.argv[1]))
@@ -413,10 +452,19 @@ sdir = skills_root / target
 scripts = []
 if sdir.is_dir():
     for f in sorted(sdir.rglob("*")):
-        if not f.is_file():
+        if not f.is_file() or f.is_symlink():
             continue
         rel = f.relative_to(sdir)
-        if (rel.parts and rel.parts[0] == "scripts") or f.suffix.lower() in EXEC_EXTS:
+        is_exec = (rel.parts and rel.parts[0] == "scripts") or f.suffix.lower() in EXEC_EXTS
+        if not is_exec:
+            try:
+                with f.open("rb") as fh:
+                    is_exec = fh.read(2) == b"#!"
+            except OSError:
+                pass
+            if not is_exec:
+                is_exec = os.access(f, os.X_OK)
+        if is_exec:
             scripts.append(rel.as_posix())
 
 overlaps = []
@@ -491,7 +539,7 @@ if $LIST_SKILLS; then
     LIST_ARGS+=("${CATEGORIES[@]}")
   fi
   python3 - "${LIST_ARGS[@]}" <<'PY'
-import json, sys
+import json, os, sys
 from pathlib import Path
 
 manifest = json.load(open(sys.argv[1]))
@@ -517,10 +565,18 @@ def has_scripts(sdir: Path) -> bool:
     if not sdir.is_dir():
         return False
     for f in sdir.rglob("*"):
-        if not f.is_file():
+        if not f.is_file() or f.is_symlink():
             continue
         rel = f.relative_to(sdir).parts
         if (rel and rel[0] == "scripts") or f.suffix.lower() in EXEC_EXTS:
+            return True
+        try:
+            with f.open("rb") as fh:
+                if fh.read(2) == b"#!":
+                    return True
+        except OSError:
+            pass
+        if os.access(f, os.X_OK):
             return True
     return False
 
@@ -877,7 +933,7 @@ PY
 
 # Pre-flight safety checks: cumulative threshold, non-managed overwrite protection, overlaps, and scripts
 python3 - "$MANIFEST" "$SKILLS_ROOT" "$TARGET_DIR" "$SELECTED_SKILLS" "$MAX_SAFE_SKILLS" "$FORCE" <<'PY'
-import json, re, sys
+import json, os, re, sys
 from pathlib import Path
 
 manifest = json.load(open(sys.argv[1]))
@@ -1027,10 +1083,19 @@ for sk in selected:
         continue
     cnt = 0
     for f in sdir.rglob("*"):
-        if not f.is_file():
+        if not f.is_file() or f.is_symlink():
             continue
         rel = f.relative_to(sdir).parts
-        if (rel and rel[0] == "scripts") or f.suffix.lower() in EXEC_EXTS:
+        is_exec = (rel and rel[0] == "scripts") or f.suffix.lower() in EXEC_EXTS
+        if not is_exec:
+            try:
+                with f.open("rb") as fh:
+                    is_exec = fh.read(2) == b"#!"
+            except OSError:
+                pass
+            if not is_exec:
+                is_exec = os.access(f, os.X_OK)
+        if is_exec:
             cnt += 1
     if cnt:
         scripted.append(f"{sk} ({cnt})")

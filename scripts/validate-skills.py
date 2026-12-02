@@ -11,6 +11,7 @@ from __future__ import annotations
 import argparse
 import ast
 import json
+import os
 import re
 import sys
 import warnings as py_warnings
@@ -42,6 +43,16 @@ EXECUTABLE_EXTS = {
     ".ps1",
     ".rb",
     ".pl",
+}
+
+TEXT_DATA_EXTS = {
+    ".txt",
+    ".json",
+    ".yaml",
+    ".yml",
+    ".toml",
+    ".xml",
+    ".html",
 }
 
 LICENSE_PATTERNS: dict[str, re.Pattern[str]] = {
@@ -91,8 +102,12 @@ SCRIPT_DANGER_PATTERNS = [
         "Remote pipe-to-interpreter via curl/wget",
     ),
     (
-        r"(?:curl|wget)\s+[^\n]*-(?:o|O)\s+(\S+)[^\n]*&&\s*(?:ba|z)?sh\s+\1\b",
-        "Download-and-execute shell script via curl/wget",
+        r"(?:curl|wget)\s+[^\n]*-(?:o|O)\s+[\"\']?(\S+?)[\"\']?[^\n]*(?:&&|;|\n)\s*(?:(?:ba|z)?sh|python3?|perl|ruby|node)\s+[\"\']?\1[\"\']?(?:\s|$|[;&|])",
+        "Download-and-execute script via curl/wget",
+    ),
+    (
+        r"(?:^|[;&|\s])(?:source|\.)\s+<\(\s*(?:curl|wget)\b",
+        "Remote process-substitution execution via curl/wget",
     ),
     (r"eval\s+[\"\']?\$\((?:curl|wget)", "Remote eval via curl/wget"),
     (r"base64\s+(?:-d|--decode)\s*\|\s*(?:ba|z)?sh\b", "Obfuscated base64 pipe-to-shell"),
@@ -112,10 +127,17 @@ JS_TS_DANGER_PATTERNS = [
         r"(?<![.\w])(?:eval|new\s+Function)\s*\(",
         "Dynamic JS code evaluation (eval / new Function)",
     ),
-    (r"\bexecSync\s*\([^)]*\$\{", "Interpolated shell command in Node execSync"),
+    (
+        r"\bexec(?:Sync)?\s*\([^)]*\$\{",
+        "Interpolated shell command in Node exec/execSync",
+    ),
     (
         r"\bexec(?:Sync)?\s*\([^)]*\+",
         "String-concatenated shell command in Node exec/execSync",
+    ),
+    (
+        r"\b(?:spawn|execFile)(?:Sync)?\s*\([^)]*shell\s*:\s*true\b",
+        "Shell-enabled Node spawn/execFile call",
     ),
 ]
 
@@ -127,6 +149,21 @@ PS1_DANGER_PATTERNS = [
     ),
     (r"(?i)\bDownloadString\b", "Remote PowerShell DownloadString call"),
     (r"(?i)(?:-|/)EncodedCommand\b", "Obfuscated PowerShell EncodedCommand"),
+]
+
+# High-risk patterns for Ruby scripts
+RUBY_DANGER_PATTERNS = [
+    (r"(?<![.\w])(?:eval|instance_eval|class_eval)\s*\(", "Dynamic Ruby eval call"),
+    (r"(?<![.\w])(?:system|exec)\s*\(", "Ruby shell/process execution (system / exec)"),
+    (r"\bIO\.popen\s*\(", "Ruby IO.popen shell execution"),
+    (r"`[^`]*#\{[^}]+\}[^`]*`", "Interpolated Ruby backtick shell command"),
+]
+
+# High-risk patterns for Perl scripts
+PERL_DANGER_PATTERNS = [
+    (r"(?<![.\w])eval\s*(?:\(|\"|\$)", "Dynamic Perl eval call"),
+    (r"(?<![.\w])(?:system|exec)\s*\(", "Perl shell/process execution (system / exec)"),
+    (r"\bopen\s*\([^)]*[\"']\s*\|", "Perl piped open shell execution"),
 ]
 
 # Prompt-injection / hidden instruction heuristics in SKILL.md
@@ -179,6 +216,7 @@ SECURITY_SCANNER_ALLOWLIST: dict[str, str] = {
     "skill-scanner/scripts/scan_skill.py": "Security scanner referencing sensitive paths in detection rules",
     "webapp-testing/scripts/with_server.py": "Dev-server helper using subprocess.Popen(..., shell=True) for user-supplied --server commands",
     "brainstorming/scripts/server.cjs": "Uses cp.exec(BRAINSTORM_OPEN_CMD + ...) only for explicit operator env override; default launcher uses safe cp.execFile",
+    "senior-computer-vision/scripts/inference_optimizer.py": "Vendored PyTorch analyzer calling torch.load() on user-supplied local checkpoints; do not run on untrusted .pt files",
 }
 
 
@@ -251,11 +289,45 @@ def check_nested_licenses(
     return lic_errors
 
 
+def has_shebang(fpath: Path) -> bool:
+    try:
+        with fpath.open("rb") as fh:
+            return fh.read(2) == b"#!"
+    except OSError:
+        return False
+
+
 def is_executable_script(sdir: Path, fpath: Path) -> bool:
     rel_parts = fpath.relative_to(sdir).parts
-    return (bool(rel_parts) and rel_parts[0] == "scripts") or (
+    if (bool(rel_parts) and rel_parts[0] == "scripts") or (
         fpath.suffix.lower() in EXECUTABLE_EXTS
-    )
+    ):
+        return True
+    if fpath.is_file() and (has_shebang(fpath) or os.access(fpath, os.X_OK)):
+        return True
+    return False
+
+
+def infer_script_suffix(suffix: str, content: str) -> str:
+    """Infer script language suffix from shebang when filename has no known extension."""
+    if suffix in EXECUTABLE_EXTS:
+        return suffix
+    first_line = content.splitlines()[0].strip().lower() if content else ""
+    if not first_line.startswith("#!"):
+        return suffix
+    if "python" in first_line:
+        return ".py"
+    if any(sh in first_line for sh in ("/sh", "/bash", "/zsh", "/dash", "/ksh", " bash", " sh", " zsh")):
+        return ".sh"
+    if any(js in first_line for js in ("node", "deno", "bun")):
+        return ".js"
+    if "ruby" in first_line:
+        return ".rb"
+    if "perl" in first_line:
+        return ".pl"
+    if "pwsh" in first_line or "powershell" in first_line:
+        return ".ps1"
+    return suffix
 
 
 def parse_frontmatter(text: str) -> tuple[bool, str, str]:
@@ -320,18 +392,16 @@ def check_relative_links(
         target = raw_target.split("#", 1)[0].split("?", 1)[0].strip()
         if not target or target.startswith("<") or "{" in target or " " in target:
             continue
-        if target.startswith("./") or target.startswith(
-            ("references/", "scripts/", "assets/")
-        ):
-            resolved = (skill_md.parent / target).resolve()
-            if not resolved.exists():
-                warnings.append(f"Broken relative link in SKILL.md: {raw_target}")
-        elif target.startswith("../"):
+        if target.startswith("../"):
             resolved = (skill_md.parent / target).resolve()
             if not resolved.exists():
                 advisories.append(
                     f"Broken cross-folder upstream link in SKILL.md: {raw_target}"
                 )
+        elif ":" not in target:
+            resolved = (skill_md.parent / target).resolve()
+            if not resolved.exists():
+                warnings.append(f"Broken relative link in SKILL.md: {raw_target}")
     return (warnings, advisories)
 
 
@@ -356,16 +426,48 @@ def check_python_ast(content: str, rel_key: str) -> tuple[list[str], list[str]]:
     os_direct_funcs: dict[str, str] = {}
     subprocess_aliases: set[str] = set()
     subprocess_direct_funcs: dict[str, str] = {}
+    subprocess_getoutput_direct: dict[str, str] = {}
     builtins_aliases: set[str] = set()
     deser_aliases: dict[str, str] = {}
     deser_direct_funcs: dict[str, str] = {}
+    shelve_aliases: set[str] = set()
+    shelve_direct_open: set[str] = set()
+    torch_aliases: set[str] = set()
+    torch_direct_load: set[str] = set()
+    numpy_aliases: set[str] = set()
+    numpy_direct_load: set[str] = set()
+    pty_aliases: set[str] = set()
+    pty_direct_spawn: set[str] = set()
+    asyncio_aliases: set[str] = set()
+    asyncio_direct_shell: set[str] = set()
     yaml_aliases: set[str] = set()
     yaml_direct_load: set[str] = set()
     importlib_aliases: set[str] = set()
     importlib_direct: set[str] = set()
     safe_yaml_loaders = {"SafeLoader", "CSafeLoader", "BaseLoader"}
 
+    os_danger_funcs = {
+        "system",
+        "popen",
+        "execl",
+        "execle",
+        "execlp",
+        "execlpe",
+        "execv",
+        "execve",
+        "execvp",
+        "execvpe",
+        "spawnl",
+        "spawnle",
+        "spawnlp",
+        "spawnlpe",
+        "spawnv",
+        "spawnve",
+        "spawnvp",
+        "spawnvpe",
+    }
     subproc_names = {"run", "Popen", "call", "check_output", "check_call"}
+    subproc_shell_getters = {"getoutput", "getstatusoutput"}
     shell_bins = {
         "sh",
         "bash",
@@ -383,7 +485,29 @@ def check_python_ast(content: str, rel_key: str) -> tuple[list[str], list[str]]:
         "pwsh",
     }
     shell_exec_flags = {"-c", "/c", "-command", "-encodedcommand", "-enc"}
-    dangerous_getattr_attrs = {"system", "popen", "eval", "exec"}
+    dangerous_getattr_attrs = os_danger_funcs | {
+        "eval",
+        "exec",
+        "getoutput",
+        "getstatusoutput",
+        "create_subprocess_shell",
+        "loads",
+        "load",
+        "spawn",
+    }
+    sensitive_import_mods = {
+        "os",
+        "subprocess",
+        "builtins",
+        "pickle",
+        "marshal",
+        "joblib",
+        "dill",
+        "shelve",
+        "torch",
+        "pty",
+        "asyncio",
+    }
 
     for node in ast.walk(tree):
         if isinstance(node, ast.Import):
@@ -395,8 +519,18 @@ def check_python_ast(content: str, rel_key: str) -> tuple[list[str], list[str]]:
                     subprocess_aliases.add(bound)
                 elif alias.name == "builtins":
                     builtins_aliases.add(bound)
-                elif alias.name in ("pickle", "marshal"):
+                elif alias.name in ("pickle", "marshal", "joblib", "dill"):
                     deser_aliases[bound] = alias.name
+                elif alias.name == "shelve":
+                    shelve_aliases.add(bound)
+                elif alias.name == "torch":
+                    torch_aliases.add(bound)
+                elif alias.name == "numpy":
+                    numpy_aliases.add(bound)
+                elif alias.name == "pty":
+                    pty_aliases.add(bound)
+                elif alias.name == "asyncio":
+                    asyncio_aliases.add(bound)
                 elif alias.name == "yaml":
                     yaml_aliases.add(bound)
                 elif alias.name == "importlib":
@@ -405,12 +539,24 @@ def check_python_ast(content: str, rel_key: str) -> tuple[list[str], list[str]]:
             mod = node.module or ""
             for alias in node.names:
                 bound = alias.asname or alias.name
-                if mod == "os" and alias.name in ("system", "popen"):
+                if mod == "os" and alias.name in os_danger_funcs:
                     os_direct_funcs[bound] = f"os.{alias.name}"
                 elif mod == "subprocess" and alias.name in subproc_names:
                     subprocess_direct_funcs[bound] = alias.name
-                elif mod in ("pickle", "marshal") and alias.name in ("load", "loads"):
+                elif mod == "subprocess" and alias.name in subproc_shell_getters:
+                    subprocess_getoutput_direct[bound] = f"subprocess.{alias.name}"
+                elif mod in ("pickle", "marshal", "joblib", "dill") and alias.name in ("load", "loads"):
                     deser_direct_funcs[bound] = f"{mod}.{alias.name}"
+                elif mod == "shelve" and alias.name == "open":
+                    shelve_direct_open.add(bound)
+                elif mod == "torch" and alias.name == "load":
+                    torch_direct_load.add(bound)
+                elif mod == "numpy" and alias.name == "load":
+                    numpy_direct_load.add(bound)
+                elif mod == "pty" and alias.name == "spawn":
+                    pty_direct_spawn.add(bound)
+                elif mod == "asyncio" and alias.name == "create_subprocess_shell":
+                    asyncio_direct_shell.add(bound)
                 elif mod == "yaml" and alias.name == "load":
                     yaml_direct_load.add(bound)
                 elif mod == "importlib" and alias.name == "import_module":
@@ -432,6 +578,34 @@ def check_python_ast(content: str, rel_key: str) -> tuple[list[str], list[str]]:
                     return False
                 return True
         return False
+
+    def _kw_is_const_true(call_node: ast.Call, kw_name: str) -> bool:
+        for kw in call_node.keywords:
+            if kw.arg == kw_name:
+                return isinstance(kw.value, ast.Constant) and kw.value.value is True
+        return False
+
+    def _dynamic_import_mod(expr: ast.AST) -> str | None:
+        if not isinstance(expr, ast.Call):
+            return None
+        is_imp = False
+        if isinstance(expr.func, ast.Name) and (
+            expr.func.id == "__import__" or expr.func.id in importlib_direct
+        ):
+            is_imp = True
+        elif (
+            isinstance(expr.func, ast.Attribute)
+            and isinstance(expr.func.value, ast.Name)
+            and expr.func.value.id in importlib_aliases
+            and expr.func.attr == "import_module"
+        ):
+            is_imp = True
+        if is_imp and expr.args:
+            arg0 = expr.args[0]
+            if isinstance(arg0, ast.Constant) and isinstance(arg0.value, str):
+                return arg0.value.split(".")[0]
+            return "<dynamic>"
+        return None
 
     def _indirect_shell_argv(call_node: ast.Call) -> str | None:
         cmd_node = call_node.args[0] if call_node.args else None
@@ -462,15 +636,32 @@ def check_python_ast(content: str, rel_key: str) -> tuple[list[str], list[str]]:
         return None
 
     def _is_sensitive_getattr_target(target_node: ast.AST) -> bool:
+        sensitive_names = (
+            os_aliases
+            | {"os"}
+            | subprocess_aliases
+            | {"subprocess"}
+            | builtins_aliases
+            | {"builtins", "__builtins__"}
+            | set(deser_aliases.keys())
+            | shelve_aliases
+            | torch_aliases
+            | pty_aliases
+            | asyncio_aliases
+        )
         if isinstance(target_node, ast.Name):
-            return target_node.id in (
-                os_aliases | {"os"} | builtins_aliases | {"builtins", "__builtins__"}
-            )
-        if isinstance(target_node, ast.Call) and isinstance(target_node.func, ast.Name):
-            if target_node.func.id == "__import__" and target_node.args:
-                arg0 = target_node.args[0]
-                if isinstance(arg0, ast.Constant) and arg0.value in ("os", "builtins"):
-                    return True
+            return target_node.id in sensitive_names
+        dyn_mod = _dynamic_import_mod(target_node)
+        if dyn_mod is not None:
+            if dyn_mod in sensitive_import_mods:
+                return True
+            if (
+                dyn_mod == "<dynamic>"
+                and isinstance(target_node, ast.Call)
+                and isinstance(target_node.func, ast.Name)
+                and target_node.func.id == "__import__"
+            ):
+                return True
         return False
 
     def _yaml_load_has_safe_loader(call_node: ast.Call) -> bool:
@@ -497,19 +688,27 @@ def check_python_ast(content: str, rel_key: str) -> tuple[list[str], list[str]]:
             if fn.id in ("eval", "exec"):
                 flags.append(f"{rel_key}:{node.lineno}: Python {fn.id}() call")
             elif fn.id == "getattr" and len(node.args) >= 2:
-                attr_arg = node.args[1]
-                if (
-                    isinstance(attr_arg, ast.Constant)
-                    and isinstance(attr_arg.value, str)
-                    and attr_arg.value in dangerous_getattr_attrs
-                    and _is_sensitive_getattr_target(node.args[0])
-                ):
-                    flags.append(
-                        f"{rel_key}:{node.lineno}: Dynamic getattr(..., '{attr_arg.value}') call"
-                    )
+                if _is_sensitive_getattr_target(node.args[0]):
+                    attr_arg = node.args[1]
+                    if (
+                        isinstance(attr_arg, ast.Constant)
+                        and isinstance(attr_arg.value, str)
+                        and attr_arg.value in dangerous_getattr_attrs
+                    ):
+                        flags.append(
+                            f"{rel_key}:{node.lineno}: Dynamic getattr(..., '{attr_arg.value}') call"
+                        )
+                    elif not isinstance(attr_arg, ast.Constant):
+                        flags.append(
+                            f"{rel_key}:{node.lineno}: Dynamic non-constant getattr() on sensitive module"
+                        )
             elif fn.id in os_direct_funcs:
                 flags.append(
                     f"{rel_key}:{node.lineno}: Python {os_direct_funcs[fn.id]}() call"
+                )
+            elif fn.id in subprocess_getoutput_direct:
+                flags.append(
+                    f"{rel_key}:{node.lineno}: Python {subprocess_getoutput_direct[fn.id]}() shell call"
                 )
             elif fn.id in subprocess_direct_funcs:
                 if _has_unsafe_shell_kw(node):
@@ -526,6 +725,26 @@ def check_python_ast(content: str, rel_key: str) -> tuple[list[str], list[str]]:
                 flags.append(
                     f"{rel_key}:{node.lineno}: Unsafe deserialization via {deser_direct_funcs[fn.id]}()"
                 )
+            elif fn.id in shelve_direct_open:
+                flags.append(
+                    f"{rel_key}:{node.lineno}: Unsafe deserialization via shelve.open()"
+                )
+            elif fn.id in torch_direct_load and not _kw_is_const_true(node, "weights_only"):
+                flags.append(
+                    f"{rel_key}:{node.lineno}: Unsafe deserialization via torch.load() without weights_only=True"
+                )
+            elif fn.id in numpy_direct_load and _kw_is_const_true(node, "allow_pickle"):
+                flags.append(
+                    f"{rel_key}:{node.lineno}: Unsafe deserialization via numpy.load(..., allow_pickle=True)"
+                )
+            elif fn.id in pty_direct_spawn:
+                flags.append(
+                    f"{rel_key}:{node.lineno}: Python pty.spawn() shell call"
+                )
+            elif fn.id in asyncio_direct_shell:
+                flags.append(
+                    f"{rel_key}:{node.lineno}: Python asyncio.create_subprocess_shell() call"
+                )
             elif fn.id in yaml_direct_load and not _yaml_load_has_safe_loader(node):
                 flags.append(
                     f"{rel_key}:{node.lineno}: yaml.load() without SafeLoader"
@@ -537,12 +756,22 @@ def check_python_ast(content: str, rel_key: str) -> tuple[list[str], list[str]]:
         elif isinstance(fn, ast.Attribute):
             attr = fn.attr
             base = fn.value.id if isinstance(fn.value, ast.Name) else ""
-            if (base in os_aliases or base == "os") and attr in ("system", "popen"):
+            dyn_mod = _dynamic_import_mod(fn.value) if not base else None
+            if dyn_mod is not None and (
+                dyn_mod == "<dynamic>" or dyn_mod in sensitive_import_mods
+            ):
+                if attr in dangerous_getattr_attrs or (dyn_mod == "shelve" and attr == "open"):
+                    flags.append(
+                        f"{rel_key}:{node.lineno}: Dynamic import call __import__('{dyn_mod}').{attr}()"
+                    )
+            elif (base in os_aliases or base == "os") and attr in os_danger_funcs:
                 flags.append(f"{rel_key}:{node.lineno}: Python os.{attr}() call")
             elif (
                 base in builtins_aliases or base in ("builtins", "__builtins__")
             ) and attr in ("eval", "exec"):
                 flags.append(f"{rel_key}:{node.lineno}: Python builtins.{attr}() call")
+            elif (base in subprocess_aliases or base == "subprocess") and attr in subproc_shell_getters:
+                flags.append(f"{rel_key}:{node.lineno}: Python subprocess.{attr}() shell call")
             elif attr in subproc_names and (
                 base in subprocess_aliases or base == "subprocess" or not subprocess_aliases
             ):
@@ -559,6 +788,24 @@ def check_python_ast(content: str, rel_key: str) -> tuple[list[str], list[str]]:
             elif base in deser_aliases and attr in ("loads", "load"):
                 flags.append(
                     f"{rel_key}:{node.lineno}: Unsafe deserialization via {deser_aliases[base]}.{attr}()"
+                )
+            elif base in shelve_aliases and attr == "open":
+                flags.append(
+                    f"{rel_key}:{node.lineno}: Unsafe deserialization via shelve.open()"
+                )
+            elif base in torch_aliases and attr == "load" and not _kw_is_const_true(node, "weights_only"):
+                flags.append(
+                    f"{rel_key}:{node.lineno}: Unsafe deserialization via torch.load() without weights_only=True"
+                )
+            elif base in numpy_aliases and attr == "load" and _kw_is_const_true(node, "allow_pickle"):
+                flags.append(
+                    f"{rel_key}:{node.lineno}: Unsafe deserialization via numpy.load(..., allow_pickle=True)"
+                )
+            elif base in pty_aliases and attr == "spawn":
+                flags.append(f"{rel_key}:{node.lineno}: Python pty.spawn() shell call")
+            elif base in asyncio_aliases and attr == "create_subprocess_shell":
+                flags.append(
+                    f"{rel_key}:{node.lineno}: Python asyncio.create_subprocess_shell() call"
                 )
             elif (base in yaml_aliases or base == "yaml") and attr == "load":
                 if not _yaml_load_has_safe_loader(node):
@@ -597,20 +844,29 @@ def check_script_content(
         if re.search(pat, content):
             flags.append(f"{rel_key}: {msg}")
 
-    if suffix == ".py":
+    eff_suffix = infer_script_suffix(suffix, content)
+    if eff_suffix == ".py":
         py_flags, py_adv = check_python_ast(content, rel_key)
         flags.extend(py_flags)
         advisories.extend(py_adv)
-    elif suffix in (".sh", ".bash"):
+    elif eff_suffix in (".sh", ".bash"):
         for pat, msg in BASH_ADVISORY_PATTERNS:
             if re.search(pat, content):
                 advisories.append(f"{rel_key}: {msg}")
-    elif suffix in (".js", ".ts", ".mjs", ".cjs"):
+    elif eff_suffix in (".js", ".ts", ".mjs", ".cjs"):
         for pat, msg in JS_TS_DANGER_PATTERNS:
             if re.search(pat, content):
                 flags.append(f"{rel_key}: {msg}")
-    elif suffix == ".ps1":
+    elif eff_suffix == ".ps1":
         for pat, msg in PS1_DANGER_PATTERNS:
+            if re.search(pat, content):
+                flags.append(f"{rel_key}: {msg}")
+    elif eff_suffix == ".rb":
+        for pat, msg in RUBY_DANGER_PATTERNS:
+            if re.search(pat, content):
+                flags.append(f"{rel_key}: {msg}")
+    elif eff_suffix == ".pl":
+        for pat, msg in PERL_DANGER_PATTERNS:
             if re.search(pat, content):
                 flags.append(f"{rel_key}: {msg}")
     return (flags, advisories)
@@ -898,9 +1154,16 @@ def main(argv: list[str] | None = None) -> int:
         security_flags.extend(md_flags)
         advisories.extend(md_adv)
 
-        # Walk all files in skill dir for large binaries, supporting markdown, and executable script security
+        # Walk all files in skill dir for symlinks, large binaries, supporting markdown/text data, and executable scripts
         dir_has_scripts = False
         for fpath in sdir.rglob("*"):
+            rel_posix = fpath.relative_to(sdir).as_posix()
+            rel_key = f"{dirname}/{rel_posix}"
+            if fpath.is_symlink():
+                security_flags.append(
+                    f"{rel_key}: Unexpected symlink inside vendored skill directory"
+                )
+                continue
             if not fpath.is_file():
                 continue
             size = fpath.stat().st_size
@@ -908,8 +1171,7 @@ def main(argv: list[str] | None = None) -> int:
                 errors.append(
                     f"{dirname}: file exceeds 5 MiB ({size} bytes): {fpath.relative_to(sdir)}"
                 )
-            rel_posix = fpath.relative_to(sdir).as_posix()
-            rel_key = f"{dirname}/{rel_posix}"
+            suffix_lo = fpath.suffix.lower()
             if is_executable_script(sdir, fpath):
                 dir_has_scripts = True
                 script_count += 1
@@ -922,18 +1184,18 @@ def main(argv: list[str] | None = None) -> int:
                     if uni_flag:
                         security_flags.append(uni_flag)
                     continue
-                s_flags, s_adv = check_script_content(
-                    rel_key, fpath.suffix.lower(), content
-                )
+                s_flags, s_adv = check_script_content(rel_key, suffix_lo, content)
                 security_flags.extend(s_flags)
                 advisories.extend(s_adv)
-            elif fpath.suffix.lower() == ".md" and rel_posix != "SKILL.md":
+            elif (suffix_lo == ".md" and rel_posix != "SKILL.md") or (
+                suffix_lo in TEXT_DATA_EXTS
+            ):
                 try:
-                    md_content = fpath.read_text(encoding="utf-8", errors="replace")
+                    txt_content = fpath.read_text(encoding="utf-8", errors="replace")
                 except OSError:
                     continue
                 security_flags.extend(
-                    check_supporting_md_security(dirname, rel_key, md_content)
+                    check_supporting_md_security(dirname, rel_key, txt_content)
                 )
         if dir_has_scripts:
             skills_with_scripts += 1

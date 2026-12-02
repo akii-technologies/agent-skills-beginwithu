@@ -2,10 +2,14 @@ name: Sync Upstream Skills
 
 on:
   schedule:
-    # Weekly on Monday at 03:00 UTC (all tiers: official, curated, community)
+    # Staggered per-tier schedule at 03:00 UTC to avoid parallel merge conflicts on shared docs/manifest
+    # Monday & Thursday: fast-moving official vendor repos
     - cron: "0 3 * * 1"
-    # Mid-week on Thursday at 03:00 UTC (fast-moving official vendor repos only)
     - cron: "0 3 * * 4"
+    # Tuesday: curated author collections
+    - cron: "0 3 * * 2"
+    # Wednesday: large community repositories
+    - cron: "0 3 * * 3"
   workflow_dispatch:
     inputs:
       tier:
@@ -47,6 +51,7 @@ jobs:
           python3 - <<'PY'
           import json
           import os
+          import sys
           from pathlib import Path
 
           event = os.environ.get("EVENT_NAME", "")
@@ -56,16 +61,28 @@ jobs:
 
           if in_repo:
               manifest = json.loads(Path("manifest.json").read_text(encoding="utf-8"))
-              resolved = "manual"
+              resolved = ""
               for src in manifest.get("sources", []):
                   if src.get("repo") == in_repo:
                       resolved = src.get("source_type", "manual")
                       break
+              if not resolved:
+                  print(
+                      f"ERROR: repo '{in_repo}' is not listed in manifest.json.",
+                      file=sys.stderr,
+                  )
+                  sys.exit(2)
               tiers = [resolved]
           elif event == "workflow_dispatch" and in_tier and in_tier != "all":
               tiers = [in_tier]
-          elif event == "schedule" and cron == "0 3 * * 4":
-              tiers = ["official"]
+          elif event == "schedule":
+              cron_map = {
+                  "0 3 * * 1": ["official"],
+                  "0 3 * * 4": ["official"],
+                  "0 3 * * 2": ["curated"],
+                  "0 3 * * 3": ["community"],
+              }
+              tiers = cron_map.get(cron, ["official"])
           else:
               tiers = ["official", "curated", "community"]
 
@@ -82,6 +99,7 @@ jobs:
       cancel-in-progress: false
     strategy:
       fail-fast: false
+      max-parallel: 1
       matrix:
         tier: ${{ fromJson(needs.plan.outputs.tiers) }}
     steps:
@@ -150,7 +168,30 @@ jobs:
               parts = p.parts
               if len(parts) < 3 or parts[0] != "skills":
                   return False
-              return parts[2] == "scripts" or p.suffix.lower() in EXEC_EXTS
+              if parts[2] == "scripts" or p.suffix.lower() in EXEC_EXTS:
+                  return True
+              if p.is_file():
+                  try:
+                      with p.open("rb") as fh:
+                          if fh.read(2) == b"#!":
+                              return True
+                  except OSError:
+                      pass
+                  if os.access(p, os.X_OK):
+                      return True
+              else:
+                  try:
+                      tree_line = subprocess.check_output(
+                          ["git", "ls-tree", "HEAD", "--", rel_path], text=True
+                      ).strip()
+                      if tree_line.startswith("100755 "):
+                          return True
+                      blob = subprocess.check_output(["git", "show", f"HEAD:{rel_path}"])
+                      if blob[:2] == b"#!":
+                          return True
+                  except Exception:
+                      pass
+              return False
 
           old_manifest = json.loads(
               subprocess.check_output(["git", "show", "HEAD:manifest.json"], text=True)

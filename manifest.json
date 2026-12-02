@@ -129,6 +129,39 @@
       "ci-cd-and-automation",
       "ci-cd-pipeline-builder",
       "github-actions"
+    ],
+    "cloudflare-sandbox-next": [
+      "sandbox-next",
+      "sandbox-migrate-to-next"
+    ],
+    "observability-apm": [
+      "datadog",
+      "new-relic"
+    ],
+    "managed-kubernetes": [
+      "azure-aks",
+      "gcp-gke"
+    ],
+    "stitch-react": [
+      "stitch-react-components",
+      "stitch-react-native"
+    ],
+    "azure-cosmos-sdk": [
+      "azure-cosmos-py",
+      "azure-cosmos-rust"
+    ],
+    "m365-agents-sdk": [
+      "m365-agents-dotnet",
+      "m365-agents-py",
+      "m365-agents-ts"
+    ],
+    "azure-storage-blob-sdk": [
+      "azure-storage-blob-py",
+      "azure-storage-blob-ts"
+    ],
+    "azure-identity-sdk": [
+      "azure-identity-dotnet",
+      "azure-identity-py"
     ]
   },
   "reference_guides": [
