@@ -19,6 +19,11 @@ import sys
 import tempfile
 from pathlib import Path
 
+try:
+    import tomllib  # type: ignore
+except ImportError:
+    tomllib = None
+
 ROOT = Path(__file__).resolve().parent.parent
 MANIFEST_PATH = ROOT / "manifest.json"
 SKILLS_DIR = ROOT / "skills"
@@ -48,9 +53,33 @@ LICENSE_PATTERNS: dict[str, re.Pattern[str]] = {
 }
 
 COPYLEFT_LICENSE_RE = re.compile(
-    r"GNU\s+(?:AFFERO\s+|LESSER\s+)?GENERAL\s+PUBLIC\s+LICENSE|\bAGPL(?:v\d|\s*-?\s*\d)|\bGPLv[23]\b|Creative Commons Attribution-ShareAlike",
+    r"GNU\s+(?:AFFERO\s+|LESSER\s+)?GENERAL\s+PUBLIC\s+LICENSE"
+    r"|\b(?:A|L)?GPL(?:v\d|\s*-?\s*\d(?:\.\d)?)\b"
+    r"|Creative Commons Attribution-(?:ShareAlike|NonCommercial|NoDerivatives)"
+    r"|\bCC[- ]BY-(?:SA|NC|ND)\b"
+    r"|Server Side Public License|\bSSPL\b"
+    r"|Business Source License|\bBUSL\b",
     re.IGNORECASE,
 )
+DISALLOWED_LICENSE_RE = COPYLEFT_LICENSE_RE
+
+NESTED_LICENSE_FILENAMES = {
+    "license",
+    "license.txt",
+    "license.md",
+    "copying",
+    "copying.txt",
+    "copying.md",
+    "notice",
+    "notice.txt",
+    "notice.md",
+}
+
+FRONTMATTER_LICENSE_ALLOWLIST: dict[str, str] = {
+    "cobrapy": "Upstream K-Dense-AI/claude-scientific-skills repo and skill LICENSE are MIT; frontmatter 'GPL-2.0 license' refers to the external Python cobra library",
+}
+
+VALID_TIERS = ("official", "curated", "community")
 
 IGNORE_PATTERNS = shutil.ignore_patterns(
     ".git",
@@ -81,12 +110,94 @@ def run(cmd: list[str], cwd: Path | None = None) -> str:
 
 
 def verify_license_text(text: str, expected_license: str) -> bool:
-    if COPYLEFT_LICENSE_RE.search(text):
+    if DISALLOWED_LICENSE_RE.search(text):
         return False
     pat = LICENSE_PATTERNS.get(expected_license)
     if pat is None:
         return False
     return bool(pat.search(text))
+
+
+def scan_nested_licenses(skill_dir: Path, dest_name: str) -> list[str]:
+    """Check nested LICENSE/COPYING/NOTICE files, package metadata, and SKILL.md frontmatter for disallowed licenses."""
+    issues: list[str] = []
+    skill_md = skill_dir / "SKILL.md"
+    if skill_md.is_file() and dest_name not in FRONTMATTER_LICENSE_ALLOWLIST:
+        md_text = skill_md.read_text(encoding="utf-8", errors="replace")
+        fm_m = re.match(r"^---\s*\n(.*?)\n---", md_text, re.DOTALL)
+        if fm_m:
+            lm = re.search(r"(?m)^license:\s*(.+?)\s*$", fm_m.group(1))
+            if lm:
+                fm_lic = lm.group(1).strip().strip('"').strip("'")
+                if DISALLOWED_LICENSE_RE.search(fm_lic):
+                    issues.append(
+                        f"{dest_name}: SKILL.md frontmatter declares disallowed license '{fm_lic}'"
+                    )
+
+    for fpath in skill_dir.rglob("*"):
+        if not fpath.is_file():
+            continue
+        rel = fpath.relative_to(skill_dir)
+        rel_s = rel.as_posix()
+        fname_lo = fpath.name.lower()
+
+        if len(rel.parts) > 1 and fname_lo in NESTED_LICENSE_FILENAMES:
+            txt = fpath.read_text(encoding="utf-8", errors="replace")
+            if DISALLOWED_LICENSE_RE.search(txt):
+                issues.append(
+                    f"{dest_name}: nested license file '{rel_s}' contains disallowed/copyleft license text"
+                )
+        elif fname_lo == "package.json":
+            try:
+                pkg = json.loads(fpath.read_text(encoding="utf-8", errors="replace"))
+            except Exception:
+                pkg = None
+            if isinstance(pkg, dict):
+                pkg_lic = pkg.get("license")
+                if isinstance(pkg_lic, str) and DISALLOWED_LICENSE_RE.search(pkg_lic):
+                    issues.append(
+                        f"{dest_name}: {rel_s} declares disallowed license '{pkg_lic}'"
+                    )
+        elif fname_lo == "pyproject.toml":
+            raw = fpath.read_text(encoding="utf-8", errors="replace")
+            pyproj_lic = ""
+            if tomllib is not None:
+                try:
+                    parsed = tomllib.loads(raw)
+                    proj_lic = parsed.get("project", {}).get("license")
+                    if isinstance(proj_lic, str):
+                        pyproj_lic = proj_lic
+                    elif isinstance(proj_lic, dict):
+                        pyproj_lic = str(proj_lic.get("text", ""))
+                except Exception:
+                    pyproj_lic = ""
+            else:
+                lm = re.search(r'(?m)^license\s*=\s*["\']([^"\']+)["\']', raw)
+                if lm:
+                    pyproj_lic = lm.group(1)
+            if pyproj_lic and DISALLOWED_LICENSE_RE.search(pyproj_lic):
+                issues.append(
+                    f"{dest_name}: {rel_s} declares disallowed license '{pyproj_lic}'"
+                )
+    return issues
+
+
+def filter_sources(
+    sources: list[dict],
+    repos: list[str] | None = None,
+    tiers: list[str] | None = None,
+) -> list[dict]:
+    """Filter manifest sources by optional repo names and/or source_type tiers."""
+    repo_set = set(repos) if repos else None
+    tier_set = {t.lower() for t in tiers} if tiers else None
+    result: list[dict] = []
+    for src in sources:
+        if repo_set and src.get("repo") not in repo_set:
+            continue
+        if tier_set and src.get("source_type", "community").lower() not in tier_set:
+            continue
+        result.append(src)
+    return result
 
 
 def get_remote_head_sha(repo: str, branch: str) -> str:
@@ -343,6 +454,11 @@ def sync_source(
             elif root_license is None:
                 raise RuntimeError(
                     f"No LICENSE file found for {repo}:{src_rel}"
+                )
+            nested_issues = scan_nested_licenses(src_dir, dest_name)
+            if nested_issues:
+                raise RuntimeError(
+                    f"Disallowed nested/declared license in {repo}:{src_rel}: {'; '.join(nested_issues)}"
                 )
             staged_entries.append((src_dir, dest_name))
 
@@ -639,7 +755,7 @@ def generate_docs(manifest: dict) -> None:
         "",
         "## Official vendor repos",
         "",
-        "Vendored skills in this repository update through a weekly sync pull request. If you only need skills for one fast-moving SDK or cloud platform, installing directly from the vendor repository keeps you closer to upstream changes.",
+        "Vendored skills in this repository update through scheduled per-tier sync pull requests (twice a week for official vendor repos, weekly for curated and community repos). If you only need skills for one fast-moving SDK or cloud platform, installing directly from the vendor repository keeps you closer to upstream changes.",
         "",
         "| Vendor repository | Skills here | Last synced | Direct install |",
         "| :--- | :---: | :--- | :--- |",
@@ -655,9 +771,9 @@ def generate_docs(manifest: dict) -> None:
         "",
         "## Security checks and manual review",
         "",
-        "`scripts/validate-skills.py` runs automated static checks on every commit and upstream sync PR: strict PyYAML frontmatter parsing, LICENSE text verification against `manifest.json`, local link checks, a 5 MiB file size cap, Python AST analysis (resolving aliases for `eval`, `exec`, `os.system`, `os.popen`, non-False `subprocess` `shell=`, unsafe `pickle`/`yaml.load`, and `SyntaxError` under `scripts/`), JS/TS/PowerShell/shell danger patterns, and hidden Unicode or prompt-injection scans. Upstream sync PRs also list added or modified executable scripts for manual review.",
+        "`scripts/validate-skills.py` runs static checks on every commit and sync PR: strict PyYAML frontmatter parsing, recursive `LICENSE` and package-metadata checks against `manifest.json`, local link checks, and a 5 MiB file size cap. For security, it inspects Python AST (aliased `eval`/`exec`/`os.system`/`os.popen`/`builtins`, `getattr`, non-False `subprocess` `shell=`, indirect `sh -c` calls, unsafe `pickle`/`yaml.load`, and `SyntaxError` under `scripts/`), JS/TS/PowerShell/shell patterns, plus hidden Unicode and prompt-injection checks across `SKILL.md`, scripts, and supporting markdown files.",
         "",
-        "Static checks catch common risky patterns, though they cannot guarantee a skill is safe. Read `SKILL.md` and any bundled `scripts/` before enabling a skill from an unfamiliar source, or run `./scripts/install.sh --info <name>` to inspect size, scripts, and remote install commands first.",
+        "Static checks catch common risky patterns, though they cannot guarantee a skill is safe. Read `SKILL.md` and any bundled `scripts/` before enabling a skill from an unfamiliar source, or run `./scripts/install.sh --info <name>` to inspect size, freshness, scripts, and remote install commands first.",
         "",
         "## Catalog overview",
         "",
@@ -691,10 +807,12 @@ def generate_docs(manifest: dict) -> None:
         "",
         "Every third-party skill is tracked in [manifest.json](./manifest.json) with its upstream repo, path, tier, pinned commit SHA, and sync date.",
         "",
-        "Sync upstream skills with git sparse checkout (verifies `LICENSE` text, normalizes frontmatter YAML, updates pinned SHAs only when commits change, and isolates per-repo errors):",
+        "Sync upstream skills with git sparse checkout (verifies root and nested `LICENSE` files, normalizes frontmatter YAML, updates pinned SHAs only when commits change, and isolates per-repo errors):",
         "",
         "```bash",
         "python3 scripts/sync-skills.py",
+        "# Sync one tier (official, curated, or community):",
+        "python3 scripts/sync-skills.py --tier official",
         "# Sync one upstream repository:",
         "python3 scripts/sync-skills.py --repo obra/superpowers",
         "# Regenerate docs and remove folders dropped from manifest.json:",
@@ -708,7 +826,7 @@ def generate_docs(manifest: dict) -> None:
         "python3 -m unittest discover -s tests -v",
         "```",
         "",
-        "A weekly workflow in [`.github/workflows/sync-upstream.yml`](./.github/workflows/sync-upstream.yml) (or manual dispatch) opens a pull request with upstream compare links, any added or modified executable scripts, and any upstream repositories that failed to sync.",
+        "The workflow in [`.github/workflows/sync-upstream.yml`](./.github/workflows/sync-upstream.yml) opens separate pull requests per tier (`official` twice weekly on Monday and Thursday; `curated` and `community` weekly on Monday, plus manual dispatch). Each PR includes upstream compare links, `has-script-changes` or `prompt-only-sync` labels, per-script diff stats, and any repositories that failed to sync.",
         "",
         "## Contributing",
         "",
@@ -819,6 +937,12 @@ def main() -> int:
         help="Only sync specific upstream repo(s), e.g. --repo obra/superpowers",
     )
     parser.add_argument(
+        "--tier",
+        action="append",
+        choices=VALID_TIERS,
+        help="Only sync upstream repo(s) in specific tier(s): official, curated, or community",
+    )
+    parser.add_argument(
         "--continue-on-error",
         action="store_true",
         help="Continue syncing remaining repos if one fails and exit 0 when at least one repo succeeds",
@@ -855,12 +979,12 @@ def main() -> int:
     manifest_changed = False
 
     if not args.docs_only:
-        filter_repos = set(args.repo) if args.repo else None
         today_utc = dt.datetime.now(dt.timezone.utc).strftime("%Y-%m-%d")
-        for src in manifest.get("sources", []):
+        selected_sources = filter_sources(
+            manifest.get("sources", []), repos=args.repo, tiers=args.tier
+        )
+        for src in selected_sources:
             repo = src["repo"]
-            if filter_repos and repo not in filter_repos:
-                continue
             try:
                 sha, commit_date = sync_source(
                     src, local_names, force_sync=args.force_sync

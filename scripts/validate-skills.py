@@ -17,6 +17,11 @@ import warnings as py_warnings
 from pathlib import Path
 
 try:
+    import tomllib  # type: ignore
+except ImportError:
+    tomllib = None
+
+try:
     import yaml  # type: ignore
 except ImportError:
     yaml = None
@@ -51,9 +56,31 @@ LICENSE_PATTERNS: dict[str, re.Pattern[str]] = {
 }
 
 COPYLEFT_LICENSE_RE = re.compile(
-    r"GNU\s+(?:AFFERO\s+|LESSER\s+)?GENERAL\s+PUBLIC\s+LICENSE|\bAGPL(?:v\d|\s*-?\s*\d)|\bGPLv[23]\b|Creative Commons Attribution-ShareAlike",
+    r"GNU\s+(?:AFFERO\s+|LESSER\s+)?GENERAL\s+PUBLIC\s+LICENSE"
+    r"|\b(?:A|L)?GPL(?:v\d|\s*-?\s*\d(?:\.\d)?)\b"
+    r"|Creative Commons Attribution-(?:ShareAlike|NonCommercial|NoDerivatives)"
+    r"|\bCC[- ]BY-(?:SA|NC|ND)\b"
+    r"|Server Side Public License|\bSSPL\b"
+    r"|Business Source License|\bBUSL\b",
     re.IGNORECASE,
 )
+DISALLOWED_LICENSE_RE = COPYLEFT_LICENSE_RE
+
+NESTED_LICENSE_FILENAMES = {
+    "license",
+    "license.txt",
+    "license.md",
+    "copying",
+    "copying.txt",
+    "copying.md",
+    "notice",
+    "notice.txt",
+    "notice.md",
+}
+
+FRONTMATTER_LICENSE_ALLOWLIST: dict[str, str] = {
+    "cobrapy": "Upstream K-Dense-AI/claude-scientific-skills repo and skill LICENSE are MIT; frontmatter 'GPL-2.0 license' refers to the external Python cobra library",
+}
 
 # High-risk shell/general patterns to flag inside executable scripts
 SCRIPT_DANGER_PATTERNS = [
@@ -129,6 +156,8 @@ MAX_FILE_BYTES = 5 * 1024 * 1024  # 5 MiB guard against accidentally vendored bi
 # Manually reviewed defensive skills that quote prompt-injection strings as examples of what to ignore/block
 DEFENSIVE_PROMPT_ALLOWLIST: dict[str, str] = {
     "humanizer": "Documents prompt-injection tags to treat as plain text when editing",
+    "markitdown": "Documents prompt-injection defenses for untrusted documents in references/security.md",
+    "skill-scanner": "Security scanner reference listing prompt-injection patterns to detect",
     "skill-security-auditor": "Lists prompt-injection signatures used for defensive auditing",
     "security-review": "Quotes prompt-injection patterns as vulnerability examples",
     "browser-testing-with-devtools": "Includes untrusted-page prompt-injection warning examples",
@@ -137,6 +166,12 @@ DEFENSIVE_PROMPT_ALLOWLIST: dict[str, str] = {
     "ai-agent-security": "Covers prompt-injection attack patterns defensively",
     "ai-red-teaming": "Documents red-team prompt-injection payloads for testing",
     "prompt-injection-defense": "Lists prompt-injection strings to detect and block",
+}
+
+# Manually reviewed files that legitimately contain explicit zero-width / bidi characters
+HIDDEN_UNICODE_ALLOWLIST: dict[str, str] = {
+    "i18n-localization/scripts/pseudo_localize.py": "Defines explicit RLO/PDF constants (U+202E/U+202C) for RTL pseudo-localization testing",
+    "skill-scanner/references/prompt-injection-patterns.md": "Defensive reference documenting U+200B zero-width space prompt-injection attacks",
 }
 
 # Manually reviewed scripts that legitimately trigger a static rule, with explicit audit rationale
@@ -148,12 +183,72 @@ SECURITY_SCANNER_ALLOWLIST: dict[str, str] = {
 
 
 def verify_license_text(text: str, expected_license: str) -> bool:
-    if COPYLEFT_LICENSE_RE.search(text):
+    if DISALLOWED_LICENSE_RE.search(text):
         return False
     pat = LICENSE_PATTERNS.get(expected_license)
     if pat is None:
         return False
     return bool(pat.search(text))
+
+
+def check_nested_licenses(
+    skill_dir: Path, dirname: str, fm_parsed: dict | None = None
+) -> list[str]:
+    """Scan nested LICENSE/COPYING/NOTICE files, package metadata, and SKILL.md frontmatter for disallowed licenses."""
+    lic_errors: list[str] = []
+    if fm_parsed is not None and dirname not in FRONTMATTER_LICENSE_ALLOWLIST:
+        fm_lic = fm_parsed.get("license")
+        if isinstance(fm_lic, str) and DISALLOWED_LICENSE_RE.search(fm_lic):
+            lic_errors.append(
+                f"{dirname}: SKILL.md frontmatter declares disallowed license '{fm_lic}'"
+            )
+
+    for fpath in skill_dir.rglob("*"):
+        if not fpath.is_file():
+            continue
+        rel = fpath.relative_to(skill_dir)
+        rel_s = rel.as_posix()
+        fname_lo = fpath.name.lower()
+
+        if len(rel.parts) > 1 and fname_lo in NESTED_LICENSE_FILENAMES:
+            txt = fpath.read_text(encoding="utf-8", errors="replace")
+            if DISALLOWED_LICENSE_RE.search(txt):
+                lic_errors.append(
+                    f"{dirname}: nested license file '{rel_s}' contains disallowed/copyleft license text"
+                )
+        elif fname_lo == "package.json":
+            try:
+                pkg = json.loads(fpath.read_text(encoding="utf-8", errors="replace"))
+            except Exception:
+                pkg = None
+            if isinstance(pkg, dict):
+                pkg_lic = pkg.get("license")
+                if isinstance(pkg_lic, str) and DISALLOWED_LICENSE_RE.search(pkg_lic):
+                    lic_errors.append(
+                        f"{dirname}: {rel_s} declares disallowed license '{pkg_lic}'"
+                    )
+        elif fname_lo == "pyproject.toml":
+            raw = fpath.read_text(encoding="utf-8", errors="replace")
+            pyproj_lic = ""
+            if tomllib is not None:
+                try:
+                    parsed = tomllib.loads(raw)
+                    proj_lic = parsed.get("project", {}).get("license")
+                    if isinstance(proj_lic, str):
+                        pyproj_lic = proj_lic
+                    elif isinstance(proj_lic, dict):
+                        pyproj_lic = str(proj_lic.get("text", ""))
+                except Exception:
+                    pyproj_lic = ""
+            else:
+                lm = re.search(r'(?m)^license\s*=\s*["\']([^"\']+)["\']', raw)
+                if lm:
+                    pyproj_lic = lm.group(1)
+            if pyproj_lic and DISALLOWED_LICENSE_RE.search(pyproj_lic):
+                lic_errors.append(
+                    f"{dirname}: {rel_s} declares disallowed license '{pyproj_lic}'"
+                )
+    return lic_errors
 
 
 def is_executable_script(sdir: Path, fpath: Path) -> bool:
@@ -261,6 +356,7 @@ def check_python_ast(content: str, rel_key: str) -> tuple[list[str], list[str]]:
     os_direct_funcs: dict[str, str] = {}
     subprocess_aliases: set[str] = set()
     subprocess_direct_funcs: dict[str, str] = {}
+    builtins_aliases: set[str] = set()
     deser_aliases: dict[str, str] = {}
     deser_direct_funcs: dict[str, str] = {}
     yaml_aliases: set[str] = set()
@@ -270,6 +366,24 @@ def check_python_ast(content: str, rel_key: str) -> tuple[list[str], list[str]]:
     safe_yaml_loaders = {"SafeLoader", "CSafeLoader", "BaseLoader"}
 
     subproc_names = {"run", "Popen", "call", "check_output", "check_call"}
+    shell_bins = {
+        "sh",
+        "bash",
+        "zsh",
+        "dash",
+        "ksh",
+        "/bin/sh",
+        "/bin/bash",
+        "/usr/bin/sh",
+        "/usr/bin/bash",
+        "cmd",
+        "cmd.exe",
+        "powershell",
+        "powershell.exe",
+        "pwsh",
+    }
+    shell_exec_flags = {"-c", "/c", "-command", "-encodedcommand", "-enc"}
+    dangerous_getattr_attrs = {"system", "popen", "eval", "exec"}
 
     for node in ast.walk(tree):
         if isinstance(node, ast.Import):
@@ -279,6 +393,8 @@ def check_python_ast(content: str, rel_key: str) -> tuple[list[str], list[str]]:
                     os_aliases.add(bound)
                 elif alias.name == "subprocess":
                     subprocess_aliases.add(bound)
+                elif alias.name == "builtins":
+                    builtins_aliases.add(bound)
                 elif alias.name in ("pickle", "marshal"):
                     deser_aliases[bound] = alias.name
                 elif alias.name == "yaml":
@@ -317,6 +433,46 @@ def check_python_ast(content: str, rel_key: str) -> tuple[list[str], list[str]]:
                 return True
         return False
 
+    def _indirect_shell_argv(call_node: ast.Call) -> str | None:
+        cmd_node = call_node.args[0] if call_node.args else None
+        if cmd_node is None:
+            for kw in call_node.keywords:
+                if kw.arg == "args":
+                    cmd_node = kw.value
+                    break
+        if not isinstance(cmd_node, (ast.List, ast.Tuple)) or len(cmd_node.elts) < 2:
+            return None
+        str_elts: list[str] = []
+        for elt in cmd_node.elts[:3]:
+            if isinstance(elt, ast.Constant) and isinstance(elt.value, str):
+                str_elts.append(elt.value)
+            else:
+                break
+        if len(str_elts) < 2:
+            return None
+        idx = 0
+        if str_elts[0].lower() in ("env", "/usr/bin/env") and len(str_elts) >= 3:
+            idx = 1
+        if (
+            str_elts[idx].lower() in shell_bins
+            and idx + 1 < len(str_elts)
+            and str_elts[idx + 1].lower() in shell_exec_flags
+        ):
+            return f"{str_elts[idx]} {str_elts[idx + 1]}"
+        return None
+
+    def _is_sensitive_getattr_target(target_node: ast.AST) -> bool:
+        if isinstance(target_node, ast.Name):
+            return target_node.id in (
+                os_aliases | {"os"} | builtins_aliases | {"builtins", "__builtins__"}
+            )
+        if isinstance(target_node, ast.Call) and isinstance(target_node.func, ast.Name):
+            if target_node.func.id == "__import__" and target_node.args:
+                arg0 = target_node.args[0]
+                if isinstance(arg0, ast.Constant) and arg0.value in ("os", "builtins"):
+                    return True
+        return False
+
     def _yaml_load_has_safe_loader(call_node: ast.Call) -> bool:
         for kw in call_node.keywords:
             if kw.arg == "Loader":
@@ -340,14 +496,32 @@ def check_python_ast(content: str, rel_key: str) -> tuple[list[str], list[str]]:
         if isinstance(fn, ast.Name):
             if fn.id in ("eval", "exec"):
                 flags.append(f"{rel_key}:{node.lineno}: Python {fn.id}() call")
+            elif fn.id == "getattr" and len(node.args) >= 2:
+                attr_arg = node.args[1]
+                if (
+                    isinstance(attr_arg, ast.Constant)
+                    and isinstance(attr_arg.value, str)
+                    and attr_arg.value in dangerous_getattr_attrs
+                    and _is_sensitive_getattr_target(node.args[0])
+                ):
+                    flags.append(
+                        f"{rel_key}:{node.lineno}: Dynamic getattr(..., '{attr_arg.value}') call"
+                    )
             elif fn.id in os_direct_funcs:
                 flags.append(
                     f"{rel_key}:{node.lineno}: Python {os_direct_funcs[fn.id]}() call"
                 )
-            elif fn.id in subprocess_direct_funcs and _has_unsafe_shell_kw(node):
-                flags.append(
-                    f"{rel_key}:{node.lineno}: subprocess.{subprocess_direct_funcs[fn.id]}(..., shell!=False)"
-                )
+            elif fn.id in subprocess_direct_funcs:
+                if _has_unsafe_shell_kw(node):
+                    flags.append(
+                        f"{rel_key}:{node.lineno}: subprocess.{subprocess_direct_funcs[fn.id]}(..., shell!=False)"
+                    )
+                else:
+                    sh_desc = _indirect_shell_argv(node)
+                    if sh_desc:
+                        flags.append(
+                            f"{rel_key}:{node.lineno}: subprocess.{subprocess_direct_funcs[fn.id]}(...) indirect shell via '{sh_desc}'"
+                        )
             elif fn.id in deser_direct_funcs:
                 flags.append(
                     f"{rel_key}:{node.lineno}: Unsafe deserialization via {deser_direct_funcs[fn.id]}()"
@@ -366,13 +540,22 @@ def check_python_ast(content: str, rel_key: str) -> tuple[list[str], list[str]]:
             if (base in os_aliases or base == "os") and attr in ("system", "popen"):
                 flags.append(f"{rel_key}:{node.lineno}: Python os.{attr}() call")
             elif (
-                attr in subproc_names
-                and (base in subprocess_aliases or base == "subprocess" or not subprocess_aliases)
-                and _has_unsafe_shell_kw(node)
+                base in builtins_aliases or base in ("builtins", "__builtins__")
+            ) and attr in ("eval", "exec"):
+                flags.append(f"{rel_key}:{node.lineno}: Python builtins.{attr}() call")
+            elif attr in subproc_names and (
+                base in subprocess_aliases or base == "subprocess" or not subprocess_aliases
             ):
-                flags.append(
-                    f"{rel_key}:{node.lineno}: subprocess.{attr}(..., shell!=False)"
-                )
+                if _has_unsafe_shell_kw(node):
+                    flags.append(
+                        f"{rel_key}:{node.lineno}: subprocess.{attr}(..., shell!=False)"
+                    )
+                else:
+                    sh_desc = _indirect_shell_argv(node)
+                    if sh_desc:
+                        flags.append(
+                            f"{rel_key}:{node.lineno}: subprocess.{attr}(...) indirect shell via '{sh_desc}'"
+                        )
             elif base in deser_aliases and attr in ("loads", "load"):
                 flags.append(
                     f"{rel_key}:{node.lineno}: Unsafe deserialization via {deser_aliases[base]}.{attr}()"
@@ -389,12 +572,27 @@ def check_python_ast(content: str, rel_key: str) -> tuple[list[str], list[str]]:
     return (flags, advisories)
 
 
+def check_hidden_unicode(rel_key: str, text: str) -> str | None:
+    """Return a security flag if hidden/bidi Unicode appears outside optional UTF-8 BOM or allowlist."""
+    if rel_key in HIDDEN_UNICODE_ALLOWLIST:
+        return None
+    body = text[1:] if text.startswith("\ufeff") else text
+    um = HIDDEN_UNICODE_RE.search(body)
+    if um:
+        return f"{rel_key}: Hidden/bidi Unicode character U+{ord(um.group(0)):04X}"
+    return None
+
+
 def check_script_content(
     rel_key: str, suffix: str, content: str
 ) -> tuple[list[str], list[str]]:
     """Return (security_flags, advisory_warnings) for an executable script."""
     flags: list[str] = []
     advisories: list[str] = []
+    uni_flag = check_hidden_unicode(rel_key, content)
+    if uni_flag:
+        flags.append(uni_flag)
+
     for pat, msg in SCRIPT_DANGER_PATTERNS:
         if re.search(pat, content):
             flags.append(f"{rel_key}: {msg}")
@@ -422,12 +620,9 @@ def check_skill_md_security(dirname: str, text: str) -> tuple[list[str], list[st
     """Return (security_flags, advisory_warnings) for a SKILL.md file."""
     flags: list[str] = []
     advisories: list[str] = []
-    body = text[1:] if text.startswith("\ufeff") else text
-    um = HIDDEN_UNICODE_RE.search(body)
-    if um:
-        flags.append(
-            f"{dirname}/SKILL.md: Hidden/bidi Unicode character U+{ord(um.group(0)):04X}"
-        )
+    uni_flag = check_hidden_unicode(f"{dirname}/SKILL.md", text)
+    if uni_flag:
+        flags.append(uni_flag)
 
     if SKILL_MD_REMOTE_SHELL_RE.search(text):
         advisories.append(
@@ -447,6 +642,69 @@ def check_skill_md_security(dirname: str, text: str) -> tuple[list[str], list[st
     return (flags, advisories)
 
 
+def check_supporting_md_security(
+    dirname: str, rel_key: str, text: str
+) -> list[str]:
+    """Return security_flags for supporting markdown files (e.g. references/*.md)."""
+    flags: list[str] = []
+    uni_flag = check_hidden_unicode(rel_key, text)
+    if uni_flag:
+        flags.append(uni_flag)
+
+    if dirname not in DEFENSIVE_PROMPT_ALLOWLIST:
+        for pat, msg in PROMPT_INJECTION_PATTERNS:
+            if re.search(pat, text, re.IGNORECASE):
+                flags.append(f"{rel_key}: {msg} (pattern: {pat})")
+        for cm in re.finditer(r"<!--(.*?)-->", text, re.DOTALL):
+            if HTML_COMMENT_SUSPICIOUS_RE.search(cm.group(1)):
+                flags.append(f"{rel_key}: Suspicious instruction inside HTML comment")
+    return flags
+
+
+_DESC_STOPWORDS = {
+    "a", "an", "and", "are", "as", "at", "be", "best", "build", "building", "by",
+    "can", "code", "create", "creating", "do", "does", "for", "from", "guide",
+    "help", "helps", "how", "in", "into", "is", "it", "its", "like", "make",
+    "making", "need", "needs", "of", "on", "or", "patterns", "practices", "project",
+    "projects", "should", "skill", "that", "the", "their", "this", "to", "use",
+    "used", "user", "users", "using", "when", "with", "work", "working", "write",
+    "writing", "your",
+}
+
+
+def tokenize_description(desc: str) -> set[str]:
+    tokens = [t.rstrip(".") for t in re.findall(r"[a-z0-9][a-z0-9.+#_-]{1,}", desc.lower())]
+    return {t for t in tokens if len(t) >= 3 and t not in _DESC_STOPWORDS}
+
+
+def find_description_overlaps(
+    descriptions: dict[str, str],
+    threshold: float = 0.45,
+    min_shared: int = 5,
+    limit: int = 40,
+) -> list[tuple[float, str, str, list[str]]]:
+    """Find pairs of skills with high Jaccard overlap in description tokens."""
+    tok_map = {k: tokenize_description(v) for k, v in descriptions.items()}
+    names = sorted(tok_map.keys())
+    hits: list[tuple[float, str, str, list[str]]] = []
+    for i, a in enumerate(names):
+        ta = tok_map[a]
+        if len(ta) < min_shared:
+            continue
+        for b in names[i + 1 :]:
+            tb = tok_map[b]
+            if len(tb) < min_shared:
+                continue
+            inter = ta & tb
+            if len(inter) < min_shared:
+                continue
+            score = len(inter) / len(ta | tb)
+            if score >= threshold:
+                hits.append((score, a, b, sorted(inter)[:6]))
+    hits.sort(key=lambda x: (-x[0], x[1], x[2]))
+    return hits[:limit]
+
+
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(
         description="Validate all vendored and local agent skills."
@@ -457,6 +715,11 @@ def main(argv: list[str] | None = None) -> int:
         "--verbose",
         action="store_true",
         help="Print all advisory notices (e.g. SKILL.md curl|sh docs, dynamic imports, template syntax warnings)",
+    )
+    parser.add_argument(
+        "--check-overlaps",
+        action="store_true",
+        help="Report skill pairs with high description token overlap (advisory audit for trigger collisions)",
     )
     args = parser.parse_args(argv)
 
@@ -544,6 +807,7 @@ def main(argv: list[str] | None = None) -> int:
 
     script_count = 0
     skills_with_scripts = 0
+    descriptions_by_skill: dict[str, str] = {}
     for dirname in actual_dirs:
         sdir = SKILLS_DIR / dirname
         skill_md = sdir / "SKILL.md"
@@ -553,6 +817,7 @@ def main(argv: list[str] | None = None) -> int:
 
         text = skill_md.read_text(encoding="utf-8", errors="replace")
         has_fm, fm_name, fm_desc = parse_frontmatter(text)
+        fm_parsed: dict | None = None
         if not has_fm:
             errors.append(f"{dirname}: missing YAML frontmatter in SKILL.md")
         else:
@@ -565,6 +830,8 @@ def main(argv: list[str] | None = None) -> int:
                         errors.append(
                             f"{dirname}: YAML frontmatter must be a mapping"
                         )
+                    else:
+                        fm_parsed = parsed
                 except Exception as exc:
                     errors.append(f"{dirname}: invalid YAML frontmatter ({exc})")
                 for line_no, line in enumerate(fm_raw.splitlines(), 1):
@@ -594,6 +861,8 @@ def main(argv: list[str] | None = None) -> int:
 
             if not fm_desc:
                 errors.append(f"{dirname}: missing/empty 'description' in frontmatter")
+            else:
+                descriptions_by_skill[dirname] = fm_desc
 
         # License presence & text verification for vendored skills
         if dirname not in local_names:
@@ -615,6 +884,7 @@ def main(argv: list[str] | None = None) -> int:
                         errors.append(
                             f"{dirname}: LICENSE file text does not match declared '{exp_lic}' license in manifest.json"
                         )
+            errors.extend(check_nested_licenses(sdir, dirname, fm_parsed))
 
         # Relative link check (internal -> warnings, cross-folder ../ -> advisories)
         link_warns, link_advs = check_relative_links(sdir, skill_md, text)
@@ -628,7 +898,7 @@ def main(argv: list[str] | None = None) -> int:
         security_flags.extend(md_flags)
         advisories.extend(md_adv)
 
-        # Walk all files in skill dir for large binaries and executable script security
+        # Walk all files in skill dir for large binaries, supporting markdown, and executable script security
         dir_has_scripts = False
         for fpath in sdir.rglob("*"):
             if not fpath.is_file():
@@ -638,21 +908,33 @@ def main(argv: list[str] | None = None) -> int:
                 errors.append(
                     f"{dirname}: file exceeds 5 MiB ({size} bytes): {fpath.relative_to(sdir)}"
                 )
+            rel_posix = fpath.relative_to(sdir).as_posix()
+            rel_key = f"{dirname}/{rel_posix}"
             if is_executable_script(sdir, fpath):
                 dir_has_scripts = True
                 script_count += 1
-                rel_key = f"{dirname}/{fpath.relative_to(sdir).as_posix()}"
-                if rel_key in SECURITY_SCANNER_ALLOWLIST:
-                    continue
                 try:
                     content = fpath.read_text(encoding="utf-8", errors="ignore")
                 except OSError:
+                    continue
+                if rel_key in SECURITY_SCANNER_ALLOWLIST:
+                    uni_flag = check_hidden_unicode(rel_key, content)
+                    if uni_flag:
+                        security_flags.append(uni_flag)
                     continue
                 s_flags, s_adv = check_script_content(
                     rel_key, fpath.suffix.lower(), content
                 )
                 security_flags.extend(s_flags)
                 advisories.extend(s_adv)
+            elif fpath.suffix.lower() == ".md" and rel_posix != "SKILL.md":
+                try:
+                    md_content = fpath.read_text(encoding="utf-8", errors="replace")
+                except OSError:
+                    continue
+                security_flags.extend(
+                    check_supporting_md_security(dirname, rel_key, md_content)
+                )
         if dir_has_scripts:
             skills_with_scripts += 1
 
@@ -729,6 +1011,12 @@ def main(argv: list[str] | None = None) -> int:
             print(
                 f"\nTip: run 'python3 scripts/validate-skills.py --show-advisories' to inspect all {len(advisories)} advisory notice(s)."
             )
+
+    if args.check_overlaps:
+        overlaps = find_description_overlaps(descriptions_by_skill)
+        print(f"\n=== DESCRIPTION OVERLAP AUDIT ({len(overlaps)} high-similarity pairs) ===")
+        for score, a, b, shared in overlaps:
+            print(f"  [{score:.2f}] {a} <-> {b} (shared: {', '.join(shared)})")
 
     return 1 if (errors or security_flags) else 0
 

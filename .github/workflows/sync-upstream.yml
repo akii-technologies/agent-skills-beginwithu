@@ -2,10 +2,22 @@ name: Sync Upstream Skills
 
 on:
   schedule:
-    # Weekly on Monday at 03:00 UTC
+    # Weekly on Monday at 03:00 UTC (all tiers: official, curated, community)
     - cron: "0 3 * * 1"
+    # Mid-week on Thursday at 03:00 UTC (fast-moving official vendor repos only)
+    - cron: "0 3 * * 4"
   workflow_dispatch:
     inputs:
+      tier:
+        description: "Source tier to sync (ignored when 'repo' is set)"
+        type: choice
+        required: false
+        default: all
+        options:
+          - all
+          - official
+          - curated
+          - community
       repo:
         description: "Optional single upstream repo to sync (e.g. obra/superpowers)"
         required: false
@@ -15,13 +27,63 @@ permissions:
   contents: write
   pull-requests: write
 
-concurrency:
-  group: sync-upstream-skills
-  cancel-in-progress: false
-
 jobs:
-  sync:
+  plan:
     runs-on: ubuntu-latest
+    outputs:
+      tiers: ${{ steps.select.outputs.tiers }}
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Determine tiers to sync
+        id: select
+        env:
+          EVENT_NAME: ${{ github.event_name }}
+          SCHEDULE_CRON: ${{ github.event.schedule }}
+          INPUT_TIER: ${{ inputs.tier }}
+          INPUT_REPO: ${{ inputs.repo }}
+        run: |
+          python3 - <<'PY'
+          import json
+          import os
+          from pathlib import Path
+
+          event = os.environ.get("EVENT_NAME", "")
+          cron = os.environ.get("SCHEDULE_CRON", "")
+          in_tier = os.environ.get("INPUT_TIER", "all")
+          in_repo = os.environ.get("INPUT_REPO", "").strip()
+
+          if in_repo:
+              manifest = json.loads(Path("manifest.json").read_text(encoding="utf-8"))
+              resolved = "manual"
+              for src in manifest.get("sources", []):
+                  if src.get("repo") == in_repo:
+                      resolved = src.get("source_type", "manual")
+                      break
+              tiers = [resolved]
+          elif event == "workflow_dispatch" and in_tier and in_tier != "all":
+              tiers = [in_tier]
+          elif event == "schedule" and cron == "0 3 * * 4":
+              tiers = ["official"]
+          else:
+              tiers = ["official", "curated", "community"]
+
+          with open(os.environ["GITHUB_OUTPUT"], "a", encoding="utf-8") as fh:
+              fh.write(f"tiers={json.dumps(tiers)}\n")
+          print("Selected sync tiers:", tiers)
+          PY
+
+  sync:
+    needs: plan
+    runs-on: ubuntu-latest
+    concurrency:
+      group: sync-upstream-skills-${{ matrix.tier }}
+      cancel-in-progress: false
+    strategy:
+      fail-fast: false
+      matrix:
+        tier: ${{ fromJson(needs.plan.outputs.tiers) }}
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
@@ -34,14 +96,15 @@ jobs:
       - name: Install PyYAML
         run: python3 -m pip install --no-cache-dir pyyaml
 
-      - name: Sync upstream skills
+      - name: Sync upstream skills (${{ matrix.tier }})
         env:
           TARGET_REPO: ${{ inputs.repo }}
+          TARGET_TIER: ${{ matrix.tier }}
         run: |
           if [[ -n "$TARGET_REPO" ]]; then
             python3 scripts/sync-skills.py --repo "$TARGET_REPO" --continue-on-error --failure-report /tmp/sync-failures.json
           else
-            python3 scripts/sync-skills.py --continue-on-error --failure-report /tmp/sync-failures.json
+            python3 scripts/sync-skills.py --tier "$TARGET_TIER" --continue-on-error --failure-report /tmp/sync-failures.json
           fi
 
       - name: Run script unit and CLI tests
@@ -52,28 +115,35 @@ jobs:
 
       - name: Check for updates and build PR summary
         id: changes
+        env:
+          TARGET_TIER: ${{ matrix.tier }}
+          TARGET_REPO: ${{ inputs.repo }}
         run: |
           HAS_FAILURES=$(python3 -c 'import json; from pathlib import Path; p=Path("/tmp/sync-failures.json"); print("true" if p.is_file() and json.loads(p.read_text()) else "false")')
           echo "has_failures=$HAS_FAILURES" >> "$GITHUB_OUTPUT"
 
           if [[ -z "$(git status --porcelain)" ]]; then
             echo "has_changes=false" >> "$GITHUB_OUTPUT"
+            echo "has_script_changes=false" >> "$GITHUB_OUTPUT"
             if [[ "$HAS_FAILURES" == "true" ]]; then
-              echo "No skills changed, but one or more upstream repositories failed to sync:"
+              echo "No skills changed for tier '$TARGET_TIER', but one or more upstream repositories failed to sync:"
               cat /tmp/sync-failures.json
               exit 1
             fi
-            echo "All upstream skills are already up to date."
+            echo "All upstream skills for tier '$TARGET_TIER' are already up to date."
             exit 0
           fi
 
           echo "has_changes=true" >> "$GITHUB_OUTPUT"
           python3 - <<'PY'
           import json
+          import os
           import subprocess
           from pathlib import Path
 
           EXEC_EXTS = {".sh", ".bash", ".py", ".js", ".ts", ".mjs", ".cjs", ".ps1", ".rb", ".pl"}
+          tier = os.environ.get("TARGET_TIER", "all")
+          target_repo = os.environ.get("TARGET_REPO", "").strip()
 
           def is_exec_skill_file(rel_path: str) -> bool:
               p = Path(rel_path)
@@ -96,8 +166,19 @@ jobs:
               if old_sha != new_sha:
                   updated_repos.append((repo, old_sha, new_sha, len(src["skills"])))
 
+          # Collect line diff stats (+added/-deleted) for modified/deleted files
+          numstat: dict[str, str] = {}
+          numstat_out = subprocess.check_output(
+              ["git", "diff", "--numstat", "HEAD", "--", "skills/"], text=True
+          )
+          for line in numstat_out.splitlines():
+              cols = line.split("\t")
+              if len(cols) >= 3:
+                  added, deleted, path = cols[0], cols[1], cols[-1]
+                  numstat[path] = f"`+{added}/-{deleted}`" if added != "-" else "`binary`"
+
           # Collect added, modified, or deleted executable files under skills/
-          script_changes: list[tuple[str, str]] = []
+          script_changes: list[tuple[str, str, str]] = []
           diff_out = subprocess.check_output(
               ["git", "diff", "--name-status", "HEAD", "--", "skills/"], text=True
           )
@@ -108,7 +189,7 @@ jobs:
               status = cols[0]
               path = cols[-1]
               if is_exec_skill_file(path):
-                  script_changes.append((status, path))
+                  script_changes.append((status, path, numstat.get(path, "-")))
 
           untracked_out = subprocess.check_output(
               ["git", "ls-files", "--others", "--exclude-standard", "--", "skills/"],
@@ -117,15 +198,24 @@ jobs:
           for path in untracked_out.splitlines():
               path = path.strip()
               if path and is_exec_skill_file(path):
-                  script_changes.append(("A", path))
+                  try:
+                      nlines = len(Path(path).read_text(encoding="utf-8", errors="ignore").splitlines())
+                      stat = f"`+{nlines}/-0`"
+                  except OSError:
+                      stat = "`new`"
+                  script_changes.append(("A", path, stat))
+
+          with open(os.environ["GITHUB_OUTPUT"], "a", encoding="utf-8") as fh:
+              fh.write(f"has_script_changes={'true' if script_changes else 'false'}\n")
 
           failures = []
           fail_path = Path("/tmp/sync-failures.json")
           if fail_path.is_file():
               failures = json.loads(fail_path.read_text(encoding="utf-8"))
 
+          scope_label = f"repo `{target_repo}`" if target_repo else f"tier `{tier}`"
           lines = [
-              "## Upstream Skills Sync",
+              f"## Upstream Skills Sync ({scope_label})",
               "",
               "Automated sync via `scripts/sync-skills.py` followed by `scripts/validate-skills.py` (0 errors, 0 security flags).",
               "",
@@ -145,19 +235,38 @@ jobs:
               lines.append("")
 
           if script_changes:
+              sorted_scripts = sorted(script_changes, key=lambda x: x[1])
               lines += [
                   "### Executable Script Changes (Manual Review Required)",
                   "",
-                  f"{len(script_changes)} executable file(s) changed under `skills/`. Review every added or modified script before merging:",
+                  f"{len(sorted_scripts)} executable file(s) changed under `skills/`. Review every added or modified script before merging:",
                   "",
-                  "| Change | File |",
-                  "| :--- | :--- |",
+                  "| Change | Diff | File |",
+                  "| :--- | :--- | :--- |",
               ]
-              for status, path in sorted(script_changes, key=lambda x: x[1])[:80]:
-                  lines.append(f"| `{status}` | `{path}` |")
-              if len(script_changes) > 80:
-                  lines.append(f"| ... | `+{len(script_changes) - 80} more executable files` |")
+              for status, path, stat in sorted_scripts[:40]:
+                  lines.append(f"| `{status}` | {stat} | `{path}` |")
+              if len(sorted_scripts) > 40:
+                  rest = sorted_scripts[40:]
+                  lines += [
+                      "",
+                      "<details>",
+                      f"<summary>Show remaining {len(rest)} executable script change(s)</summary>",
+                      "",
+                      "| Change | Diff | File |",
+                      "| :--- | :--- | :--- |",
+                  ]
+                  for status, path, stat in rest:
+                      lines.append(f"| `{status}` | {stat} | `{path}` |")
+                  lines += ["", "</details>"]
               lines.append("")
+          else:
+              lines += [
+                  "### Executable Script Changes",
+                  "",
+                  "None (`prompt-only-sync`: only markdown, docs, or metadata changed).",
+                  "",
+              ]
 
           if updated_repos:
               lines += [
@@ -190,30 +299,46 @@ jobs:
         if: steps.changes.outputs.has_changes == 'true'
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          TARGET_TIER: ${{ matrix.tier }}
           HAS_FAILURES: ${{ steps.changes.outputs.has_failures }}
+          HAS_SCRIPT_CHANGES: ${{ steps.changes.outputs.has_script_changes }}
         run: |
-          BRANCH="chore/sync-upstream-skills"
+          BRANCH="chore/sync-upstream-${TARGET_TIER}"
+          TITLE="chore: sync upstream skills (${TARGET_TIER})"
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
 
           git checkout -B "$BRANCH"
           git add -A
-          git commit -m "chore: sync upstream skills"
+          git commit -m "$TITLE"
           git push --force origin "$BRANCH"
 
           EXISTING_PR=$(gh pr list --head "$BRANCH" --state open --json number --jq '.[0].number // empty')
           if [[ -n "$EXISTING_PR" ]]; then
-            gh pr edit "$EXISTING_PR" --body-file /tmp/pr-body.md
+            gh pr edit "$EXISTING_PR" --title "$TITLE" --body-file /tmp/pr-body.md
             PR_NUM="$EXISTING_PR"
             echo "Updated PR #$PR_NUM"
           else
             PR_URL=$(gh pr create \
               --base main \
               --head "$BRANCH" \
-              --title "chore: sync upstream skills" \
+              --title "$TITLE" \
               --body-file /tmp/pr-body.md)
             PR_NUM=$(basename "$PR_URL")
             echo "Created PR #$PR_NUM"
+          fi
+
+          gh label create "tier:${TARGET_TIER}" --color "1d76db" --description "Upstream sync for ${TARGET_TIER} sources" 2>/dev/null || true
+          gh label create "has-script-changes" --color "e11d48" --description "Sync PR adds or modifies executable scripts requiring manual review" 2>/dev/null || true
+          gh label create "prompt-only-sync" --color "0e8a16" --description "Sync PR modifies only markdown/docs with no executable script changes" 2>/dev/null || true
+          gh pr edit "$PR_NUM" --add-label "tier:${TARGET_TIER}" || true
+
+          if [[ "$HAS_SCRIPT_CHANGES" == "true" ]]; then
+            gh pr edit "$PR_NUM" --add-label "has-script-changes" || true
+            gh pr edit "$PR_NUM" --remove-label "prompt-only-sync" 2>/dev/null || true
+          else
+            gh pr edit "$PR_NUM" --add-label "prompt-only-sync" || true
+            gh pr edit "$PR_NUM" --remove-label "has-script-changes" 2>/dev/null || true
           fi
 
           if [[ "$HAS_FAILURES" == "true" ]]; then

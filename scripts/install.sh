@@ -359,7 +359,7 @@ fi
 
 if [[ -n "$INFO_SKILL" ]]; then
   python3 - "$MANIFEST" "$SKILLS_ROOT" "$INFO_SKILL" <<'PY'
-import json, re, sys
+import datetime as dt, json, re, sys
 from pathlib import Path
 
 manifest = json.load(open(sys.argv[1]))
@@ -444,6 +444,18 @@ print(f"SKILL.md size:  {len(md_lines)} lines, {kib:.1f} KiB (~{approx_tokens} t
 if found["commit"] and found["commit"] != "-":
     date_part = found["commit_date"] or f"synced {found['synced_at']}"
     print(f"Pinned commit:  {found['commit'][:10]} ({date_part})")
+    ref_date_s = found["commit_date"] or found["synced_at"]
+    try:
+        ref_date = dt.date.fromisoformat(ref_date_s)
+        age_days = (dt.datetime.now(dt.timezone.utc).date() - ref_date).days
+        stale_limit = 30 if found["tier"] == "official" else 90
+        if age_days > stale_limit:
+            hint = f" (install directly with 'npx skills add {found['repo']}' for latest SDK changes)" if found["direct_install"] else " (check upstream for recent changes)"
+            print(f"Freshness:      [stale] Pinned commit is {age_days} days old (>{stale_limit}d for {found['tier']}){hint}")
+        elif age_days >= 0:
+            print(f"Freshness:      {age_days} day(s) since pinned commit ({ref_date_s})")
+    except Exception:
+        pass
 if found["direct_install"]:
     print(f"Direct install: npx skills add {found['repo']}  (recommended if you only need this vendor's latest SDK skills)")
 
@@ -548,7 +560,7 @@ fi
 
 if $SHOW_STATUS; then
   python3 - "$MANIFEST" "$SKILLS_ROOT" "$TARGET_DIR" "$MAX_SAFE_SKILLS" <<'PY'
-import json, sys
+import datetime as dt, json, re, sys
 from pathlib import Path
 
 manifest = json.load(open(sys.argv[1]))
@@ -556,13 +568,63 @@ skills_root = Path(sys.argv[2]).resolve()
 target_dir = Path(sys.argv[3])
 max_safe = int(sys.argv[4])
 
+STOPWORDS = {
+    "a", "an", "and", "are", "as", "at", "be", "best", "build", "building", "by",
+    "can", "code", "create", "creating", "do", "does", "for", "from", "guide",
+    "help", "helps", "how", "in", "into", "is", "it", "its", "like", "make",
+    "making", "need", "needs", "of", "on", "or", "patterns", "practices", "project",
+    "projects", "should", "skill", "that", "the", "their", "this", "to", "use",
+    "used", "user", "users", "using", "when", "with", "work", "working", "write",
+    "writing", "your",
+}
+
+def read_desc_tokens(skill_md: Path) -> set[str]:
+    if not skill_md.is_file():
+        return set()
+    txt = skill_md.read_text(encoding="utf-8", errors="replace")
+    m = re.match(r"^---\s*\n(.*?)\n---", txt, re.DOTALL)
+    if not m:
+        return set()
+    lines = m.group(1).splitlines()
+    desc = ""
+    for i, line in enumerate(lines):
+        dm = re.match(r"^description:\s*(.*)$", line)
+        if not dm:
+            continue
+        val = dm.group(1).strip()
+        if val in ("|", ">", "|-", ">-", "|+", ">+"):
+            block = []
+            for nxt in lines[i + 1 :]:
+                if re.match(r"^[ \t]+", nxt):
+                    block.append(nxt.strip())
+                elif nxt.strip() == "":
+                    block.append("")
+                else:
+                    break
+            desc = " ".join(x for x in block if x)
+        elif val:
+            desc = val.strip('"').strip("'")
+        else:
+            block = []
+            for nxt in lines[i + 1 :]:
+                if re.match(r"^[ \t]+", nxt):
+                    block.append(nxt.strip())
+                else:
+                    break
+            desc = " ".join(block)
+        break
+    toks = [t.rstrip(".") for t in re.findall(r"[a-z0-9][a-z0-9.+#_-]{1,}", desc.lower())]
+    return {t for t in toks if len(t) >= 3 and t not in STOPWORDS}
+
 catalog_tier = {}
+catalog_meta = {}
 for loc in manifest.get("local_skills", []):
     catalog_tier[loc["dest"]] = "local"
 for src in manifest.get("sources", []):
     t = src.get("source_type", "community")
     for entry in src["skills"]:
         catalog_tier[entry["dest"]] = t
+        catalog_meta[entry["dest"]] = (t, src.get("commit_date") or src.get("synced_at") or "", src.get("repo", ""))
 
 if not target_dir.is_dir():
     print(f"Target directory does not exist yet: {target_dir} (0 skills installed).")
@@ -605,6 +667,7 @@ if len(installed) > max_safe:
     )
 
 inst_set = {x[0] for x in installed}
+manual_pairs = set()
 for gname, members in manifest.get("overlap_groups", {}).items():
     active = [m for m in members if m in inst_set]
     if len(active) > 1:
@@ -612,6 +675,57 @@ for gname, members in manifest.get("overlap_groups", {}).items():
             f"[warn] Overlap group '{gname}': {', '.join(active)} are all installed.",
             file=sys.stderr,
         )
+        for i, a in enumerate(active):
+            for b in active[i + 1 :]:
+                manual_pairs.add(tuple(sorted((a, b))))
+
+tok_by_skill = {}
+for name, origin, _ in installed:
+    if origin.startswith("broken"):
+        continue
+    toks = read_desc_tokens(target_dir / name / "SKILL.md")
+    if toks:
+        tok_by_skill[name] = toks
+
+names_sorted = sorted(tok_by_skill.keys())
+for i, a in enumerate(names_sorted):
+    ta = tok_by_skill[a]
+    if len(ta) < 4:
+        continue
+    for b in names_sorted[i + 1 :]:
+        if (a, b) in manual_pairs:
+            continue
+        tb = tok_by_skill[b]
+        if len(tb) < 4:
+            continue
+        inter = ta & tb
+        if len(inter) >= 4:
+            score = len(inter) / len(ta | tb)
+            if score >= 0.35:
+                shared = ", ".join(sorted(inter)[:5])
+                print(
+                    f"[warn] Similar trigger descriptions ({score:.2f}): {a} <-> {b} (shared: {shared}). Consider keeping only one active.",
+                    file=sys.stderr,
+                )
+
+today = dt.datetime.now(dt.timezone.utc).date()
+stale = []
+for name, origin, _ in installed:
+    if origin.startswith("broken") or name not in catalog_meta:
+        continue
+    tier, ref_date_s, _ = catalog_meta[name]
+    try:
+        age_days = (today - dt.date.fromisoformat(ref_date_s)).days
+    except Exception:
+        continue
+    limit = 30 if tier == "official" else 90
+    if age_days > limit:
+        stale.append(f"{name} ({age_days}d)")
+if stale:
+    print(
+        f"[note] Stale pinned skill(s): {', '.join(stale[:8])}. Run '--info <name>' or install directly from the vendor repo.",
+        file=sys.stderr,
+    )
 PY
   exit 0
 fi
@@ -763,7 +877,7 @@ PY
 
 # Pre-flight safety checks: cumulative threshold, non-managed overwrite protection, overlaps, and scripts
 python3 - "$MANIFEST" "$SKILLS_ROOT" "$TARGET_DIR" "$SELECTED_SKILLS" "$MAX_SAFE_SKILLS" "$FORCE" <<'PY'
-import json, sys
+import json, re, sys
 from pathlib import Path
 
 manifest = json.load(open(sys.argv[1]))
@@ -816,6 +930,7 @@ if conflicts and not force:
     print("Back up or rename your custom skill(s), or re-run with --force to replace them.", file=sys.stderr)
     sys.exit(2)
 
+manual_pairs = set()
 for gname, members in manifest.get("overlap_groups", {}).items():
     active = [m for m in members if m in combined]
     in_sel = [m for m in members if m in selected_set]
@@ -824,6 +939,85 @@ for gname, members in manifest.get("overlap_groups", {}).items():
             f"[warn] Overlap group '{gname}': {', '.join(active)} cover similar workflows; consider keeping only one active.",
             file=sys.stderr,
         )
+        for i, a in enumerate(active):
+            for b in active[i + 1 :]:
+                manual_pairs.add(tuple(sorted((a, b))))
+
+STOPWORDS = {
+    "a", "an", "and", "are", "as", "at", "be", "best", "build", "building", "by",
+    "can", "code", "create", "creating", "do", "does", "for", "from", "guide",
+    "help", "helps", "how", "in", "into", "is", "it", "its", "like", "make",
+    "making", "need", "needs", "of", "on", "or", "patterns", "practices", "project",
+    "projects", "should", "skill", "that", "the", "their", "this", "to", "use",
+    "used", "user", "users", "using", "when", "with", "work", "working", "write",
+    "writing", "your",
+}
+
+def read_desc_tokens(skill_md: Path) -> set[str]:
+    if not skill_md.is_file():
+        return set()
+    txt = skill_md.read_text(encoding="utf-8", errors="replace")
+    m = re.match(r"^---\s*\n(.*?)\n---", txt, re.DOTALL)
+    if not m:
+        return set()
+    lines = m.group(1).splitlines()
+    desc = ""
+    for i, line in enumerate(lines):
+        dm = re.match(r"^description:\s*(.*)$", line)
+        if not dm:
+            continue
+        val = dm.group(1).strip()
+        if val in ("|", ">", "|-", ">-", "|+", ">+"):
+            block = []
+            for nxt in lines[i + 1 :]:
+                if re.match(r"^[ \t]+", nxt):
+                    block.append(nxt.strip())
+                elif nxt.strip() == "":
+                    block.append("")
+                else:
+                    break
+            desc = " ".join(x for x in block if x)
+        elif val:
+            desc = val.strip('"').strip("'")
+        else:
+            block = []
+            for nxt in lines[i + 1 :]:
+                if re.match(r"^[ \t]+", nxt):
+                    block.append(nxt.strip())
+                else:
+                    break
+            desc = " ".join(block)
+        break
+    toks = [t.rstrip(".") for t in re.findall(r"[a-z0-9][a-z0-9.+#_-]{1,}", desc.lower())]
+    return {t for t in toks if len(t) >= 3 and t not in STOPWORDS}
+
+if len(combined) <= 40:
+    tok_by_skill = {}
+    for sk in sorted(combined):
+        md_path = (skills_root / sk / "SKILL.md") if sk in selected_set else (target_dir / sk / "SKILL.md")
+        toks = read_desc_tokens(md_path)
+        if toks:
+            tok_by_skill[sk] = toks
+    names_sorted = sorted(tok_by_skill.keys())
+    for i, a in enumerate(names_sorted):
+        ta = tok_by_skill[a]
+        if len(ta) < 4:
+            continue
+        for b in names_sorted[i + 1 :]:
+            if (a, b) in manual_pairs or (a not in selected_set and b not in selected_set):
+                continue
+            tb = tok_by_skill[b]
+            if len(tb) < 4:
+                continue
+            inter = ta & tb
+            if len(inter) >= 4:
+                score = len(inter) / len(ta | tb)
+                if score >= 0.35:
+                    shared = ", ".join(sorted(inter)[:5])
+                    print(
+                        f"[warn] Similar trigger descriptions ({score:.2f}): {a} <-> {b} (shared: {shared}); consider keeping only one active.",
+                        file=sys.stderr,
+                    )
 
 EXEC_EXTS = {".sh", ".bash", ".py", ".js", ".ts", ".mjs", ".cjs", ".ps1", ".rb", ".pl"}
 scripted = []

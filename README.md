@@ -82,7 +82,7 @@ Install one of the lean `preset-*` packs first. Full category plugins include do
 
 ## Official vendor repos
 
-Vendored skills in this repository update through a weekly sync pull request. If you only need skills for one fast-moving SDK or cloud platform, installing directly from the vendor repository keeps you closer to upstream changes.
+Vendored skills in this repository update through scheduled per-tier sync pull requests (twice a week for official vendor repos, weekly for curated and community repos). If you only need skills for one fast-moving SDK or cloud platform, installing directly from the vendor repository keeps you closer to upstream changes.
 
 | Vendor repository | Skills here | Last synced | Direct install |
 | :--- | :---: | :--- | :--- |
@@ -108,9 +108,9 @@ Vendored skills in this repository update through a weekly sync pull request. If
 
 ## Security checks and manual review
 
-`scripts/validate-skills.py` runs automated static checks on every commit and upstream sync PR: strict PyYAML frontmatter parsing, LICENSE text verification against `manifest.json`, local link checks, a 5 MiB file size cap, Python AST analysis (resolving aliases for `eval`, `exec`, `os.system`, `os.popen`, non-False `subprocess` `shell=`, unsafe `pickle`/`yaml.load`, and `SyntaxError` under `scripts/`), JS/TS/PowerShell/shell danger patterns, and hidden Unicode or prompt-injection scans. Upstream sync PRs also list added or modified executable scripts for manual review.
+`scripts/validate-skills.py` runs static checks on every commit and sync PR: strict PyYAML frontmatter parsing, recursive `LICENSE` and package-metadata checks against `manifest.json`, local link checks, and a 5 MiB file size cap. For security, it inspects Python AST (aliased `eval`/`exec`/`os.system`/`os.popen`/`builtins`, `getattr`, non-False `subprocess` `shell=`, indirect `sh -c` calls, unsafe `pickle`/`yaml.load`, and `SyntaxError` under `scripts/`), JS/TS/PowerShell/shell patterns, plus hidden Unicode and prompt-injection checks across `SKILL.md`, scripts, and supporting markdown files.
 
-Static checks catch common risky patterns, though they cannot guarantee a skill is safe. Read `SKILL.md` and any bundled `scripts/` before enabling a skill from an unfamiliar source, or run `./scripts/install.sh --info <name>` to inspect size, scripts, and remote install commands first.
+Static checks catch common risky patterns, though they cannot guarantee a skill is safe. Read `SKILL.md` and any bundled `scripts/` before enabling a skill from an unfamiliar source, or run `./scripts/install.sh --info <name>` to inspect size, freshness, scripts, and remote install commands first.
 
 ## Catalog overview
 
@@ -141,10 +141,12 @@ Standalone reference notes stored outside `skills/` (not counted as installable 
 
 Every third-party skill is tracked in [manifest.json](./manifest.json) with its upstream repo, path, tier, pinned commit SHA, and sync date.
 
-Sync upstream skills with git sparse checkout (verifies `LICENSE` text, normalizes frontmatter YAML, updates pinned SHAs only when commits change, and isolates per-repo errors):
+Sync upstream skills with git sparse checkout (verifies root and nested `LICENSE` files, normalizes frontmatter YAML, updates pinned SHAs only when commits change, and isolates per-repo errors):
 
 ```bash
 python3 scripts/sync-skills.py
+# Sync one tier (official, curated, or community):
+python3 scripts/sync-skills.py --tier official
 # Sync one upstream repository:
 python3 scripts/sync-skills.py --repo obra/superpowers
 # Regenerate docs and remove folders dropped from manifest.json:
@@ -158,7 +160,7 @@ python3 scripts/validate-skills.py
 python3 -m unittest discover -s tests -v
 ```
 
-A weekly workflow in [`.github/workflows/sync-upstream.yml`](./.github/workflows/sync-upstream.yml) (or manual dispatch) opens a pull request with upstream compare links, any added or modified executable scripts, and any upstream repositories that failed to sync.
+The workflow in [`.github/workflows/sync-upstream.yml`](./.github/workflows/sync-upstream.yml) opens separate pull requests per tier (`official` twice weekly on Monday and Thursday; `curated` and `community` weekly on Monday, plus manual dispatch). Each PR includes upstream compare links, `has-script-changes` or `prompt-only-sync` labels, per-script diff stats, and any repositories that failed to sync.
 
 ## Contributing
 
