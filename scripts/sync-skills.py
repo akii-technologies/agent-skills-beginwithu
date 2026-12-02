@@ -1,9 +1,10 @@
 #!/usr/bin/env python3
 """
 Reproducibly sync curated agent skills from upstream GitHub repositories
-defined in manifest.json using git sparse checkout, preserve upstream licenses,
-normalize frontmatter names when renamed, prune removed skills when requested,
-and regenerate README.md, SOURCES.md, and .claude-plugin/marketplace.json.
+defined in manifest.json using git sparse checkout, verify upstream licenses,
+normalize frontmatter YAML, isolate per-repo sync failures, prune removed
+skills when requested, and regenerate README.md, CATALOG.md, SOURCES.md, and
+.claude-plugin/marketplace.json.
 """
 
 from __future__ import annotations
@@ -35,6 +36,17 @@ EXECUTABLE_EXTS = {
     ".pl",
 }
 
+LICENSE_PATTERNS: dict[str, re.Pattern[str]] = {
+    "MIT": re.compile(
+        r"MIT License|Permission is hereby granted,\s*free of charge",
+        re.IGNORECASE | re.DOTALL,
+    ),
+    "Apache-2.0": re.compile(
+        r"Apache License[\s,]*(?:Version\s+)?2\.0|https?://www\.apache\.org/licenses/LICENSE-2\.0",
+        re.IGNORECASE | re.DOTALL,
+    ),
+}
+
 IGNORE_PATTERNS = shutil.ignore_patterns(
     ".git",
     ".gitignore",
@@ -63,6 +75,13 @@ def run(cmd: list[str], cwd: Path | None = None) -> str:
     return res.stdout.strip()
 
 
+def verify_license_text(text: str, expected_license: str) -> bool:
+    pat = LICENSE_PATTERNS.get(expected_license)
+    if pat is None:
+        return False
+    return bool(pat.search(text))
+
+
 def count_skill_scripts(skill_dir: Path) -> int:
     if not skill_dir.is_dir():
         return 0
@@ -76,6 +95,19 @@ def count_skill_scripts(skill_dir: Path) -> int:
         ):
             count += 1
     return count
+
+
+def skill_md_stats(skill_md: Path) -> tuple[int, int]:
+    if not skill_md.is_file():
+        return (0, 0)
+    raw = skill_md.read_bytes()
+    lines = len(raw.decode("utf-8", errors="replace").splitlines())
+    return (lines, len(raw))
+
+
+def format_size(lines: int, nbytes: int) -> str:
+    kib = nbytes / 1024.0
+    return f"{lines}L / {kib:.1f} KiB"
 
 
 def parse_frontmatter(skill_md: Path) -> tuple[str, str]:
@@ -151,14 +183,16 @@ def normalize_frontmatter_name(skill_md: Path, expected_name: str) -> None:
     else:
         new_fm = f"name: {expected_name}\n{fm}"
 
+    # Quote any unquoted single-line YAML scalar containing ': ' or trailing ':'
+    # to match validate-skills.py across all frontmatter keys.
     fixed_lines: list[str] = []
     for line in new_fm.splitlines():
-        km = re.match(r"^(description):\s+(.+)$", line)
+        km = re.match(r"^([A-Za-z0-9_-]+):\s+(.+)$", line)
         if km:
             val = km.group(2).strip()
             if (
                 val not in ("|", ">", "|-", ">-", "|+", ">+")
-                and not val.startswith(('"', "'"))
+                and not val.startswith(('"', "'", "[", "{"))
                 and (": " in val or val.endswith(":"))
             ):
                 escaped = val.replace("\\", "\\\\").replace('"', '\\"')
@@ -185,16 +219,18 @@ def find_root_license(repo_dir: Path) -> Path | None:
     return None
 
 
-def skill_has_license(skill_dir: Path) -> bool:
+def find_skill_license(skill_dir: Path) -> Path | None:
     for candidate in ("LICENSE", "LICENSE.txt", "LICENSE.md"):
-        if (skill_dir / candidate).is_file():
-            return True
-    return False
+        p = skill_dir / candidate
+        if p.is_file():
+            return p
+    return None
 
 
 def sync_source(source: dict, local_names: set[str]) -> tuple[str, str]:
     repo = source["repo"]
     branch = source.get("branch", "main")
+    expected_license = source.get("license", "")
     skills = source["skills"]
     url = f"https://github.com/{repo}.git"
 
@@ -237,6 +273,16 @@ def sync_source(source: dict, local_names: set[str]) -> tuple[str, str]:
         commit_date = run(["git", "show", "-s", "--format=%cs", "HEAD"], cwd=tmp_path)
         root_license = find_root_license(tmp_path)
 
+        # Verify upstream root license matches expected permissive license if present
+        if root_license is not None:
+            lic_text = root_license.read_text(encoding="utf-8", errors="replace")
+            if not verify_license_text(lic_text, expected_license):
+                raise RuntimeError(
+                    f"Upstream root LICENSE in {repo}@{commit_sha[:10]} does not match declared license '{expected_license}'"
+                )
+
+        # Stage all skills and verify paths/licenses before mutating skills/
+        staged_entries: list[tuple[Path, str]] = []
         for entry in skills:
             src_rel = entry["src"].strip("/")
             dest_name = entry["dest"].strip("/")
@@ -253,13 +299,26 @@ def sync_source(source: dict, local_names: set[str]) -> tuple[str, str]:
                 raise RuntimeError(
                     f"Missing SKILL.md inside '{src_rel}' in {repo}@{commit_sha[:10]}"
                 )
+            skill_lic = find_skill_license(src_dir)
+            if skill_lic is not None:
+                slic_text = skill_lic.read_text(encoding="utf-8", errors="replace")
+                if not verify_license_text(slic_text, expected_license):
+                    raise RuntimeError(
+                        f"Skill LICENSE in {repo}:{src_rel} does not match declared license '{expected_license}'"
+                    )
+            elif root_license is None:
+                raise RuntimeError(
+                    f"No LICENSE file found for {repo}:{src_rel}"
+                )
+            staged_entries.append((src_dir, dest_name))
 
+        for src_dir, dest_name in staged_entries:
             dest_dir = SKILLS_DIR / dest_name
             if dest_dir.exists():
                 shutil.rmtree(dest_dir)
             shutil.copytree(src_dir, dest_dir, ignore=IGNORE_PATTERNS)
 
-            if not skill_has_license(dest_dir) and root_license is not None:
+            if find_skill_license(dest_dir) is None and root_license is not None:
                 shutil.copy2(root_license, dest_dir / "LICENSE")
 
             normalize_frontmatter_name(dest_dir / "SKILL.md", dest_name)
@@ -279,16 +338,21 @@ def prune_untracked_skills(expected_names: set[str]) -> list[str]:
     return removed
 
 
-def short_desc(text: str, limit: int = 125) -> str:
+def short_desc(text: str, limit: int = 120) -> str:
     text = text.replace("|", "\\|").strip()
     if len(text) <= limit:
         return text
     return text[: limit - 1].rstrip() + "…"
 
 
+def category_anchor(title: str) -> str:
+    return re.sub(r"[^a-z0-9 -]", "", title.lower()).replace(" ", "-")
+
+
 def generate_docs(manifest: dict) -> None:
     categories: dict[str, str] = manifest["categories"]
     presets: dict[str, dict] = manifest.get("presets", {})
+    ref_guides: list[dict] = manifest.get("reference_guides", [])
     by_cat: dict[str, list[dict]] = {k: [] for k in categories}
     all_rows: list[dict] = []
 
@@ -296,23 +360,21 @@ def generate_docs(manifest: dict) -> None:
         dest = loc["dest"]
         sdir = SKILLS_DIR / dest
         skill_md = sdir / "SKILL.md"
-        if loc.get("has_skill_md", True) and skill_md.is_file():
-            _, desc = parse_frontmatter(skill_md)
-            link = f"./skills/{dest}/SKILL.md"
-        else:
-            desc = loc.get("description", "Local reference guide.")
-            link = f"./skills/{dest}/"
+        _, desc = parse_frontmatter(skill_md) if skill_md.is_file() else ("", "")
+        lines, nbytes = skill_md_stats(skill_md)
         row = {
             "name": dest,
             "category": loc["category"],
             "description": desc,
-            "link": link,
+            "link": f"./skills/{dest}/SKILL.md",
             "repo": "local",
             "tier": "local",
             "src": f"skills/{dest}",
             "commit": "-",
             "license": loc.get("license", "MIT"),
             "scripts": count_skill_scripts(sdir),
+            "lines": lines,
+            "bytes": nbytes,
         }
         by_cat[loc["category"]].append(row)
         all_rows.append(row)
@@ -327,6 +389,7 @@ def generate_docs(manifest: dict) -> None:
             sdir = SKILLS_DIR / dest
             skill_md = sdir / "SKILL.md"
             _, desc = parse_frontmatter(skill_md) if skill_md.is_file() else ("", "")
+            lines, nbytes = skill_md_stats(skill_md)
             row = {
                 "name": dest,
                 "category": entry["category"],
@@ -338,6 +401,8 @@ def generate_docs(manifest: dict) -> None:
                 "commit": commit[:10] if commit else "-",
                 "license": lic,
                 "scripts": count_skill_scripts(sdir),
+                "lines": lines,
+                "bytes": nbytes,
             }
             by_cat[entry["category"]].append(row)
             all_rows.append(row)
@@ -348,7 +413,11 @@ def generate_docs(manifest: dict) -> None:
     tier_order = {"official": 0, "curated": 1, "community": 2}
     sorted_sources = sorted(
         manifest.get("sources", []),
-        key=lambda s: (tier_order.get(s.get("source_type", "community"), 9), -len(s["skills"]), s["repo"].lower()),
+        key=lambda s: (
+            tier_order.get(s.get("source_type", "community"), 9),
+            -len(s["skills"]),
+            s["repo"].lower(),
+        ),
     )
     direct_vendor_sources = [
         s for s in sorted_sources if s.get("direct_install") and s.get("skills")
@@ -358,9 +427,9 @@ def generate_docs(manifest: dict) -> None:
     sources_lines = [
         "# Upstream sources and license attribution",
         "",
-        "All third-party skills in this repository come from MIT or Apache-2.0 repositories, with their original `LICENSE` files kept inside each skill directory.",
+        "All third-party skills in this repository come from MIT or Apache-2.0 repositories, with their original `LICENSE` files kept inside each skill directory and verified during sync.",
         "",
-        "Each upstream repository is tagged as `official` (first-party vendor repo), `curated` (focused author collection), or `community` (large multi-domain repo). If you only need fast-moving SDK skills from one vendor, use the direct install command listed below.",
+        "Each upstream repository is tagged `official` (first-party vendor repo), `curated` (focused author collection), or `community` (large multi-domain repo). If you only need fast-moving SDK skills from one vendor, use the direct install command listed below.",
         "",
         "## Upstream repositories",
         "",
@@ -387,8 +456,8 @@ def generate_docs(manifest: dict) -> None:
         "",
         "## Per-skill attribution",
         "",
-        "| Skill | Category | Tier | Scripts | Upstream source | Upstream path | Commit | License |",
-        "| :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- |",
+        "| Skill | Category | Tier | Size | Scripts | Upstream source | Upstream path | Commit | License |",
+        "| :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- |",
     ]
     for row in sorted(all_rows, key=lambda r: r["name"]):
         if row["repo"] == "local":
@@ -396,32 +465,73 @@ def generate_docs(manifest: dict) -> None:
         else:
             repo_cell = f"[`{row['repo']}`](https://github.com/{row['repo']})"
         script_cell = f"`scripts ({row['scripts']})`" if row["scripts"] else "prompt"
+        size_cell = format_size(row["lines"], row["bytes"])
         sources_lines.append(
-            f"| [`{row['name']}`]({row['link']}) | `{row['category']}` | `{row['tier']}` | {script_cell} | {repo_cell} | `{row['src']}` | `{row['commit']}` | `{row['license']}` |"
+            f"| [`{row['name']}`]({row['link']}) | `{row['category']}` | `{row['tier']}` | `{size_cell}` | {script_cell} | {repo_cell} | `{row['src']}` | `{row['commit']}` | `{row['license']}` |"
         )
 
     (ROOT / "SOURCES.md").write_text("\n".join(sources_lines) + "\n", encoding="utf-8")
 
-    # --- Write README.md ---
+    # --- Write CATALOG.md (full per-category tables) ---
+    catalog_lines = [
+        "# Full skill catalog",
+        "",
+        f"{total_skills} installable `SKILL.md` skills across {len(categories)} categories. See [README.md](./README.md) for quick install commands, lean presets, and direct vendor installs.",
+        "",
+        "## Categories",
+        "",
+        "| Category | ID | Skills |",
+        "| :--- | :--- | :---: |",
+    ]
+    for cat_id, cat_title in categories.items():
+        anchor = category_anchor(cat_title)
+        catalog_lines.append(
+            f"| [{cat_title}](#{anchor}) | `{cat_id}` | {len(by_cat[cat_id])} |"
+        )
+
+    for cat_id, cat_title in categories.items():
+        rows = sorted(by_cat[cat_id], key=lambda r: r["name"])
+        catalog_lines += [
+            "",
+            f"## {cat_title}",
+            "",
+            "| Skill | Description | Source | Tier | Size | Scripts | License |",
+            "| :--- | :--- | :--- | :--- | :--- | :--- | :--- |",
+        ]
+        for r in rows:
+            src_label = (
+                "local"
+                if r["repo"] == "local"
+                else f"[`{r['repo']}`](https://github.com/{r['repo']})"
+            )
+            script_label = f"`scripts ({r['scripts']})`" if r["scripts"] else "prompt"
+            size_label = format_size(r["lines"], r["bytes"])
+            catalog_lines.append(
+                f"| [`{r['name']}`]({r['link']}) | {short_desc(r['description'])} | {src_label} | `{r['tier']}` | `{size_label}` | {script_label} | `{r['license']}` |"
+            )
+
+    (ROOT / "CATALOG.md").write_text("\n".join(catalog_lines) + "\n", encoding="utf-8")
+
+    # --- Write compact README.md ---
     readme_lines = [
         "# Agent Skills Collection",
         "",
-        f"[![Skills](https://img.shields.io/badge/Skills-{total_skills}-4f46e5?style=for-the-badge&labelColor=21262d&logo=markdown&logoColor=white)](#catalog-overview) "
+        f"[![Skills](https://img.shields.io/badge/Skills-{total_skills}-4f46e5?style=for-the-badge&labelColor=21262d&logo=markdown&logoColor=white)](./CATALOG.md) "
         f"[![Categories](https://img.shields.io/badge/Categories-{len(categories)}-30363d?style=for-the-badge&labelColor=21262d&logo=bookstack&logoColor=a5b4fc)](#catalog-overview) "
         f"[![Sources](https://img.shields.io/badge/Sources-{total_sources}-30363d?style=for-the-badge&labelColor=21262d&logo=git&logoColor=38bdf8)](./SOURCES.md) "
         "[![License](https://img.shields.io/badge/License-MIT_%2F_Apache--2.0-30363d?style=for-the-badge&labelColor=21262d&logo=opensourceinitiative&logoColor=34d399)](./LICENSE) "
         "[![Stars](https://img.shields.io/github/stars/beginwithu/agent-skills?style=for-the-badge&label=Stars&labelColor=21262d&color=30363d&logo=github&logoColor=fbbf24)](https://github.com/beginwithu/agent-skills/stargazers)",
         "",
-        f"{total_skills} open-source `SKILL.md` skills collected from {total_sources} MIT and Apache-2.0 repositories, plus {local_count} local ones. Each upstream source is tagged `official`, `curated`, or `community` so you can tell first-party vendor skills apart from large community repositories.",
+        f"{total_skills} installable open-source `SKILL.md` skills collected from {total_sources} MIT and Apache-2.0 repositories, plus {local_count} local ones. Each upstream repository is tagged `official`, `curated`, or `community` so you can tell first-party vendor skills apart from large community repositories.",
         "",
         "Works with Antigravity, Claude Code, OpenAI Codex, Cursor, Gemini CLI, and other agents that follow the [Agent Skills](https://agentskills.io) format.",
         "",
         "## How this catalog is organized",
         "",
-        "- Every third-party skill is MIT or Apache-2.0, keeps its original `LICENSE` file, and is pinned to an upstream commit SHA and sync date in [manifest.json](./manifest.json) and [SOURCES.md](./SOURCES.md).",
+        "- Every third-party skill is MIT or Apache-2.0, keeps its original `LICENSE` file (checked automatically during sync and CI), and is pinned to an upstream commit SHA and sync date in [manifest.json](./manifest.json) and [SOURCES.md](./SOURCES.md).",
         "- Sources are grouped into three tiers: `official` (vendor repos such as Cloudflare, Stripe, Supabase, Docker, and Anthropic), `curated` (focused author collections), and `community` (large multi-domain repos), plus `local`.",
-        "- Catalog tables show whether each skill is `prompt` only or bundles executable files (`scripts (N)`).",
-        "- Start with a 4 to 6 skill preset via `./scripts/install.sh --preset <id>` or pick individual skills with `--skill <name>`. Bulk installs over 10 skills require `--force`.",
+        "- [CATALOG.md](./CATALOG.md) lists all skills with their tier, `SKILL.md` size (lines and KiB), and whether they are `prompt` only or bundle executable `scripts (N)`.",
+        "- Start with a 4 to 6 skill preset via `./scripts/install.sh --preset <id>` or pick individual skills with `--skill <name>`. Having more than 10 active skills (including already installed ones) or overwriting non-symlink directories requires `--force`.",
         "",
         "## Start here: lean presets",
         "",
@@ -442,7 +552,7 @@ def generate_docs(manifest: dict) -> None:
         "",
         "### Option 1: Universal Skills CLI (`npx skills`)",
         "",
-        "Install one skill at a time, or open the interactive picker to browse presets and categories:",
+        "Install one skill at a time without cloning the full repository, or open the interactive picker to browse presets and categories:",
         "",
         "```bash",
         "# Install a single skill (recommended)",
@@ -454,29 +564,33 @@ def generate_docs(manifest: dict) -> None:
         "",
         "### Option 2: Local installer (`install.sh`)",
         "",
-        "Clone the repo, search or inspect skills first, then symlink (default) or copy only what you use. Symlinked skills update when you run `git pull`:",
+        "Clone the repo, search or inspect skills first, then symlink (default) or copy only what you use. Supported targets: `claude`, `antigravity`, `codex`, `cursor`, `gemini`, or `--dir <path>`.",
         "",
         "```bash",
         "git clone https://github.com/beginwithu/agent-skills.git",
         "cd agent-skills",
         "",
-        "# Search by keyword (sorted official -> curated -> community) and inspect before installing",
-        "./scripts/install.sh --search postgres",
+        "# Search with optional --tier, --category, or --prompt-only filters, then inspect before installing",
+        "./scripts/install.sh --search postgres --tier official",
         "./scripts/install.sh --info webapp-testing",
         "",
         "# Install a lean 4-6 skill starter preset",
         "./scripts/install.sh --list-presets",
         "./scripts/install.sh --target claude --preset core-swe",
         "",
-        "# Or install individual skills into Claude Code, Antigravity, or Codex",
+        "# Install individual skills into Claude Code, Antigravity, Codex, Cursor, or Gemini CLI",
         "./scripts/install.sh --target claude --skill spec-driven-development --skill systematic-debugging",
-        "./scripts/install.sh --target antigravity --skill linux-desktop-max-perf --skill humanizer",
-        "./scripts/install.sh --target codex --skill api-and-interface-design --skill supabase-postgres-best-practices",
+        "./scripts/install.sh --target cursor --skill react-patterns --skill web-perf",
+        "./scripts/install.sh --target gemini --skill api-and-interface-design --skill supabase-postgres-best-practices",
+        "",
+        "# Check installed skills or remove one later",
+        "./scripts/install.sh --target claude --status",
+        "./scripts/install.sh --target claude --uninstall systematic-debugging",
         "",
         "# Copy into a project-local skills directory instead of symlinking",
         "./scripts/install.sh --dir /path/to/project/.agents/skills --copy --skill web-perf",
         "",
-        "# Installing >10 skills (via --category or --all) requires --force",
+        "# Exceeding 10 total active skills or overwriting custom folders requires --force",
         "./scripts/install.sh --target claude --category server-maintenance --force",
         "```",
         "",
@@ -507,39 +621,34 @@ def generate_docs(manifest: dict) -> None:
         "",
         "## Security checks and manual review",
         "",
-        "`scripts/validate-skills.py` runs automated static checks on every commit and upstream sync PR: strict YAML frontmatter parsing, local relative link verification, a 5 MiB file size cap, Python AST checks (`eval`, `exec`, `os.system`, `subprocess` with `shell=True`, unsafe `pickle`/`yaml.load`), JS/TS/PowerShell/shell danger patterns, and hidden Unicode or prompt-injection scans. Upstream sync PRs also flag added or modified executable scripts for manual review.",
+        "`scripts/validate-skills.py` runs automated static checks on every commit and upstream sync PR: strict PyYAML frontmatter parsing, LICENSE text verification against `manifest.json`, local link checks, a 5 MiB file size cap, Python AST analysis (resolving aliases for `eval`, `exec`, `os.system`, `os.popen`, non-False `subprocess` `shell=`, unsafe `pickle`/`yaml.load`, and `SyntaxError` under `scripts/`), JS/TS/PowerShell/shell danger patterns, and hidden Unicode or prompt-injection scans. Upstream sync PRs also list added or modified executable scripts for manual review.",
         "",
-        "Static checks catch common risky patterns, though they cannot guarantee a skill is safe. Read `SKILL.md` and any bundled `scripts/` before enabling a skill from an unfamiliar source, or run `./scripts/install.sh --info <name>` to inspect it first.",
+        "Static checks catch common risky patterns, though they cannot guarantee a skill is safe. Read `SKILL.md` and any bundled `scripts/` before enabling a skill from an unfamiliar source, or run `./scripts/install.sh --info <name>` to inspect size, scripts, and remote install commands first.",
         "",
         "## Catalog overview",
+        "",
+        "Browse the full per-skill tables (with tier, size, and script counts) in [CATALOG.md](./CATALOG.md):",
         "",
         "| Category | ID | Skills |",
         "| :--- | :--- | :---: |",
     ]
     for cat_id, cat_title in categories.items():
-        anchor = re.sub(r"[^a-z0-9 -]", "", cat_title.lower()).replace(" ", "-")
+        anchor = category_anchor(cat_title)
         readme_lines.append(
-            f"| [{cat_title}](#{anchor}) | `{cat_id}` | {len(by_cat[cat_id])} |"
+            f"| [{cat_title}](./CATALOG.md#{anchor}) | `{cat_id}` | {len(by_cat[cat_id])} |"
         )
 
-    for cat_id, cat_title in categories.items():
-        rows = sorted(by_cat[cat_id], key=lambda r: r["name"])
+    if ref_guides:
         readme_lines += [
             "",
-            f"## {cat_title}",
+            "## Local reference guides",
             "",
-            "| Skill | Description | Source | Tier | Scripts | License |",
-            "| :--- | :--- | :--- | :--- | :--- | :--- |",
+            "Standalone reference notes stored outside `skills/` (not counted as installable `SKILL.md` skills):",
+            "",
         ]
-        for r in rows:
-            src_label = (
-                "local"
-                if r["repo"] == "local"
-                else f"[`{r['repo']}`](https://github.com/{r['repo']})"
-            )
-            script_label = f"`scripts ({r['scripts']})`" if r["scripts"] else "prompt"
+        for rg in ref_guides:
             readme_lines.append(
-                f"| [`{r['name']}`]({r['link']}) | {short_desc(r['description'])} | {src_label} | `{r['tier']}` | {script_label} | `{r['license']}` |"
+                f"- [`{rg['name']}`](./{rg['path']}/): {rg.get('description', '')}"
             )
 
     readme_lines += [
@@ -548,7 +657,7 @@ def generate_docs(manifest: dict) -> None:
         "",
         "Every third-party skill is tracked in [manifest.json](./manifest.json) with its upstream repo, path, tier, pinned commit SHA, and sync date.",
         "",
-        "Sync upstream skills with git sparse checkout (keeps `LICENSE` files, normalizes frontmatter names, updates pinned SHAs and commit dates, and fails if an upstream path moves or disappears):",
+        "Sync upstream skills with git sparse checkout (verifies `LICENSE` text, normalizes frontmatter YAML, updates pinned SHAs only when commits change, and isolates per-repo errors):",
         "",
         "```bash",
         "python3 scripts/sync-skills.py",
@@ -558,19 +667,20 @@ def generate_docs(manifest: dict) -> None:
         "python3 scripts/sync-skills.py --docs-only --prune",
         "```",
         "",
-        "Run the validator locally:",
+        "Run the validator and automated test suite locally:",
         "",
         "```bash",
         "python3 scripts/validate-skills.py",
+        "python3 -m unittest discover -s tests -v",
         "```",
         "",
-        "A weekly workflow in [`.github/workflows/sync-upstream.yml`](./.github/workflows/sync-upstream.yml) (or manual dispatch) opens a pull request with upstream compare links and a list of any added or modified executable scripts.",
+        "A weekly workflow in [`.github/workflows/sync-upstream.yml`](./.github/workflows/sync-upstream.yml) (or manual dispatch) opens a pull request with upstream compare links, any added or modified executable scripts, and any upstream repositories that failed to sync.",
         "",
         "## Contributing",
         "",
         "Want to add a useful MIT or Apache-2.0 skill?",
         "1. Add the upstream repository (`source_type`, `license`, `skills`) to [manifest.json](./manifest.json).",
-        "2. Run `python3 scripts/sync-skills.py` and `python3 scripts/validate-skills.py` (must pass with `0` errors and `0` security flags).",
+        "2. Run `python3 scripts/sync-skills.py`, `python3 scripts/validate-skills.py`, and `python3 -m unittest discover -s tests -v`.",
         "3. Open a pull request.",
         "",
         "See [SOURCES.md](./SOURCES.md) for pinned commit SHAs, sync dates, and per-skill license attribution.",
@@ -631,9 +741,28 @@ def generate_docs(manifest: dict) -> None:
         json.dumps(marketplace, indent=2) + "\n", encoding="utf-8"
     )
     print(
-        f"[docs] Generated README.md, SOURCES.md, and .claude-plugin/marketplace.json "
+        f"[docs] Generated README.md, CATALOG.md, SOURCES.md, and .claude-plugin/marketplace.json "
         f"({total_skills} skills, {len(presets)} presets, {cat_plugin_count} category groups)."
     )
+
+
+def apply_sync_result(src: dict, new_sha: str, commit_date: str, today_utc: str) -> bool:
+    """Update pinned commit metadata only when upstream SHA actually changed."""
+    old_sha = src.get("commit", "")
+    changed = False
+    if new_sha != old_sha:
+        src["commit"] = new_sha
+        src["commit_date"] = commit_date
+        src["synced_at"] = today_utc
+        changed = True
+    else:
+        if commit_date and not src.get("commit_date"):
+            src["commit_date"] = commit_date
+            changed = True
+        if not src.get("synced_at"):
+            src["synced_at"] = today_utc
+            changed = True
+    return changed
 
 
 def main() -> int:
@@ -643,7 +772,7 @@ def main() -> int:
     parser.add_argument(
         "--docs-only",
         action="store_true",
-        help="Skip git fetching and only regenerate README.md, SOURCES.md, and marketplace.json",
+        help="Skip git fetching and only regenerate README.md, CATALOG.md, SOURCES.md, and marketplace.json",
     )
     parser.add_argument(
         "--prune",
@@ -655,9 +784,19 @@ def main() -> int:
         action="append",
         help="Only sync specific upstream repo(s), e.g. --repo obra/superpowers",
     )
+    parser.add_argument(
+        "--continue-on-error",
+        action="store_true",
+        help="Continue syncing remaining repos if one fails and exit 0 when at least one repo succeeds",
+    )
+    parser.add_argument(
+        "--failure-report",
+        help="Optional JSON path to record failed upstream repositories",
+    )
     args = parser.parse_args()
 
-    manifest = json.loads(MANIFEST_PATH.read_text(encoding="utf-8"))
+    original_text = MANIFEST_PATH.read_text(encoding="utf-8")
+    manifest = json.loads(original_text)
     local_names = {x["dest"] for x in manifest.get("local_skills", [])}
 
     seen: set[str] = set(local_names)
@@ -672,19 +811,34 @@ def main() -> int:
 
     SKILLS_DIR.mkdir(parents=True, exist_ok=True)
 
+    failures: list[dict[str, str]] = []
+    succeeded = 0
+    manifest_changed = False
+
     if not args.docs_only:
         filter_repos = set(args.repo) if args.repo else None
         today_utc = dt.datetime.now(dt.timezone.utc).strftime("%Y-%m-%d")
         for src in manifest.get("sources", []):
-            if filter_repos and src["repo"] not in filter_repos:
+            repo = src["repo"]
+            if filter_repos and repo not in filter_repos:
                 continue
-            sha, commit_date = sync_source(src, local_names)
-            src["commit"] = sha
-            src["commit_date"] = commit_date
-            src["synced_at"] = today_utc
+            try:
+                sha, commit_date = sync_source(src, local_names)
+                if apply_sync_result(src, sha, commit_date, today_utc):
+                    manifest_changed = True
+                succeeded += 1
+            except Exception as exc:
+                print(f"[error] Failed to sync {repo}: {exc}", file=sys.stderr)
+                failures.append({"repo": repo, "error": str(exc)})
 
-        MANIFEST_PATH.write_text(
-            json.dumps(manifest, indent=2) + "\n", encoding="utf-8"
+        if manifest_changed:
+            MANIFEST_PATH.write_text(
+                json.dumps(manifest, indent=2) + "\n", encoding="utf-8"
+            )
+
+    if args.failure_report:
+        Path(args.failure_report).write_text(
+            json.dumps(failures, indent=2) + "\n", encoding="utf-8"
         )
 
     if args.prune:
@@ -692,6 +846,14 @@ def main() -> int:
         print(f"[prune] Removed {len(removed)} untracked skill directory(ies).")
 
     generate_docs(manifest)
+
+    if failures:
+        print(
+            f"[summary] {succeeded} repo(s) synced, {len(failures)} repo(s) failed.",
+            file=sys.stderr,
+        )
+        if not args.continue_on_error or succeeded == 0:
+            return 1
     return 0
 
 

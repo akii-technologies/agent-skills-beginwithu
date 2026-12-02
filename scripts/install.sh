@@ -15,42 +15,55 @@ DRY_RUN=false
 FORCE=false
 LIST_SKILLS=false
 LIST_PRESETS=false
+SHOW_STATUS=false
+PROMPT_ONLY=false
 SEARCH_QUERY=""
 INFO_SKILL=""
+TIER_FILTER=""
 CATEGORIES=()
 SKILLS=()
 PRESETS=()
+UNINSTALL_SKILLS=()
 
 usage() {
   cat <<'EOF'
 Usage: ./scripts/install.sh [OPTIONS]
 
-Install curated agent skills from this repository into your AI agent's skills directory.
-Keep your active skills folder lean (<= 10 skills) to avoid context bloat and trigger collisions.
+Install or manage curated agent skills from this repository in your AI agent's skills directory.
+Keep your active skills folder lean (<= 10 total active skills) to avoid context bloat and trigger collisions.
 
-Target (choose one for install):
-  --target antigravity    Install to ~/.gemini/config/skills
-  --target claude         Install to ~/.claude/skills
-  --target codex          Install to ~/.codex/skills
-  --dir <path>            Install to a custom directory
+Target (choose one for install / uninstall / status):
+  --target antigravity    Use ~/.gemini/config/skills
+  --target claude         Use ~/.claude/skills
+  --target codex          Use ~/.codex/skills
+  --target cursor         Use ~/.cursor/skills
+  --target gemini         Use ~/.gemini/skills
+  --dir <path>            Use a custom directory
 
-Selection (choose one or more):
+Selection (choose one or more for install):
   --skill <name>          Install a specific skill by name (repeatable; recommended)
   --preset <id>           Install a lean 4-6 skill starter pack (repeatable; recommended)
-  --category <id>         Install all skills in a category (repeatable; requires --force if >10 skills)
+  --category <id>         Install all skills in a category (repeatable; requires --force if total >10)
   --all                   Install all skills that contain SKILL.md (requires --force; not recommended)
+
+Management:
+  --status                List installed skills in target dir, origin, overlaps, and total count
+  --list-installed        Alias for --status
+  --uninstall <name>      Remove an installed skill from target dir (repeatable; requires --force for non-symlinks)
 
 Discovery & Inspection:
   --list-presets          Print available lean starter presets and exit
   --list-categories       Print available categories and exit
   --list-skills           Print installable skill names (optionally filtered by --category)
-  --search <query>        Search skills by name, description, category, repo, or tier
-  --info <name>           Inspect a skill's source, freshness, bundled scripts, overlaps, and SKILL.md preview
+  --search <query>        Search skills (optional filters: --tier, --category, --prompt-only)
+  --tier <tier>           Filter --search by tier: official, curated, community, local
+  --prompt-only           Filter --search to prompt-only skills (no executable scripts)
+  --info <name>           Inspect a skill's source, size, freshness, scripts, overlaps, and SKILL.md preview
 
 Options:
   --copy                  Copy skill folders instead of symlinking (default: symlink)
-  --force                 Allow installing more than 10 skills at once
-  --dry-run               Show what would be installed without modifying disk
+  --force                 Allow >10 total active skills, overwriting custom folders, or removing non-symlinks
+  --dry-run               Show what would change without modifying disk
   -h, --help              Show this help message
 EOF
 }
@@ -70,8 +83,10 @@ while [[ $# -gt 0 ]]; do
         antigravity) TARGET_DIR="$HOME/.gemini/config/skills" ;;
         claude)      TARGET_DIR="$HOME/.claude/skills" ;;
         codex)       TARGET_DIR="$HOME/.codex/skills" ;;
+        cursor)      TARGET_DIR="$HOME/.cursor/skills" ;;
+        gemini)      TARGET_DIR="$HOME/.gemini/skills" ;;
         *)
-          echo "Error: unknown target '${2:-}'. Use antigravity, claude, or codex." >&2
+          echo "Error: unknown target '${2:-}'. Use antigravity, claude, codex, cursor, or gemini." >&2
           exit 1
           ;;
       esac
@@ -100,10 +115,28 @@ while [[ $# -gt 0 ]]; do
       PRESETS+=("${2:-}")
       shift 2
       ;;
+    --uninstall|--remove)
+      require_arg "$1" "${2:-}"
+      UNINSTALL_SKILLS+=("${2:-}")
+      shift 2
+      ;;
+    --status|--list-installed)
+      SHOW_STATUS=true
+      shift
+      ;;
     --category)
       require_arg "$1" "${2:-}"
       CATEGORIES+=("${2:-}")
       shift 2
+      ;;
+    --tier)
+      require_arg "$1" "${2:-}"
+      TIER_FILTER="${2:-}"
+      shift 2
+      ;;
+    --prompt-only)
+      PROMPT_ONLY=true
+      shift
       ;;
     --list-presets)
       LIST_PRESETS=true
@@ -173,13 +206,32 @@ PY
 fi
 
 if [[ -n "$SEARCH_QUERY" ]]; then
-  python3 - "$MANIFEST" "$SKILLS_ROOT" "$SEARCH_QUERY" <<'PY'
+  SEARCH_ARGS=("$MANIFEST" "$SKILLS_ROOT" "$SEARCH_QUERY" "$TIER_FILTER" "$PROMPT_ONLY")
+  if [[ ${#CATEGORIES[@]} -gt 0 ]]; then
+    SEARCH_ARGS+=("${CATEGORIES[@]}")
+  fi
+  python3 - "${SEARCH_ARGS[@]}" <<'PY'
 import json, re, sys
 from pathlib import Path
 
 manifest = json.load(open(sys.argv[1]))
 skills_root = Path(sys.argv[2])
-q = sys.argv[3].lower()
+raw_q = sys.argv[3]
+q = raw_q.lower()
+tier_filter = sys.argv[4].lower()
+prompt_only = sys.argv[5] == "true"
+cat_filter = set(sys.argv[6:])
+
+valid_tiers = {"", "official", "curated", "community", "local"}
+if tier_filter not in valid_tiers:
+    print(f"ERROR: invalid tier '{tier_filter}'. Use official, curated, community, or local.", file=sys.stderr)
+    sys.exit(2)
+
+valid_cats = set(manifest["categories"].keys())
+invalid_cats = cat_filter - valid_cats
+if invalid_cats:
+    print(f"ERROR: invalid categories: {', '.join(sorted(invalid_cats))}", file=sys.stderr)
+    sys.exit(2)
 
 EXEC_EXTS = {".sh", ".bash", ".py", ".js", ".ts", ".mjs", ".cjs", ".ps1", ".rb", ".pl"}
 
@@ -232,36 +284,59 @@ for src in manifest.get("sources", []):
         items.append((entry["dest"], entry["category"], stype, repo))
 
 tier_order = {"local": 0, "official": 1, "curated": 2, "community": 3}
+wb_name_re = re.compile(rf"(?:^|[-_]){re.escape(q)}(?:$|[-_])")
+wb_text_re = re.compile(rf"\b{re.escape(q)}\b")
+
 matches = []
 for name, cat, tier, repo in items:
+    if tier_filter and tier != tier_filter:
+        continue
+    if cat_filter and cat not in cat_filter:
+        continue
     sdir = skills_root / name
+    sc = count_scripts(sdir)
+    if prompt_only and sc > 0:
+        continue
     desc = read_desc(sdir / "SKILL.md")
-    hay = f"{name} {cat} {tier} {repo} {desc}".lower()
-    if q in hay:
-        sc = count_scripts(sdir)
-        matches.append((tier_order.get(tier, 9), name, cat, tier, repo, sc, desc))
+    name_l = name.lower()
+    other_l = f"{cat} {tier} {repo} {desc}".lower()
 
-matches.sort(key=lambda x: (x[0], x[1]))
+    if name_l == q:
+        rank = 0
+    elif wb_name_re.search(name_l):
+        rank = 1
+    elif q in name_l:
+        rank = 2
+    elif wb_text_re.search(other_l):
+        rank = 3
+    elif q in other_l:
+        rank = 4
+    else:
+        continue
+
+    matches.append((rank, tier_order.get(tier, 9), name, cat, tier, repo, sc, desc))
+
+matches.sort(key=lambda x: (x[0], x[1], x[2]))
 if not matches:
-    print(f"No skills matched '{sys.argv[3]}'.")
+    print(f"No skills matched '{raw_q}'.")
     sys.exit(0)
 
-print(f"Found {len(matches)} matching skill(s) (sorted by tier: local/official -> curated -> community):")
-for _, name, cat, tier, repo, sc, desc in matches[:60]:
+print(f"Found {len(matches)} matching skill(s) (ranked by relevance, then tier):")
+for _, _, name, cat, tier, repo, sc, desc in matches[:60]:
     script_tag = f"scripts:{sc}" if sc else "prompt-only"
     short = desc[:92] + ("..." if len(desc) > 92 else "")
     print(f"  {name:38s} [{tier:9s}] [{script_tag:11s}] [{cat}]")
     if short:
         print(f"      {short}  ({repo})")
 if len(matches) > 60:
-    print(f"  ... ({len(matches) - 60} more; narrow your query)")
+    print(f"  ... ({len(matches) - 60} more; narrow your query or add --tier / --category / --prompt-only)")
 PY
   exit 0
 fi
 
 if [[ -n "$INFO_SKILL" ]]; then
   python3 - "$MANIFEST" "$SKILLS_ROOT" "$INFO_SKILL" <<'PY'
-import json, sys
+import json, re, sys
 from pathlib import Path
 
 manifest = json.load(open(sys.argv[1]))
@@ -269,6 +344,7 @@ skills_root = Path(sys.argv[2])
 target = sys.argv[3]
 
 EXEC_EXTS = {".sh", ".bash", ".py", ".js", ".ts", ".mjs", ".cjs", ".ps1", ".rb", ".pl"}
+REMOTE_PIPE_RE = re.compile(r"(?:curl|wget)\s+[^\n|]*\|\s*(?:ba|z)?sh\b")
 
 found = None
 for loc in manifest.get("local_skills", []):
@@ -326,6 +402,13 @@ for gname, members in manifest.get("overlap_groups", {}).items():
         peers = [x for x in members if x != target]
         overlaps.append((gname, peers))
 
+skill_md = sdir / "SKILL.md"
+raw_bytes = skill_md.read_bytes() if skill_md.is_file() else b""
+md_text = raw_bytes.decode("utf-8", errors="replace")
+md_lines = md_text.splitlines()
+kib = len(raw_bytes) / 1024.0
+approx_tokens = len(raw_bytes) // 4
+
 print(f"Skill:          {found['name']}")
 print(f"Category:       {found['category']}")
 print(f"Source tier:    {found['tier']}")
@@ -333,6 +416,8 @@ print(f"Upstream repo:  {found['repo']}")
 if found.get("src"):
     print(f"Upstream path:  {found['src']}")
 print(f"License:        {found['license']}")
+size_note = " (large SKILL.md - higher context cost when triggered)" if (len(md_lines) > 500 or len(raw_bytes) > 20 * 1024) else ""
+print(f"SKILL.md size:  {len(md_lines)} lines, {kib:.1f} KiB (~{approx_tokens} tokens){size_note}")
 if found["commit"] and found["commit"] != "-":
     date_part = found["commit_date"] or f"synced {found['synced_at']}"
     print(f"Pinned commit:  {found['commit'][:10]} ({date_part})")
@@ -343,6 +428,9 @@ if overlaps:
     for gname, peers in overlaps:
         print(f"Overlap group:  {gname} (pick one alongside: {', '.join(peers)})")
 
+if REMOTE_PIPE_RE.search(md_text):
+    print("Remote shell:   [advisory] SKILL.md mentions a 'curl/wget | sh' install command; review URLs before running.")
+
 if scripts:
     print(f"Scripts:        {len(scripts)} executable file(s) - inspect before enabling:")
     for sc in scripts[:20]:
@@ -352,14 +440,12 @@ if scripts:
 else:
     print("Scripts:        None (prompt-only SKILL.md)")
 
-skill_md = sdir / "SKILL.md"
 if skill_md.is_file():
-    lines = skill_md.read_text(encoding="utf-8", errors="replace").splitlines()
-    print(f"\n--- skills/{target}/SKILL.md (first 40 of {len(lines)} lines) ---")
-    for ln in lines[:40]:
+    print(f"\n--- skills/{target}/SKILL.md (first 40 of {len(md_lines)} lines) ---")
+    for ln in md_lines[:40]:
         print(ln)
-    if len(lines) > 40:
-        print(f"... ({len(lines) - 40} more lines; read skills/{target}/SKILL.md for full text)")
+    if len(md_lines) > 40:
+        print(f"... ({len(md_lines) - 40} more lines; read skills/{target}/SKILL.md for full text)")
 PY
   exit 0
 fi
@@ -399,12 +485,132 @@ PY
 fi
 
 if [[ -z "$TARGET_DIR" ]]; then
-  echo "Error: please specify --target <antigravity|claude|codex> or --dir <path>." >&2
+  echo "Error: please specify --target <antigravity|claude|codex|cursor|gemini> or --dir <path>." >&2
   exit 1
 fi
 
+if $SHOW_STATUS; then
+  python3 - "$MANIFEST" "$SKILLS_ROOT" "$TARGET_DIR" "$MAX_SAFE_SKILLS" <<'PY'
+import json, sys
+from pathlib import Path
+
+manifest = json.load(open(sys.argv[1]))
+skills_root = Path(sys.argv[2]).resolve()
+target_dir = Path(sys.argv[3])
+max_safe = int(sys.argv[4])
+
+catalog_tier = {}
+for loc in manifest.get("local_skills", []):
+    catalog_tier[loc["dest"]] = "local"
+for src in manifest.get("sources", []):
+    t = src.get("source_type", "community")
+    for entry in src["skills"]:
+        catalog_tier[entry["dest"]] = t
+
+if not target_dir.is_dir():
+    print(f"Target directory does not exist yet: {target_dir} (0 skills installed).")
+    sys.exit(0)
+
+installed = []
+for p in sorted(target_dir.iterdir(), key=lambda x: x.name):
+    if not (p.is_dir() or p.is_symlink()):
+        continue
+    if p.is_symlink():
+        try:
+            resolved = p.resolve()
+            resolved.relative_to(skills_root)
+            origin = "managed"
+        except Exception:
+            origin = "external"
+    else:
+        origin = "local/copy"
+    tier = catalog_tier.get(p.name, "custom")
+    installed.append((p.name, origin, tier))
+
+print(f"Installed skills in {target_dir}: {len(installed)} (safe threshold: <= {max_safe})")
+for name, origin, tier in installed:
+    print(f"  {name:38s} [{origin:10s}] [{tier}]")
+
+if len(installed) > max_safe:
+    print(
+        f"[warn] {len(installed)} active skills exceed the recommended <= {max_safe} threshold. Consider removing unused skills with --uninstall <name>.",
+        file=sys.stderr,
+    )
+
+inst_set = {x[0] for x in installed}
+for gname, members in manifest.get("overlap_groups", {}).items():
+    active = [m for m in members if m in inst_set]
+    if len(active) > 1:
+        print(
+            f"[warn] Overlap group '{gname}': {', '.join(active)} are all installed.",
+            file=sys.stderr,
+        )
+PY
+  exit 0
+fi
+
+if [[ ${#UNINSTALL_SKILLS[@]} -gt 0 ]]; then
+  UNINSTALL_ARGS=("$SKILLS_ROOT" "$TARGET_DIR" "$FORCE" "$DRY_RUN")
+  for u in "${UNINSTALL_SKILLS[@]}"; do
+    UNINSTALL_ARGS+=("$u")
+  done
+  python3 - "${UNINSTALL_ARGS[@]}" <<'PY'
+import shutil, sys
+from pathlib import Path
+
+skills_root = Path(sys.argv[1]).resolve()
+target_dir = Path(sys.argv[2])
+force = sys.argv[3] == "true"
+dry_run = sys.argv[4] == "true"
+targets = sys.argv[5:]
+
+# Pre-flight check before mutating anything
+to_remove = []
+for name in targets:
+    if "/" in name or name in ("", ".", ".."):
+        print(f"Error: invalid skill name '{name}'.", file=sys.stderr)
+        sys.exit(2)
+    dst = target_dir / name
+    if not dst.exists() and not dst.is_symlink():
+        print(f"[skip] {name} (not installed in {target_dir})", file=sys.stderr)
+        continue
+    is_managed = False
+    if dst.is_symlink():
+        try:
+            dst.resolve().relative_to(skills_root)
+            is_managed = True
+        except Exception:
+            is_managed = False
+    if not is_managed and not force:
+        kind = "external symlink" if dst.is_symlink() else "non-symlink directory/file"
+        print(
+            f"Error: refusing to remove {kind} '{dst}' without --force.",
+            file=sys.stderr,
+        )
+        sys.exit(2)
+    to_remove.append((name, dst))
+
+removed = 0
+for name, dst in to_remove:
+    if dry_run:
+        print(f"[dry-run] remove {dst}")
+    else:
+        if dst.is_symlink() or dst.is_file():
+            dst.unlink()
+        elif dst.is_dir():
+            shutil.rmtree(dst)
+    removed += 1
+
+if dry_run:
+    print(f"Dry-run complete: {removed} skill(s) would be removed from {target_dir}.")
+else:
+    print(f"Removed {removed} skill(s) from {target_dir}.")
+PY
+  exit 0
+fi
+
 if ! $INSTALL_ALL && [[ ${#CATEGORIES[@]} -eq 0 ]] && [[ ${#SKILLS[@]} -eq 0 ]] && [[ ${#PRESETS[@]} -eq 0 ]]; then
-  echo "Error: please specify --skill <name>, --preset <id>, --category <id>, or --all." >&2
+  echo "Error: please specify --skill <name>, --preset <id>, --category <id>, --all, --status, or --uninstall <name>." >&2
   exit 1
 fi
 
@@ -488,27 +694,19 @@ for n in sorted(set(selected)):
 PY
 )
 
-SELECTED_COUNT=$(printf '%s\n' "$SELECTED_SKILLS" | sed '/^$/d' | wc -l | tr -d ' ')
-
-if (( SELECTED_COUNT > MAX_SAFE_SKILLS )) && ! $FORCE; then
-  echo "Error: refusing to install $SELECTED_COUNT skills without --force (safe threshold: $MAX_SAFE_SKILLS)." >&2
-  echo "Loading too many skills bloats agent context and causes trigger collisions." >&2
-  echo "Use --preset <id> (see --list-presets) or pick individual skills with --skill <name>." >&2
-  echo "If you intentionally want a bulk install, re-run with --force." >&2
-  exit 2
-fi
-
-# Check for overlapping skills and bundled executable scripts
-python3 - "$MANIFEST" "$SKILLS_ROOT" "$TARGET_DIR" "$SELECTED_SKILLS" <<'PY'
+# Pre-flight safety checks: cumulative threshold, non-managed overwrite protection, overlaps, and scripts
+python3 - "$MANIFEST" "$SKILLS_ROOT" "$TARGET_DIR" "$SELECTED_SKILLS" "$MAX_SAFE_SKILLS" "$FORCE" <<'PY'
 import json, sys
 from pathlib import Path
 
 manifest = json.load(open(sys.argv[1]))
-skills_root = Path(sys.argv[2])
+skills_root = Path(sys.argv[2]).resolve()
 target_dir = Path(sys.argv[3])
 selected = [x for x in sys.argv[4].splitlines() if x.strip()]
-selected_set = set(selected)
+max_safe = int(sys.argv[5])
+force = sys.argv[6] == "true"
 
+selected_set = set(selected)
 existing = set()
 if target_dir.is_dir():
     for p in target_dir.iterdir():
@@ -516,6 +714,41 @@ if target_dir.is_dir():
             existing.add(p.name)
 
 combined = selected_set | existing
+if len(combined) > max_safe and not force:
+    adding = len(selected_set - existing)
+    print(
+        f"Error: refusing to exceed {max_safe} active skills without --force "
+        f"(existing: {len(existing)}, adding: {adding}, total active: {len(combined)}).",
+        file=sys.stderr,
+    )
+    print("Loading too many skills bloats agent context and causes trigger collisions.", file=sys.stderr)
+    print("Use --status / --uninstall to prune existing skills, --preset <id>, or re-run with --force.", file=sys.stderr)
+    sys.exit(2)
+
+# Check for non-managed existing destinations that would be overwritten
+conflicts = []
+for sk in selected:
+    dst = target_dir / sk
+    if not dst.exists() and not dst.is_symlink():
+        continue
+    if dst.is_symlink():
+        try:
+            dst.resolve().relative_to(skills_root)
+            continue
+        except Exception:
+            conflicts.append((str(dst), "external symlink"))
+    else:
+        conflicts.append((str(dst), "existing directory/file"))
+
+if conflicts and not force:
+    print("Error: refusing to overwrite non-managed destination(s) without --force:", file=sys.stderr)
+    for path_s, kind in conflicts[:10]:
+        print(f"  - {path_s} ({kind})", file=sys.stderr)
+    if len(conflicts) > 10:
+        print(f"  ... (+{len(conflicts) - 10} more)", file=sys.stderr)
+    print("Back up or rename your custom skill(s), or re-run with --force to replace them.", file=sys.stderr)
+    sys.exit(2)
+
 for gname, members in manifest.get("overlap_groups", {}).items():
     active = [m for m in members if m in combined]
     in_sel = [m for m in members if m in selected_set]

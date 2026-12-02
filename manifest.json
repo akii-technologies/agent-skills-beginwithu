@@ -52,9 +52,9 @@
     },
     "linux-ops": {
       "title": "Linux and Server Operations",
-      "description": "Linux performance, troubleshooting, security analysis, server hardening, Compose patterns, and observability.",
+      "description": "Linux sysctl tuning, troubleshooting, security analysis, server hardening, Compose patterns, and observability.",
       "skills": [
-        "linux-desktop-max-perf",
+        "linux-sysctl-tuning",
         "linux-troubleshooting",
         "linux-security-analysis",
         "server-security-init",
@@ -103,10 +103,42 @@
     ],
     "security-review": [
       "security-review",
-      "sentry-security-review",
       "senior-security"
+    ],
+    "postgres-general": [
+      "supabase-postgres-best-practices",
+      "postgres-patterns",
+      "postgresql",
+      "linux-postgresql"
+    ],
+    "kubernetes-general": [
+      "kubernetes-ops",
+      "kubernetes-patterns"
+    ],
+    "terraform-general": [
+      "terraform-patterns",
+      "devops-terraform-modules"
+    ],
+    "prompt-engineering": [
+      "sentry-prompt-optimizer",
+      "prompt-optimizer",
+      "prompt-engineer-toolkit",
+      "senior-prompt-engineer"
+    ],
+    "ci-cd": [
+      "ci-cd-and-automation",
+      "ci-cd-pipeline-builder",
+      "github-actions"
     ]
   },
+  "reference_guides": [
+    {
+      "name": "dwl",
+      "path": "docs/dwl",
+      "license": "MIT",
+      "description": "Complete dwl Wayland compositor and C hacking reference guides (skill_dwl.md & skill-C.md)."
+    }
+  ],
   "local_skills": [
     {
       "dest": "humanizer",
@@ -121,14 +153,6 @@
       "license": "MIT",
       "origin": "local",
       "has_skill_md": true
-    },
-    {
-      "dest": "dwl",
-      "category": "linux-devops",
-      "license": "MIT",
-      "origin": "local",
-      "has_skill_md": false,
-      "description": "Complete dwl Wayland compositor and C hacking reference guides (skill_dwl.md & skill-C.md)."
     }
   ],
   "sources": [
@@ -863,11 +887,6 @@
           "category": "product-marketing"
         },
         {
-          "src": "marketing-skill/skills/content-creator",
-          "dest": "content-creator",
-          "category": "product-marketing"
-        },
-        {
           "src": "marketing-skill/skills/content-humanizer",
           "dest": "content-humanizer",
           "category": "product-marketing"
@@ -1441,11 +1460,6 @@
         {
           "src": "skills/engineering/codebase-design",
           "dest": "codebase-design",
-          "category": "senior-swe"
-        },
-        {
-          "src": "skills/engineering/grill-with-docs",
-          "dest": "grill-with-docs",
           "category": "senior-swe"
         },
         {
@@ -3022,11 +3036,6 @@
         {
           "src": "skills/secret-serialization",
           "dest": "secret-serialization",
-          "category": "senior-swe"
-        },
-        {
-          "src": "skills/security-review",
-          "dest": "sentry-security-review",
           "category": "senior-swe"
         },
         {
@@ -5223,11 +5232,6 @@
           "category": "databases-data"
         },
         {
-          "src": "prisma-database-setup",
-          "dest": "prisma-database-setup",
-          "category": "databases-data"
-        },
-        {
           "src": "prisma-driver-adapter-implementation",
           "dest": "prisma-driver-adapter-implementation",
           "category": "databases-data"
@@ -5240,11 +5244,6 @@
         {
           "src": "prisma-orm-setup",
           "dest": "prisma-orm-setup",
-          "category": "databases-data"
-        },
-        {
-          "src": "prisma-postgres",
-          "dest": "prisma-postgres",
           "category": "databases-data"
         },
         {

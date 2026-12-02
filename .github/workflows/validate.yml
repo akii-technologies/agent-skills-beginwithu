@@ -24,5 +24,8 @@ jobs:
       - name: Install PyYAML
         run: python3 -m pip install --no-cache-dir pyyaml
 
+      - name: Run script unit and CLI tests
+        run: python3 -m unittest discover -s tests -v
+
       - name: Validate skills
         run: python3 scripts/validate-skills.py

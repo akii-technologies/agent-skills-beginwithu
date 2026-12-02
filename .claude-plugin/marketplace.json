@@ -4,7 +4,7 @@
     "name": "beginwithu"
   },
   "metadata": {
-    "description": "1154 MIT/Apache-2.0 open-source Agent Skills with automated static checks, grouped into 5 lean presets and 12 categories.",
+    "description": "1148 MIT/Apache-2.0 open-source Agent Skills with automated static checks, grouped into 5 lean presets and 12 categories.",
     "pluginRoot": "./"
   },
   "plugins": [
@@ -49,10 +49,10 @@
     },
     {
       "name": "preset-linux-ops",
-      "description": "[Preset] Linux and Server Operations: Linux performance, troubleshooting, security analysis, server hardening, Compose patterns, and observability.",
+      "description": "[Preset] Linux and Server Operations: Linux sysctl tuning, troubleshooting, security analysis, server hardening, Compose patterns, and observability.",
       "source": "./",
       "skills": [
-        "./skills/linux-desktop-max-perf",
+        "./skills/linux-sysctl-tuning",
         "./skills/linux-troubleshooting",
         "./skills/linux-security-analysis",
         "./skills/server-security-init",
@@ -116,7 +116,6 @@
         "./skills/full-page-screenshot",
         "./skills/game-universe-studio",
         "./skills/gh-review-requests",
-        "./skills/grill-with-docs",
         "./skills/i18n-localization",
         "./skills/idea-refine",
         "./skills/implement-spec",
@@ -158,7 +157,6 @@
         "./skills/senior-qa",
         "./skills/senior-security",
         "./skills/sentry-prompt-optimizer",
-        "./skills/sentry-security-review",
         "./skills/ship-gate",
         "./skills/shipping-and-launch",
         "./skills/skill-writer",
@@ -343,11 +341,9 @@
         "./skills/prisma-cli",
         "./skills/prisma-client-api",
         "./skills/prisma-compute",
-        "./skills/prisma-database-setup",
         "./skills/prisma-driver-adapter-implementation",
         "./skills/prisma-mongodb-upgrade",
         "./skills/prisma-orm-setup",
-        "./skills/prisma-postgres",
         "./skills/prisma-postgres-setup",
         "./skills/prisma-postgres-upgrade",
         "./skills/prisma-upgrade-v7",
@@ -1173,7 +1169,6 @@
         "./skills/competitor-profiling",
         "./skills/competitors",
         "./skills/confluence-expert",
-        "./skills/content-creator",
         "./skills/content-engine",
         "./skills/content-humanizer",
         "./skills/content-production",

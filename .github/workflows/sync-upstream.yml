@@ -39,9 +39,9 @@ jobs:
           TARGET_REPO: ${{ inputs.repo }}
         run: |
           if [[ -n "$TARGET_REPO" ]]; then
-            python3 scripts/sync-skills.py --repo "$TARGET_REPO"
+            python3 scripts/sync-skills.py --repo "$TARGET_REPO" --continue-on-error --failure-report /tmp/sync-failures.json
           else
-            python3 scripts/sync-skills.py
+            python3 scripts/sync-skills.py --continue-on-error --failure-report /tmp/sync-failures.json
           fi
 
       - name: Validate synced skills
@@ -50,8 +50,16 @@ jobs:
       - name: Check for updates and build PR summary
         id: changes
         run: |
+          HAS_FAILURES=$(python3 -c 'import json; from pathlib import Path; p=Path("/tmp/sync-failures.json"); print("true" if p.is_file() and json.loads(p.read_text()) else "false")')
+          echo "has_failures=$HAS_FAILURES" >> "$GITHUB_OUTPUT"
+
           if [[ -z "$(git status --porcelain)" ]]; then
             echo "has_changes=false" >> "$GITHUB_OUTPUT"
+            if [[ "$HAS_FAILURES" == "true" ]]; then
+              echo "No skills changed, but one or more upstream repositories failed to sync:"
+              cat /tmp/sync-failures.json
+              exit 1
+            fi
             echo "All upstream skills are already up to date."
             exit 0
           fi
@@ -69,7 +77,6 @@ jobs:
               parts = p.parts
               if len(parts) < 3 or parts[0] != "skills":
                   return False
-              # parts[1] is skill dir, parts[2:] is relative path inside skill
               return parts[2] == "scripts" or p.suffix.lower() in EXEC_EXTS
 
           old_manifest = json.loads(
@@ -109,12 +116,31 @@ jobs:
               if path and is_exec_skill_file(path):
                   script_changes.append(("A", path))
 
+          failures = []
+          fail_path = Path("/tmp/sync-failures.json")
+          if fail_path.is_file():
+              failures = json.loads(fail_path.read_text(encoding="utf-8"))
+
           lines = [
               "## Upstream Skills Sync",
               "",
               "Automated sync via `scripts/sync-skills.py` followed by `scripts/validate-skills.py` (0 errors, 0 security flags).",
               "",
           ]
+          if failures:
+              lines += [
+                  "### Failed Upstream Repositories",
+                  "",
+                  f"{len(failures)} repository(ies) failed to sync and were skipped so other updates could proceed:",
+                  "",
+                  "| Repository | Error |",
+                  "| :--- | :--- |",
+              ]
+              for item in failures:
+                  err = item.get("error", "").replace("\n", " ").replace("|", "\\|")[:180]
+                  lines.append(f"| [`{item['repo']}`](https://github.com/{item['repo']}) | `{err}` |")
+              lines.append("")
+
           if script_changes:
               lines += [
                   "### Executable Script Changes (Manual Review Required)",
