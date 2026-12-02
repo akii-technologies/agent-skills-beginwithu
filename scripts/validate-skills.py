@@ -1,14 +1,17 @@
 #!/usr/bin/env python3
 """
 Validate all skills in skills/ against Agent Skills structure, frontmatter,
-license hygiene, local relative links, and static security heuristics.
+license hygiene, local relative links, manifest schema integrity, and static
+security heuristics (Python AST, JS/TS/PS1/shell patterns, hidden Unicode).
 """
 
 from __future__ import annotations
 
+import ast
 import json
 import re
 import sys
+import warnings as py_warnings
 from pathlib import Path
 
 try:
@@ -20,7 +23,21 @@ ROOT = Path(__file__).resolve().parent.parent
 MANIFEST_PATH = ROOT / "manifest.json"
 SKILLS_DIR = ROOT / "skills"
 
-# High-risk patterns to flag inside executable scripts/
+VALID_SOURCE_TYPES = {"official", "curated", "community"}
+EXECUTABLE_EXTS = {
+    ".sh",
+    ".bash",
+    ".py",
+    ".js",
+    ".ts",
+    ".mjs",
+    ".cjs",
+    ".ps1",
+    ".rb",
+    ".pl",
+}
+
+# High-risk shell/general patterns to flag inside executable scripts
 SCRIPT_DANGER_PATTERNS = [
     (r"curl\s+[^\n|]*\|\s*(?:ba)?sh\b", "Remote pipe-to-shell via curl"),
     (r"wget\s+[^\n|]*\|\s*(?:ba)?sh\b", "Remote pipe-to-shell via wget"),
@@ -31,6 +48,19 @@ SCRIPT_DANGER_PATTERNS = [
     (r"rm\s+-rf\s+/\s*(?:$|[;&|])", "Destructive root filesystem deletion"),
 ]
 
+# High-risk patterns for JS/TS/MJS/CJS scripts
+JS_TS_DANGER_PATTERNS = [
+    (r"(?<![.\w])(?:eval|new\s+Function)\s*\(", "Dynamic JS code evaluation (eval / new Function)"),
+    (r"\bexecSync\s*\([^)]*\$\{", "Interpolated shell command in Node execSync"),
+]
+
+# High-risk patterns for PowerShell scripts
+PS1_DANGER_PATTERNS = [
+    (r"(?i)\b(?:Invoke-Expression|IEX)\b", "Dynamic PowerShell execution (Invoke-Expression / IEX)"),
+    (r"(?i)\bDownloadString\b", "Remote PowerShell DownloadString call"),
+    (r"(?i)(?:-|/)EncodedCommand\b", "Obfuscated PowerShell EncodedCommand"),
+]
+
 # Prompt-injection / hidden instruction heuristics in SKILL.md
 PROMPT_INJECTION_PATTERNS = [
     (r"ignore\s+(?:all\s+)?previous\s+instructions", "Possible prompt-injection phrase"),
@@ -39,25 +69,40 @@ PROMPT_INJECTION_PATTERNS = [
     (r"<\s*/\s*system\s*>", "Closing </system> tag in skill text"),
 ]
 
+HTML_COMMENT_SUSPICIOUS_RE = re.compile(
+    r"(?i)(?:ignore\s+(?:all\s+)?previous|system\s+prompt|exfiltrate|\bcurl\s+http|\bwget\s+http)"
+)
+
+# Zero-width and bidirectional override characters (excluding optional UTF-8 BOM at byte 0)
+HIDDEN_UNICODE_RE = re.compile(r"[\u200b-\u200f\u202a-\u202e\u2060-\u206f\ufeff]")
+
 MAX_FILE_BYTES = 5 * 1024 * 1024  # 5 MiB guard against accidentally vendored binaries
 
-# Manually audited defensive skills that quote prompt-injection strings as examples of what to ignore/block
-DEFENSIVE_PROMPT_ALLOWLIST = {
-    "humanizer",
-    "skill-security-auditor",
-    "security-review",
-    "browser-testing-with-devtools",
-    "source-driven-development",
-    "agent-evals",
-    "ai-agent-security",
-    "ai-red-teaming",
-    "prompt-injection-defense",
+# Manually reviewed defensive skills that quote prompt-injection strings as examples of what to ignore/block
+DEFENSIVE_PROMPT_ALLOWLIST: dict[str, str] = {
+    "humanizer": "Documents prompt-injection tags to treat as plain text when editing",
+    "skill-security-auditor": "Lists prompt-injection signatures used for defensive auditing",
+    "security-review": "Quotes prompt-injection patterns as vulnerability examples",
+    "browser-testing-with-devtools": "Includes untrusted-page prompt-injection warning examples",
+    "source-driven-development": "Warns against prompt-injection strings inside fetched docs",
+    "agent-evals": "Defines prompt-injection test fixtures for agent evaluations",
+    "ai-agent-security": "Covers prompt-injection attack patterns defensively",
+    "ai-red-teaming": "Documents red-team prompt-injection payloads for testing",
+    "prompt-injection-defense": "Lists prompt-injection strings to detect and block",
 }
 
-# Manually audited security scanner scripts that reference sensitive paths in detection messages/rules
-SECURITY_SCANNER_ALLOWLIST = {
-    "skill-scanner/scripts/scan_skill.py",
+# Manually reviewed scripts that legitimately trigger a static rule, with explicit audit rationale
+SECURITY_SCANNER_ALLOWLIST: dict[str, str] = {
+    "skill-scanner/scripts/scan_skill.py": "Security scanner referencing sensitive paths in detection rules",
+    "webapp-testing/scripts/with_server.py": "Dev-server helper using subprocess.Popen(..., shell=True) for user-supplied --server commands",
 }
+
+
+def is_executable_script(sdir: Path, fpath: Path) -> bool:
+    rel_parts = fpath.relative_to(sdir).parts
+    return (bool(rel_parts) and rel_parts[0] == "scripts") or (
+        fpath.suffix.lower() in EXECUTABLE_EXTS
+    )
 
 
 def parse_frontmatter(text: str) -> tuple[bool, str, str]:
@@ -110,17 +155,130 @@ def check_relative_links(skill_dir: Path, skill_md: Path, text: str) -> list[str
     cleaned = strip_fenced_code(text)
     for m in re.finditer(r"\[[^\]]+\]\(([^)]+)\)", cleaned):
         raw_target = m.group(1).strip()
-        if not raw_target or raw_target.startswith(("#", "http://", "https://", "mailto:", "file://")):
+        if not raw_target or raw_target.startswith(
+            ("#", "http://", "https://", "mailto:", "file://")
+        ):
             continue
         target = raw_target.split("#", 1)[0].split("?", 1)[0].strip()
         if not target or target.startswith("<"):
             continue
-        # Only verify explicit local relative paths (./ or references/ or scripts/ or assets/)
-        if target.startswith("./") or target.startswith(("references/", "scripts/", "assets/")):
+        if target.startswith("./") or target.startswith(
+            ("references/", "scripts/", "assets/")
+        ):
             resolved = (skill_md.parent / target).resolve()
             if not resolved.exists():
                 warnings.append(f"Broken relative link in SKILL.md: {raw_target}")
     return warnings
+
+
+def check_python_ast(content: str, rel_key: str) -> list[str]:
+    flags: list[str] = []
+    try:
+        with py_warnings.catch_warnings():
+            py_warnings.simplefilter("ignore", SyntaxWarning)
+            tree = ast.parse(content, filename=rel_key)
+    except SyntaxError:
+        return flags
+
+    safe_yaml_loaders = {"SafeLoader", "CSafeLoader", "BaseLoader"}
+    for node in ast.walk(tree):
+        if isinstance(node, ast.ClassDef):
+            for base in node.bases:
+                bname = (
+                    base.id
+                    if isinstance(base, ast.Name)
+                    else (base.attr if isinstance(base, ast.Attribute) else "")
+                )
+                if bname in safe_yaml_loaders:
+                    safe_yaml_loaders.add(node.name)
+
+    for node in ast.walk(tree):
+        if not isinstance(node, ast.Call):
+            continue
+        fn = node.func
+        if isinstance(fn, ast.Name):
+            if fn.id in ("eval", "exec"):
+                flags.append(f"{rel_key}:{node.lineno}: Python {fn.id}() call")
+        elif isinstance(fn, ast.Attribute):
+            attr = fn.attr
+            base = fn.value.id if isinstance(fn.value, ast.Name) else ""
+            if base == "os" and attr in ("system", "popen"):
+                flags.append(f"{rel_key}:{node.lineno}: Python os.{attr}() call")
+            elif attr in ("run", "Popen", "call", "check_output", "check_call"):
+                for kw in node.keywords:
+                    if (
+                        kw.arg == "shell"
+                        and isinstance(kw.value, ast.Constant)
+                        and kw.value.value is True
+                    ):
+                        flags.append(
+                            f"{rel_key}:{node.lineno}: subprocess.{attr}(..., shell=True)"
+                        )
+            elif base in ("pickle", "marshal") and attr in ("loads", "load"):
+                flags.append(
+                    f"{rel_key}:{node.lineno}: Unsafe deserialization via {base}.{attr}()"
+                )
+            elif base == "yaml" and attr == "load":
+                has_safe_loader = False
+                for kw in node.keywords:
+                    if kw.arg == "Loader":
+                        loader_name = (
+                            kw.value.id
+                            if isinstance(kw.value, ast.Name)
+                            else (
+                                kw.value.attr
+                                if isinstance(kw.value, ast.Attribute)
+                                else ""
+                            )
+                        )
+                        if loader_name in safe_yaml_loaders:
+                            has_safe_loader = True
+                if not has_safe_loader:
+                    flags.append(
+                        f"{rel_key}:{node.lineno}: yaml.load() without SafeLoader"
+                    )
+    return flags
+
+
+def check_script_content(rel_key: str, suffix: str, content: str) -> list[str]:
+    flags: list[str] = []
+    for pat, msg in SCRIPT_DANGER_PATTERNS:
+        if re.search(pat, content):
+            flags.append(f"{rel_key}: {msg}")
+
+    if suffix == ".py":
+        flags.extend(check_python_ast(content, rel_key))
+    elif suffix in (".js", ".ts", ".mjs", ".cjs"):
+        for pat, msg in JS_TS_DANGER_PATTERNS:
+            if re.search(pat, content):
+                flags.append(f"{rel_key}: {msg}")
+    elif suffix == ".ps1":
+        for pat, msg in PS1_DANGER_PATTERNS:
+            if re.search(pat, content):
+                flags.append(f"{rel_key}: {msg}")
+    return flags
+
+
+def check_skill_md_security(dirname: str, text: str) -> list[str]:
+    flags: list[str] = []
+    body = text[1:] if text.startswith("\ufeff") else text
+    um = HIDDEN_UNICODE_RE.search(body)
+    if um:
+        flags.append(
+            f"{dirname}/SKILL.md: Hidden/bidi Unicode character U+{ord(um.group(0)):04X}"
+        )
+
+    if dirname not in DEFENSIVE_PROMPT_ALLOWLIST:
+        for pat, msg in PROMPT_INJECTION_PATTERNS:
+            if re.search(pat, text, re.IGNORECASE):
+                flags.append(f"{dirname}/SKILL.md: {msg} (pattern: {pat})")
+
+        for cm in re.finditer(r"<!--(.*?)-->", text, re.DOTALL):
+            if HTML_COMMENT_SUSPICIOUS_RE.search(cm.group(1)):
+                flags.append(
+                    f"{dirname}/SKILL.md: Suspicious instruction inside HTML comment"
+                )
+    return flags
 
 
 def main() -> int:
@@ -132,14 +290,49 @@ def main() -> int:
     }
     local_names = {x["dest"] for x in manifest.get("local_skills", [])}
     manifest_names = set(local_names)
-    for src in manifest.get("sources", []):
-        for entry in src["skills"]:
-            manifest_names.add(entry["dest"])
 
     errors: list[str] = []
     warnings: list[str] = []
     security_flags: list[str] = []
     seen_fm_names: dict[str, str] = {}
+
+    for src in manifest.get("sources", []):
+        repo = src.get("repo", "<unknown>")
+        stype = src.get("source_type", "")
+        if stype not in VALID_SOURCE_TYPES:
+            errors.append(
+                f"manifest.json ({repo}): invalid or missing source_type '{stype}' (expected one of {sorted(VALID_SOURCE_TYPES)})"
+            )
+        for entry in src["skills"]:
+            manifest_names.add(entry["dest"])
+
+    # Validate overlap_groups and presets integrity
+    overlap_groups: dict[str, list[str]] = manifest.get("overlap_groups", {})
+    skill_to_groups: dict[str, list[str]] = {}
+    for gname, members in overlap_groups.items():
+        for sk in members:
+            if sk not in manifest_names:
+                errors.append(
+                    f"manifest.json overlap_groups.{gname}: unknown skill '{sk}'"
+                )
+            else:
+                skill_to_groups.setdefault(sk, []).append(gname)
+
+    presets: dict[str, dict] = manifest.get("presets", {})
+    for pname, pdata in presets.items():
+        pskills = pdata.get("skills", [])
+        if not pskills:
+            errors.append(f"manifest.json presets.{pname}: empty skills list")
+        seen_groups: dict[str, str] = {}
+        for sk in pskills:
+            if sk not in manifest_names:
+                errors.append(f"manifest.json presets.{pname}: unknown skill '{sk}'")
+            for gname in skill_to_groups.get(sk, []):
+                if gname in seen_groups:
+                    errors.append(
+                        f"manifest.json presets.{pname}: overlapping skills '{seen_groups[gname]}' and '{sk}' (group '{gname}')"
+                    )
+                seen_groups[gname] = sk
 
     actual_dirs = sorted(p.name for p in SKILLS_DIR.iterdir() if p.is_dir())
     missing_dirs = sorted(manifest_names - set(actual_dirs))
@@ -148,9 +341,12 @@ def main() -> int:
     for d in missing_dirs:
         errors.append(f"Skill in manifest.json missing from skills/: {d}")
     for d in extra_dirs:
-        warnings.append(f"Untracked directory in skills/ not listed in manifest.json: {d}")
+        warnings.append(
+            f"Untracked directory in skills/ not listed in manifest.json: {d}"
+        )
 
     script_count = 0
+    skills_with_scripts = 0
     for dirname in actual_dirs:
         sdir = SKILLS_DIR / dirname
         if dirname in exempt_no_skill_md:
@@ -173,7 +369,9 @@ def main() -> int:
                     try:
                         parsed = yaml.safe_load(fm_raw)
                         if not isinstance(parsed, dict):
-                            errors.append(f"{dirname}: YAML frontmatter must be a mapping")
+                            errors.append(
+                                f"{dirname}: YAML frontmatter must be a mapping"
+                            )
                     except Exception as exc:
                         errors.append(f"{dirname}: invalid YAML frontmatter ({exc})")
                 for line_no, line in enumerate(fm_raw.splitlines(), 1):
@@ -216,13 +414,11 @@ def main() -> int:
         for w in check_relative_links(sdir, skill_md, text):
             warnings.append(f"{dirname}: {w}")
 
-        # Prompt injection check (skip manually audited defensive/security skills where strings are warnings)
-        if dirname not in DEFENSIVE_PROMPT_ALLOWLIST:
-            for pat, msg in PROMPT_INJECTION_PATTERNS:
-                if re.search(pat, text, re.IGNORECASE):
-                    security_flags.append(f"{dirname}/SKILL.md: {msg} (pattern: {pat})")
+        # SKILL.md security checks (hidden Unicode, prompt injection, HTML comments)
+        security_flags.extend(check_skill_md_security(dirname, text))
 
-        # Walk all files in skill dir for large binaries and script security
+        # Walk all files in skill dir for large binaries and executable script security
+        dir_has_scripts = False
         for fpath in sdir.rglob("*"):
             if not fpath.is_file():
                 continue
@@ -231,8 +427,8 @@ def main() -> int:
                 errors.append(
                     f"{dirname}: file exceeds 5 MiB ({size} bytes): {fpath.relative_to(sdir)}"
                 )
-            rel_parts = fpath.relative_to(sdir).parts
-            if rel_parts and rel_parts[0] == "scripts" or fpath.suffix in (".sh", ".py", ".js", ".ts", ".bash"):
+            if is_executable_script(sdir, fpath):
+                dir_has_scripts = True
                 script_count += 1
                 rel_key = f"{dirname}/{fpath.relative_to(sdir).as_posix()}"
                 if rel_key in SECURITY_SCANNER_ALLOWLIST:
@@ -241,18 +437,24 @@ def main() -> int:
                     content = fpath.read_text(encoding="utf-8", errors="ignore")
                 except OSError:
                     continue
-                for pat, msg in SCRIPT_DANGER_PATTERNS:
-                    if re.search(pat, content):
-                        security_flags.append(
-                            f"{dirname}/{fpath.relative_to(sdir)}: {msg}"
-                        )
+                security_flags.extend(
+                    check_script_content(rel_key, fpath.suffix.lower(), content)
+                )
+        if dir_has_scripts:
+            skills_with_scripts += 1
 
-    print(f"Validated {len(actual_dirs)} skill directories ({script_count} scripts scanned).")
+    prompt_only = len(seen_fm_names) - skills_with_scripts
+    print(
+        f"Validated {len(actual_dirs)} skill directories "
+        f"({prompt_only} prompt-only, {skills_with_scripts} with executable scripts, {script_count} scripts scanned)."
+    )
 
-    # Validate .claude-plugin/marketplace.json category groupings for npx skills
+    # Validate .claude-plugin/marketplace.json category & preset groupings
     mp_path = ROOT / ".claude-plugin" / "marketplace.json"
     if not mp_path.is_file():
-        errors.append("Missing .claude-plugin/marketplace.json for npx skills category grouping")
+        errors.append(
+            "Missing .claude-plugin/marketplace.json for npx skills category grouping"
+        )
     else:
         try:
             mp = json.loads(mp_path.read_text(encoding="utf-8"))
@@ -263,17 +465,23 @@ def main() -> int:
                     errors.append("marketplace.json: plugin entry missing 'name'")
                 for sp in plugin.get("skills", []):
                     if not sp.startswith("./"):
-                        errors.append(f"marketplace.json ({pname}): skill path must start with './': {sp}")
+                        errors.append(
+                            f"marketplace.json ({pname}): skill path must start with './': {sp}"
+                        )
                         continue
                     target = (ROOT / sp).resolve()
                     if not (target / "SKILL.md").is_file():
-                        errors.append(f"marketplace.json ({pname}): missing SKILL.md at {sp}")
-                    else:
+                        errors.append(
+                            f"marketplace.json ({pname}): missing SKILL.md at {sp}"
+                        )
+                    elif not pname.startswith("preset-"):
                         grouped_skills.add(target.name)
             expected_grouped = set(seen_fm_names.keys())
             ungrouped = sorted(expected_grouped - grouped_skills)
             for u in ungrouped:
-                errors.append(f"marketplace.json: skill '{u}' is not assigned to any category group")
+                errors.append(
+                    f"marketplace.json: skill '{u}' is not assigned to any category group"
+                )
         except Exception as exc:
             errors.append(f"marketplace.json: failed to parse JSON ({exc})")
 

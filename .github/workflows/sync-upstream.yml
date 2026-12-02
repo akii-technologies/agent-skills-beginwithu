@@ -62,6 +62,16 @@ jobs:
           import subprocess
           from pathlib import Path
 
+          EXEC_EXTS = {".sh", ".bash", ".py", ".js", ".ts", ".mjs", ".cjs", ".ps1", ".rb", ".pl"}
+
+          def is_exec_skill_file(rel_path: str) -> bool:
+              p = Path(rel_path)
+              parts = p.parts
+              if len(parts) < 3 or parts[0] != "skills":
+                  return False
+              # parts[1] is skill dir, parts[2:] is relative path inside skill
+              return parts[2] == "scripts" or p.suffix.lower() in EXEC_EXTS
+
           old_manifest = json.loads(
               subprocess.check_output(["git", "show", "HEAD:manifest.json"], text=True)
           )
@@ -76,12 +86,50 @@ jobs:
               if old_sha != new_sha:
                   updated_repos.append((repo, old_sha, new_sha, len(src["skills"])))
 
+          # Collect added, modified, or deleted executable files under skills/
+          script_changes: list[tuple[str, str]] = []
+          diff_out = subprocess.check_output(
+              ["git", "diff", "--name-status", "HEAD", "--", "skills/"], text=True
+          )
+          for line in diff_out.splitlines():
+              if not line.strip():
+                  continue
+              cols = line.split("\t")
+              status = cols[0]
+              path = cols[-1]
+              if is_exec_skill_file(path):
+                  script_changes.append((status, path))
+
+          untracked_out = subprocess.check_output(
+              ["git", "ls-files", "--others", "--exclude-standard", "--", "skills/"],
+              text=True,
+          )
+          for path in untracked_out.splitlines():
+              path = path.strip()
+              if path and is_exec_skill_file(path):
+                  script_changes.append(("A", path))
+
           lines = [
               "## Upstream Skills Sync",
               "",
               "Automated sync via `scripts/sync-skills.py` followed by `scripts/validate-skills.py` (0 errors, 0 security flags).",
               "",
           ]
+          if script_changes:
+              lines += [
+                  "### Executable Script Changes (Manual Review Required)",
+                  "",
+                  f"{len(script_changes)} executable file(s) changed under `skills/`. Review every added or modified script before merging:",
+                  "",
+                  "| Change | File |",
+                  "| :--- | :--- |",
+              ]
+              for status, path in sorted(script_changes, key=lambda x: x[1])[:80]:
+                  lines.append(f"| `{status}` | `{path}` |")
+              if len(script_changes) > 80:
+                  lines.append(f"| ... | `+{len(script_changes) - 80} more executable files` |")
+              lines.append("")
+
           if updated_repos:
               lines += [
                   "### Updated Upstream Repositories",

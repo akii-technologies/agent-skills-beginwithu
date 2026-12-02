@@ -13,6 +13,100 @@
     "security-meta": "Security, Compliance, Testing & Meta-Skills",
     "product-marketing": "Product, Marketing, SEO, Growth & Business"
   },
+  "presets": {
+    "core-swe": {
+      "title": "Core Software Engineering",
+      "description": "Spec writing, TDD, root-cause debugging, code review, pre-merge verification, and git worktrees.",
+      "skills": [
+        "spec-driven-development",
+        "test-driven-development",
+        "systematic-debugging",
+        "code-review-and-quality",
+        "verification-before-completion",
+        "using-git-worktrees"
+      ]
+    },
+    "frontend-web": {
+      "title": "Frontend and Web Performance",
+      "description": "React patterns, React performance, Core Web Vitals, TypeScript tooling, code simplification, and web app testing.",
+      "skills": [
+        "react-patterns",
+        "react-performance",
+        "web-perf",
+        "antfu",
+        "code-simplification",
+        "webapp-testing"
+      ]
+    },
+    "backend-data": {
+      "title": "Backend, APIs and Databases",
+      "description": "API design, Postgres best practices, migrations, error handling, Docker builds, and security review.",
+      "skills": [
+        "api-and-interface-design",
+        "supabase-postgres-best-practices",
+        "database-migrations",
+        "error-handling",
+        "docker-build-strategies",
+        "security-review"
+      ]
+    },
+    "linux-ops": {
+      "title": "Linux and Server Operations",
+      "description": "Linux performance, troubleshooting, security analysis, server hardening, Compose patterns, and observability.",
+      "skills": [
+        "linux-desktop-max-perf",
+        "linux-troubleshooting",
+        "linux-security-analysis",
+        "server-security-init",
+        "docker-compose-patterns",
+        "observability-designer"
+      ]
+    },
+    "writing-meta": {
+      "title": "Docs, Writing and Skill Authoring",
+      "description": "Prose humanizer, AGENTS.md authoring, skill authoring, and doc co-authoring.",
+      "skills": [
+        "humanizer",
+        "agents-md",
+        "skill-writer",
+        "doc-coauthoring"
+      ]
+    }
+  },
+  "overlap_groups": {
+    "debugging": [
+      "debugging-and-error-recovery",
+      "systematic-debugging",
+      "diagnosing-bugs"
+    ],
+    "verification": [
+      "verification-before-completion",
+      "verification-loop"
+    ],
+    "commit": [
+      "commit-craft",
+      "conventional-commit-review"
+    ],
+    "spec": [
+      "spec-driven-development",
+      "to-spec",
+      "implement-spec"
+    ],
+    "code-review": [
+      "code-review-and-quality",
+      "adversarial-reviewer",
+      "named-persona-adversarial-review"
+    ],
+    "simplification": [
+      "code-simplification",
+      "antfu-simplify"
+    ],
+    "security-review": [
+      "security-review",
+      "sentry-security-review",
+      "senior-security"
+    ]
+  },
   "local_skills": [
     {
       "dest": "humanizer",
@@ -42,7 +136,11 @@
       "repo": "alirezarezvani/claude-skills",
       "branch": "main",
       "license": "MIT",
+      "source_type": "community",
+      "direct_install": false,
       "commit": "b0f2dfc1c27038155a910f7bc045d68b6e583a93",
+      "commit_date": "",
+      "synced_at": "2026-12-01",
       "skills": [
         {
           "src": "engineering-team/skills/senior-architect",
@@ -225,11 +323,6 @@
           "category": "senior-swe"
         },
         {
-          "src": "engineering/skills/pr-review-expert",
-          "dest": "pr-review-expert",
-          "category": "senior-swe"
-        },
-        {
           "src": "engineering/skills/chaos-engineering",
           "dest": "chaos-engineering",
           "category": "cloud-sre"
@@ -362,11 +455,6 @@
         {
           "src": "c-level-advisor/skills/board-meeting",
           "dest": "board-meeting",
-          "category": "product-marketing"
-        },
-        {
-          "src": "c-level-advisor/skills/c-level-skills",
-          "dest": "c-level-skills",
           "category": "product-marketing"
         },
         {
@@ -535,19 +623,9 @@
           "category": "security-meta"
         },
         {
-          "src": "engineering-team/skills/code-reviewer",
-          "dest": "code-reviewer",
-          "category": "senior-swe"
-        },
-        {
           "src": "engineering-team/skills/email-template-builder",
           "dest": "email-template-builder",
           "category": "ai-ml-agents"
-        },
-        {
-          "src": "engineering-team/skills/engineering-skills",
-          "dest": "engineering-skills",
-          "category": "senior-swe"
         },
         {
           "src": "engineering-team/skills/epic-design",
@@ -572,16 +650,6 @@
         {
           "src": "engineering-team/skills/red-green-proof",
           "dest": "red-green-proof",
-          "category": "senior-swe"
-        },
-        {
-          "src": "engineering-team/skills/stripe-integration-expert",
-          "dest": "stripe-integration-expert",
-          "category": "senior-swe"
-        },
-        {
-          "src": "engineering-team/skills/tdd-guide",
-          "dest": "tdd-guide",
           "category": "senior-swe"
         },
         {
@@ -625,11 +693,6 @@
           "category": "databases-data"
         },
         {
-          "src": "engineering/skills/engineering-advanced-skills",
-          "dest": "engineering-advanced-skills",
-          "category": "senior-swe"
-        },
-        {
           "src": "engineering/skills/env-secrets-manager",
           "dest": "env-secrets-manager",
           "category": "security-meta"
@@ -655,11 +718,6 @@
           "category": "senior-swe"
         },
         {
-          "src": "engineering/skills/git-worktree-manager",
-          "dest": "git-worktree-manager",
-          "category": "senior-swe"
-        },
-        {
           "src": "engineering/skills/i18n-localization",
           "dest": "i18n-localization",
           "category": "senior-swe"
@@ -672,11 +730,6 @@
         {
           "src": "engineering/skills/mcp-oauth-triage",
           "dest": "mcp-oauth-triage",
-          "category": "senior-swe"
-        },
-        {
-          "src": "engineering/skills/mcp-server-builder",
-          "dest": "mcp-server-builder",
           "category": "senior-swe"
         },
         {
@@ -710,11 +763,6 @@
           "category": "security-meta"
         },
         {
-          "src": "engineering/skills/spec-driven-workflow",
-          "dest": "spec-driven-workflow",
-          "category": "senior-swe"
-        },
-        {
           "src": "engineering/skills/sql-database-assistant",
           "dest": "sql-database-assistant",
           "category": "databases-data"
@@ -732,11 +780,6 @@
         {
           "src": "finance/month-end-close/skills/month-end-close",
           "dest": "month-end-close",
-          "category": "product-marketing"
-        },
-        {
-          "src": "finance/skills/finance-skills",
-          "dest": "finance-skills",
           "category": "product-marketing"
         },
         {
@@ -890,18 +933,8 @@
           "category": "product-marketing"
         },
         {
-          "src": "marketing-skill/skills/marketing-ops",
-          "dest": "marketing-ops",
-          "category": "product-marketing"
-        },
-        {
           "src": "marketing-skill/skills/marketing-psychology",
           "dest": "marketing-psychology",
-          "category": "product-marketing"
-        },
-        {
-          "src": "marketing-skill/skills/marketing-skills",
-          "dest": "marketing-skills",
           "category": "product-marketing"
         },
         {
@@ -1105,11 +1138,6 @@
           "category": "product-marketing"
         },
         {
-          "src": "product-team/skills/product-skills",
-          "dest": "product-skills",
-          "category": "product-marketing"
-        },
-        {
           "src": "product-team/skills/product-strategist",
           "dest": "product-strategist",
           "category": "product-marketing"
@@ -1165,11 +1193,6 @@
           "category": "product-marketing"
         },
         {
-          "src": "project-management/skills/pm-skills",
-          "dest": "pm-skills",
-          "category": "product-marketing"
-        },
-        {
           "src": "project-management/skills/scrum-master",
           "dest": "scrum-master",
           "category": "product-marketing"
@@ -1190,7 +1213,11 @@
       "repo": "addyosmani/agent-skills",
       "branch": "main",
       "license": "MIT",
+      "source_type": "curated",
+      "direct_install": false,
       "commit": "e997ac5b9a74eab332d5e9793bb38a38c8cfdd74",
+      "commit_date": "",
+      "synced_at": "2026-12-01",
       "skills": [
         {
           "src": "skills/spec-driven-development",
@@ -1318,7 +1345,11 @@
       "repo": "obra/superpowers",
       "branch": "main",
       "license": "MIT",
+      "source_type": "curated",
+      "direct_install": false,
       "commit": "22f0b463e7a5e579904dd6211a520321035526f7",
+      "commit_date": "",
+      "synced_at": "2026-12-01",
       "skills": [
         {
           "src": "skills/brainstorming",
@@ -1386,7 +1417,11 @@
       "repo": "mattpocock/skills",
       "branch": "main",
       "license": "MIT",
+      "source_type": "curated",
+      "direct_install": false,
       "commit": "fe3b143d813e0d9f0b22531e4e4c5f239745d643",
+      "commit_date": "",
+      "synced_at": "2026-12-01",
       "skills": [
         {
           "src": "skills/engineering/improve-codebase-architecture",
@@ -1449,7 +1484,11 @@
       "repo": "affaan-m/everything-claude-code",
       "branch": "main",
       "license": "MIT",
+      "source_type": "community",
+      "direct_install": false,
       "commit": "4adeee6732a12d1540f49a4d50a38ce8c97f9a53",
+      "commit_date": "",
+      "synced_at": "2026-12-01",
       "skills": [
         {
           "src": "skills/cpp-coding-standards",
@@ -1672,21 +1711,6 @@
           "category": "databases-data"
         },
         {
-          "src": "skills/redis-patterns",
-          "dest": "redis-patterns",
-          "category": "databases-data"
-        },
-        {
-          "src": "skills/prisma-patterns",
-          "dest": "prisma-patterns",
-          "category": "databases-data"
-        },
-        {
-          "src": "skills/clickhouse-io",
-          "dest": "clickhouse-io",
-          "category": "databases-data"
-        },
-        {
           "src": "skills/database-migrations",
           "dest": "database-migrations",
           "category": "databases-data"
@@ -1729,11 +1753,6 @@
         {
           "src": "skills/change-impact",
           "dest": "change-impact",
-          "category": "senior-swe"
-        },
-        {
-          "src": "skills/repo-scan",
-          "dest": "repo-scan",
           "category": "senior-swe"
         },
         {
@@ -2012,11 +2031,6 @@
           "category": "senior-swe"
         },
         {
-          "src": "skills/docker-patterns",
-          "dest": "docker-patterns",
-          "category": "linux-devops"
-        },
-        {
           "src": "skills/flutter-dart-code-review",
           "dest": "flutter-dart-code-review",
           "category": "programming"
@@ -2062,11 +2076,6 @@
           "category": "product-marketing"
         },
         {
-          "src": "skills/mcp-server-patterns",
-          "dest": "mcp-server-patterns",
-          "category": "ai-ml-agents"
-        },
-        {
           "src": "skills/mle-workflow",
           "dest": "mle-workflow",
           "category": "ai-ml-agents"
@@ -2095,11 +2104,6 @@
           "src": "skills/react-testing",
           "dest": "react-testing",
           "category": "programming"
-        },
-        {
-          "src": "skills/seo",
-          "dest": "seo",
-          "category": "product-marketing"
         },
         {
           "src": "skills/springboot-verification",
@@ -2137,7 +2141,11 @@
       "repo": "chaterm/terminal-skills",
       "branch": "main",
       "license": "Apache-2.0",
+      "source_type": "curated",
+      "direct_install": false,
       "commit": "464c2954287ad0c0b9addb1ebfbb2150ddc0de24",
+      "commit_date": "",
+      "synced_at": "2026-12-01",
       "skills": [
         {
           "src": "linux/system-admin",
@@ -2175,7 +2183,11 @@
       "repo": "arjunprabhulal/devops-skills",
       "branch": "main",
       "license": "MIT",
+      "source_type": "community",
+      "direct_install": false,
       "commit": "0c89b7ed911082d77b0674759fc3a7ac3814c354",
+      "commit_date": "",
+      "synced_at": "2026-12-01",
       "skills": [
         {
           "src": "skills/automation/scripting-automation",
@@ -2213,23 +2225,8 @@
           "category": "linux-devops"
         },
         {
-          "src": "skills/kubernetes/kubernetes-operations",
-          "dest": "k8s-operations",
-          "category": "linux-devops"
-        },
-        {
-          "src": "skills/kubernetes/helm-charts",
-          "dest": "k8s-helm-charts",
-          "category": "linux-devops"
-        },
-        {
           "src": "skills/kubernetes/kubernetes-networking",
           "dest": "k8s-networking",
-          "category": "linux-devops"
-        },
-        {
-          "src": "skills/kubernetes/kubernetes-security",
-          "dest": "k8s-security",
           "category": "linux-devops"
         },
         {
@@ -2618,7 +2615,11 @@
       "repo": "docker/skills",
       "branch": "main",
       "license": "Apache-2.0",
+      "source_type": "official",
+      "direct_install": true,
       "commit": "19943770ff36bcc38582d7df221e9c3679072705",
+      "commit_date": "",
+      "synced_at": "2026-12-01",
       "skills": [
         {
           "src": "skills/docker-build-strategies",
@@ -2681,7 +2682,11 @@
       "repo": "cloudflare/skills",
       "branch": "main",
       "license": "Apache-2.0",
+      "source_type": "official",
+      "direct_install": true,
       "commit": "ff191de7d903788eceaf516a514ae7d3b56b924a",
+      "commit_date": "",
+      "synced_at": "2026-12-01",
       "skills": [
         {
           "src": "skills/cloudflare",
@@ -2809,7 +2814,11 @@
       "repo": "supabase/agent-skills",
       "branch": "main",
       "license": "MIT",
+      "source_type": "official",
+      "direct_install": true,
       "commit": "c9be0e931b7930f7d02126d04774d904c381e7d7",
+      "commit_date": "",
+      "synced_at": "2026-12-01",
       "skills": [
         {
           "src": "skills/supabase",
@@ -2827,7 +2836,11 @@
       "repo": "huggingface/skills",
       "branch": "main",
       "license": "Apache-2.0",
+      "source_type": "official",
+      "direct_install": true,
       "commit": "aafb3adfb80951cc90836cc6fd17bb345aa49eef",
+      "commit_date": "",
+      "synced_at": "2026-12-01",
       "skills": [
         {
           "src": "skills/hf-cli",
@@ -2935,7 +2948,11 @@
       "repo": "getsentry/skills",
       "branch": "main",
       "license": "Apache-2.0",
+      "source_type": "official",
+      "direct_install": true,
       "commit": "a582c51ee29d0f35e6ac321340796f77d43da733",
+      "commit_date": "",
+      "synced_at": "2026-12-01",
       "skills": [
         {
           "src": "skills/find-bugs",
@@ -2958,11 +2975,6 @@
           "category": "ai-ml-agents"
         },
         {
-          "src": "skills/document-api-endpoint",
-          "dest": "document-api-endpoint",
-          "category": "senior-swe"
-        },
-        {
           "src": "skills/pr-writer",
           "dest": "pr-writer",
           "category": "senior-swe"
@@ -2976,36 +2988,6 @@
           "src": "skills/doc-coauthoring",
           "dest": "doc-coauthoring",
           "category": "image-design"
-        },
-        {
-          "src": "skills/blog-writing-guide",
-          "dest": "blog-writing-guide",
-          "category": "senior-swe"
-        },
-        {
-          "src": "skills/brand-guidelines",
-          "dest": "brand-guidelines",
-          "category": "senior-swe"
-        },
-        {
-          "src": "skills/code-review",
-          "dest": "code-review",
-          "category": "senior-swe"
-        },
-        {
-          "src": "skills/code-simplifier",
-          "dest": "code-simplifier",
-          "category": "senior-swe"
-        },
-        {
-          "src": "skills/commit",
-          "dest": "commit",
-          "category": "senior-swe"
-        },
-        {
-          "src": "skills/create-branch",
-          "dest": "create-branch",
-          "category": "senior-swe"
         },
         {
           "src": "skills/django-access-review",
@@ -3033,16 +3015,6 @@
           "category": "senior-swe"
         },
         {
-          "src": "skills/pr-screenshots",
-          "dest": "pr-screenshots",
-          "category": "senior-swe"
-        },
-        {
-          "src": "skills/presentation-creator",
-          "dest": "presentation-creator",
-          "category": "senior-swe"
-        },
-        {
           "src": "skills/prompt-optimizer",
           "dest": "sentry-prompt-optimizer",
           "category": "senior-swe"
@@ -3061,11 +3033,6 @@
           "src": "skills/skill-writer",
           "dest": "skill-writer",
           "category": "senior-swe"
-        },
-        {
-          "src": "skills/triage-frontend-issues",
-          "dest": "triage-frontend-issues",
-          "category": "senior-swe"
         }
       ]
     },
@@ -3073,7 +3040,11 @@
       "repo": "n0an/ffmpeg-skill",
       "branch": "main",
       "license": "MIT",
+      "source_type": "curated",
+      "direct_install": false,
       "commit": "452914a187c31964b42130ce4a0ba409ef64bd45",
+      "commit_date": "",
+      "synced_at": "2026-12-01",
       "skills": [
         {
           "src": "ffmpeg",
@@ -3086,7 +3057,11 @@
       "repo": "fal-ai-community/skills",
       "branch": "main",
       "license": "MIT",
+      "source_type": "curated",
+      "direct_install": false,
       "commit": "ca79376d624d244e601f9182fa80b5bf66efec9c",
+      "commit_date": "",
+      "synced_at": "2026-12-01",
       "skills": [
         {
           "src": "skills/fal-video-generation",
@@ -3269,7 +3244,11 @@
       "repo": "JimLiu/baoyu-skills",
       "branch": "main",
       "license": "MIT",
+      "source_type": "curated",
+      "direct_install": false,
       "commit": "bf1ff076e25f8da4a339eb1c8cf03361fea5ea4c",
+      "commit_date": "",
+      "synced_at": "2026-12-01",
       "skills": [
         {
           "src": "skills/baoyu-image-gen",
@@ -3337,7 +3316,11 @@
       "repo": "anthropics/skills",
       "branch": "main",
       "license": "Apache-2.0",
+      "source_type": "official",
+      "direct_install": true,
       "commit": "e4bb5d960d87126ff3b3a8af1a104b7db67560ba",
+      "commit_date": "",
+      "synced_at": "2026-12-01",
       "skills": [
         {
           "src": "skills/frontend-design",
@@ -3395,7 +3378,11 @@
       "repo": "google-gemini/gemini-skills",
       "branch": "main",
       "license": "Apache-2.0",
+      "source_type": "official",
+      "direct_install": true,
       "commit": "c4d0c62c1240e08a90546186bf320600ab6a039a",
+      "commit_date": "",
+      "synced_at": "2026-12-01",
       "skills": [
         {
           "src": "skills/gemini-api-dev",
@@ -3423,7 +3410,11 @@
       "repo": "peterbamuhigire/linux-skills",
       "branch": "main",
       "license": "MIT",
+      "source_type": "curated",
+      "direct_install": false,
       "commit": "550b0fe3474e41c5e4965b6dda75d28aae58d711",
+      "commit_date": "",
+      "synced_at": "2026-12-01",
       "skills": [
         {
           "src": "01-provisioning-and-bootstrap/linux-server-provisioning",
@@ -3606,7 +3597,11 @@
       "repo": "DeerYang/server-security-init-skill",
       "branch": "main",
       "license": "MIT",
+      "source_type": "curated",
+      "direct_install": false,
       "commit": "9e68d2036e2309dcdc03b3dcf5f7f7bb6c595ef8",
+      "commit_date": "",
+      "synced_at": "2026-12-01",
       "skills": [
         {
           "src": "server-security-init",
@@ -3619,7 +3614,11 @@
       "repo": "BagelHole/DevOps-Security-Agent-Skills",
       "branch": "main",
       "license": "MIT",
+      "source_type": "community",
+      "direct_install": false,
       "commit": "0365f57a079b1332f95cf26e31dd2d5332a8399f",
+      "commit_date": "",
+      "synced_at": "2026-12-01",
       "skills": [
         {
           "src": "devops/observability/prometheus-grafana",
@@ -3817,16 +3816,6 @@
           "category": "linux-devops"
         },
         {
-          "src": "devops/containers/docker-compose",
-          "dest": "docker-compose",
-          "category": "linux-devops"
-        },
-        {
-          "src": "devops/containers/docker-management",
-          "dest": "docker-management",
-          "category": "linux-devops"
-        },
-        {
           "src": "devops/developer-experience/devcontainers-nix",
           "dest": "devcontainers-nix",
           "category": "linux-devops"
@@ -4017,26 +4006,6 @@
           "category": "linux-devops"
         },
         {
-          "src": "infrastructure/cloudflare/cloudflare-pages",
-          "dest": "cloudflare-pages",
-          "category": "linux-devops"
-        },
-        {
-          "src": "infrastructure/cloudflare/cloudflare-r2",
-          "dest": "cloudflare-r2",
-          "category": "linux-devops"
-        },
-        {
-          "src": "infrastructure/cloudflare/cloudflare-workers",
-          "dest": "cloudflare-workers",
-          "category": "linux-devops"
-        },
-        {
-          "src": "infrastructure/cloudflare/cloudflare-zero-trust",
-          "dest": "cloudflare-zero-trust",
-          "category": "linux-devops"
-        },
-        {
           "src": "infrastructure/databases/database-backups",
           "dest": "database-backups",
           "category": "linux-devops"
@@ -4052,18 +4021,8 @@
           "category": "linux-devops"
         },
         {
-          "src": "infrastructure/databases/planetscale",
-          "dest": "planetscale",
-          "category": "linux-devops"
-        },
-        {
           "src": "infrastructure/databases/postgresql",
           "dest": "postgresql",
-          "category": "linux-devops"
-        },
-        {
-          "src": "infrastructure/databases/redis",
-          "dest": "redis",
           "category": "linux-devops"
         },
         {
@@ -4417,7 +4376,11 @@
       "repo": "coreyhaines31/marketingskills",
       "branch": "main",
       "license": "MIT",
+      "source_type": "curated",
+      "direct_install": false,
       "commit": "2bf95edb4ebd37198ab7fd18b99ba95c2145ec64",
+      "commit_date": "",
+      "synced_at": "2026-12-01",
       "skills": [
         {
           "src": "skills/ab-testing",
@@ -4635,7 +4598,11 @@
       "repo": "K-Dense-AI/claude-scientific-skills",
       "branch": "main",
       "license": "MIT",
+      "source_type": "curated",
+      "direct_install": false,
       "commit": "4c84072e38c381581b8217a314211d24cc20a4d3",
+      "commit_date": "",
+      "synced_at": "2026-12-01",
       "skills": [
         {
           "src": "skills/aeon",
@@ -4928,7 +4895,11 @@
       "repo": "google-labs-code/stitch-skills",
       "branch": "main",
       "license": "Apache-2.0",
+      "source_type": "official",
+      "direct_install": true,
       "commit": "73941662988b4a04752ad0fe9f44d6a29a42bd3f",
+      "commit_date": "",
+      "synced_at": "2026-12-01",
       "skills": [
         {
           "src": "plugins/stitch-build/skills/react-components",
@@ -5016,7 +4987,11 @@
       "repo": "antfu/skills",
       "branch": "main",
       "license": "MIT",
+      "source_type": "curated",
+      "direct_install": false,
       "commit": "0ecc25a6dcc805074133f7315fb6965450c70990",
+      "commit_date": "",
+      "synced_at": "2026-12-01",
       "skills": [
         {
           "src": "skills/antfu",
@@ -5099,7 +5074,11 @@
       "repo": "expo/skills",
       "branch": "main",
       "license": "MIT",
+      "source_type": "official",
+      "direct_install": true,
       "commit": "7d742fe8982af529bcf0cb7dbeedf8d03c66cd3e",
+      "commit_date": "",
+      "synced_at": "2026-12-01",
       "skills": [
         {
           "src": "plugins/expo/skills/eas-app-stores",
@@ -5222,7 +5201,11 @@
       "repo": "prisma/skills",
       "branch": "main",
       "license": "MIT",
+      "source_type": "official",
+      "direct_install": true,
       "commit": "b4bebffd0d0c3499c3d342f69380886a28e28880",
+      "commit_date": "",
+      "synced_at": "2026-12-01",
       "skills": [
         {
           "src": "prisma-cli",
@@ -5285,7 +5268,11 @@
       "repo": "redis/agent-skills",
       "branch": "main",
       "license": "MIT",
+      "source_type": "official",
+      "direct_install": true,
       "commit": "74708dab4b3f81a9845803c3f642a4f7d443af69",
+      "commit_date": "",
+      "synced_at": "2026-12-01",
       "skills": [
         {
           "src": "plugins/redis-development/skills/add-agent-memory",
@@ -5363,7 +5350,11 @@
       "repo": "neondatabase/agent-skills",
       "branch": "main",
       "license": "Apache-2.0",
+      "source_type": "official",
+      "direct_install": true,
       "commit": "a41ede6bd5f3d90b7dfd963283675d386558bee7",
+      "commit_date": "",
+      "synced_at": "2026-12-01",
       "skills": [
         {
           "src": "plugins/neon-postgres/skills/neon",
@@ -5406,7 +5397,11 @@
       "repo": "ClickHouse/agent-skills",
       "branch": "main",
       "license": "Apache-2.0",
+      "source_type": "official",
+      "direct_install": true,
       "commit": "0d6915c5bfff79282e40e424394e9691cafd488d",
+      "commit_date": "",
+      "synced_at": "2026-12-01",
       "skills": [
         {
           "src": "skills/chdb-datastore",
@@ -5469,7 +5464,11 @@
       "repo": "planetscale/database-skills",
       "branch": "main",
       "license": "MIT",
+      "source_type": "official",
+      "direct_install": true,
       "commit": "f6ed002d03084cb39c01d1d58904d47a36f5322a",
+      "commit_date": "",
+      "synced_at": "2026-12-01",
       "skills": [
         {
           "src": "skills/mysql",
@@ -5497,7 +5496,11 @@
       "repo": "dbt-labs/dbt-agent-skills",
       "branch": "main",
       "license": "Apache-2.0",
+      "source_type": "official",
+      "direct_install": true,
       "commit": "b8facde20b7a92c40ce3e6b86b71c4b92aa44040",
+      "commit_date": "",
+      "synced_at": "2026-12-01",
       "skills": [
         {
           "src": "skills/dbt-extras/skills/creating-mermaid-dbt-dag",
@@ -5585,7 +5588,11 @@
       "repo": "sveltejs/ai-tools",
       "branch": "main",
       "license": "MIT",
+      "source_type": "official",
+      "direct_install": true,
       "commit": "5c3ad9bac30f332e3e539d0a36a2c7822c44def2",
+      "commit_date": "",
+      "synced_at": "2026-12-01",
       "skills": [
         {
           "src": "packages/opencode/skills/svelte-code-writer",
@@ -5603,7 +5610,11 @@
       "repo": "stripe/ai",
       "branch": "main",
       "license": "MIT",
+      "source_type": "official",
+      "direct_install": true,
       "commit": "d4b19a989bf12bdbd4d42de1f9bfd3aec56fd9da",
+      "commit_date": "",
+      "synced_at": "2026-12-01",
       "skills": [
         {
           "src": "providers/agent-plugins/plugin/skills/connect-recommend",
@@ -5666,7 +5677,11 @@
       "repo": "browser-use/browser-use",
       "branch": "main",
       "license": "MIT",
+      "source_type": "official",
+      "direct_install": true,
       "commit": "211fd14d6db10abbe843c2da8b567274776910f0",
+      "commit_date": "",
+      "synced_at": "2026-12-01",
       "skills": [
         {
           "src": "skills/browser-use",
@@ -5704,7 +5719,11 @@
       "repo": "microsoft/skills",
       "branch": "main",
       "license": "MIT",
+      "source_type": "official",
+      "direct_install": true,
       "commit": "47eb3888eb42aef074fcb617931bf6e5934e45d9",
+      "commit_date": "",
+      "synced_at": "2026-12-01",
       "skills": [
         {
           "src": ".github/plugins/aks-skills/skills/aks-cost-optimization",
